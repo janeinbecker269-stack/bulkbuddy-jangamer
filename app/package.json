@@ -7,10 +7,12 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:browser": "node tests/browser/walkthrough.cjs && node tests/browser/training.cjs && node tests/browser/photo.cjs",
     "build": "tsc --noEmit && vite build",
     "build:single": "vite build --mode single"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zxing-wasm": "^3.1.9"

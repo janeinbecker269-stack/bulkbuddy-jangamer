@@ -1,8 +1,8 @@
 # BulkBuddy
 
-Web-App für den Muskelaufbau: Kalorien und Protein tracken und sehen, was heute noch fehlt.
+Web-App für den Muskelaufbau: Kalorien und Protein tracken, sehen, was heute noch fehlt, und Training mitschreiben.
 Läuft im Browser, lässt sich auf den Home-Bildschirm legen und funktioniert dann auch offline.
-Alle Eingaben bleiben auf dem Gerät.
+Alle Eingaben bleiben auf dem Gerät. Nur Barcode-Nummern (Open Food Facts) und, falls eingerichtet, Fotos zur Schätzung (Anthropic) gehen nach außen.
 
 **App öffnen:** https://janeinbecker269-stack.github.io/bulkbuddy-jangamer/
 
@@ -19,8 +19,9 @@ Android: in Chrome öffnen, Menü, **App installieren**.
 
 | Ordner | Inhalt |
 |---|---|
-| `app/src/core` | Rechenlogik ohne Oberfläche: Ziele, Suche, Vorschläge, Gewicht, Backup-Prüfung |
-| `app/src/data` | Lebensmittelkatalog, Alltagsnamen mit Portionen, Mahlzeitideen |
+| `app/src/core` | Rechenlogik ohne Oberfläche: Ziele, Suche, Vorschläge, Training, Foto-Schätzung, Gewicht, Backup-Prüfung |
+| `app/src/photo` | Foto verkleinern und direkt von Claude schätzen lassen |
+| `app/src/data` | Lebensmittelkatalog, Alltagsnamen mit Portionen, Mahlzeitideen, Übungskatalog |
 | `app/src/ui` | Alle Bildschirme |
 | `app/src/store.ts` | Speichern auf dem Gerät |
 | `app/tests` | Automatische Tests |
@@ -37,7 +38,13 @@ npm test         # Rechentests
 npm run build    # Fertige App nach app/dist
 ```
 
+`npm run test:browser` spielt die fertige App im Handyformat durch (braucht Playwright mit Chromium).
 `npm run build:single` erzeugt die App als einzelne HTML-Datei zum Ausprobieren.
+
+## Foto-Schätzung
+
+- **Kostenlos:** Die App erstellt einen Auftrag zum Kopieren, Claude schätzt das Foto, die Antwort wird eingefügt.
+- **Direkt:** mit eigenem API-Schlüssel (kostenpflichtig). Er liegt nur im Browser des Geräts, nie im Code und nie im Backup.
 
 ## Datenquellen
 

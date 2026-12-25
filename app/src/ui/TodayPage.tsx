@@ -3,22 +3,31 @@ import { addDays, formatDay } from '../core/dates'
 import { goalFor, sum } from '../core/nutrition'
 import { MEALS, type Entry, type Meal } from '../core/types'
 import { update, useAppState } from '../store'
-import { AddFood } from './AddFood'
 import { Icon, Meter, Ring, Sheet } from './components'
 import { AmountForm } from './AmountForm'
 import { int, MEAL_NAME, summary } from './format'
+import { SuggestSheet } from './SuggestSheet'
 import { useToast } from './toast'
+import { workoutSummary } from './TrainingPage'
 
-export function TodayPage({ now, day, onDay, onIdeas }: { now: string; day: string; onDay: (d: string) => void; onIdeas: () => void }) {
+export function TodayPage({ now, day, onDay, onAdd, onTraining }: {
+  now: string
+  day: string
+  onDay: (d: string) => void
+  onAdd: (m: Meal) => void
+  onTraining: () => void
+}) {
   const state = useAppState()
   const toast = useToast()
-  const [adding, setAdding] = useState<Meal | null>(null)
+  const [ideas, setIdeas] = useState(false)
+  const [open, setOpen] = useState<Meal | null>(null)
   const [editing, setEditing] = useState<Entry | null>(null)
 
   const goal = goalFor(state.goals, day)!
   const entries = state.entries.filter((e) => e.date === day)
   const eaten = sum(entries.map((e) => e.nutrients))
   const left = goal.kcal - eaten.kcal
+  const workouts = state.workouts.filter((w) => w.date === day)
 
   const remove = (entry: Entry) => {
     update((s) => ({ ...s, entries: s.entries.filter((e) => e.id !== entry.id) }))
@@ -35,46 +44,73 @@ export function TodayPage({ now, day, onDay, onIdeas }: { now: string; day: stri
       </header>
 
       <section className="card hero" aria-label="Tagesübersicht">
-        <Ring share={eaten.kcal / goal.kcal}>
-          <strong>{int(Math.abs(left))}</strong>
-          <span>{left >= 0 ? 'kcal übrig' : 'kcal über Ziel'}</span>
-        </Ring>
-        <p className="muted center">{int(eaten.kcal)} von {int(goal.kcal)} kcal gegessen</p>
-        <div className="meters">
-          <Meter label="Protein" value={eaten.p} goal={goal.p} />
-          <Meter label="Kohlenhydrate" value={eaten.c} goal={goal.c} />
-          <Meter label="Fett" value={eaten.f} goal={goal.f} />
+        <div className="hero-row">
+          <Ring share={eaten.kcal / goal.kcal}>
+            <strong>{int(Math.abs(left))}</strong>
+            <span>{left >= 0 ? 'kcal übrig' : 'kcal drüber'}</span>
+          </Ring>
+          <div className="meters">
+            <Meter label="Protein" value={eaten.p} goal={goal.p} />
+            <Meter label="Kohlenh." value={eaten.c} goal={goal.c} />
+            <Meter label="Fett" value={eaten.f} goal={goal.f} />
+          </div>
         </div>
-        {day === now && left >= 75 && <button className="soft" onClick={onIdeas}>Was fehlt mir noch?</button>}
+        <p className="muted center">{int(eaten.kcal)} von {int(goal.kcal)} kcal gegessen</p>
+        {day === now && left >= 75 && <button className="soft" onClick={() => setIdeas(true)}>Was fehlt mir noch?</button>}
       </section>
 
-      {MEALS.map((meal) => {
-        const list = entries.filter((e) => e.meal === meal)
-        const total = sum(list.map((e) => e.nutrients))
-        return (
-          <section key={meal} className="card meal">
-            <header>
-              <h2>{MEAL_NAME[meal]}</h2>
-              {list.length > 0 && <span className="muted">{int(total.kcal)} kcal</span>}
-              <button className="icon-btn accent" aria-label={`${MEAL_NAME[meal]}: Lebensmittel hinzufügen`} onClick={() => setAdding(meal)}><Icon name="plus" /></button>
-            </header>
-            {list.length > 0 && (
-              <ul className="rows">
-                {list.map((e) => (
-                  <li key={e.id}>
-                    <button onClick={() => setEditing(e)}>
-                      <span><b>{e.name}</b><small>{int(e.grams)} g · {summary(e.nutrients).split(' · ')[1]}</small></span>
-                      <span className="num">{int(e.nutrients.kcal)}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        )
-      })}
+      <section className="card meals" aria-label="Mahlzeiten">
+        {MEALS.map((meal) => {
+          const list = entries.filter((e) => e.meal === meal)
+          const expanded = open === meal && list.length > 0
+          const title = (
+            <span>
+              <b>{MEAL_NAME[meal]}</b>
+              {list.length > 0 && !expanded && <small>{list.map((e) => e.name).join(', ')}</small>}
+            </span>
+          )
+          return (
+            <div key={meal} className="meal">
+              <div className="meal-head">
+                {list.length > 0 ? (
+                  <button className="meal-title" aria-expanded={expanded} onClick={() => setOpen(expanded ? null : meal)}>
+                    {title}
+                    <span className="num">{int(sum(list.map((e) => e.nutrients)).kcal)} kcal</span>
+                  </button>
+                ) : (
+                  <div className="meal-title">{title}</div>
+                )}
+                <button className="icon-btn accent" aria-label={`${MEAL_NAME[meal]}: Lebensmittel hinzufügen`} onClick={() => onAdd(meal)}><Icon name="plus" size={20} /></button>
+              </div>
+              {expanded && (
+                <ul className="rows">
+                  {list.map((e) => (
+                    <li key={e.id}>
+                      <button onClick={() => setEditing(e)}>
+                        <span><b>{e.name}</b><small>{int(e.grams)} g · {summary(e.nutrients).split(' · ')[1]}{e.estimated && ' · geschätzt'}</small></span>
+                        <span className="num">{int(e.nutrients.kcal)}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )
+        })}
+      </section>
 
-      {adding && <AddFood day={day} meal={adding} onClose={() => setAdding(null)} />}
+      {(workouts.length > 0 || day === now) && (
+        <button className="card link-card" onClick={onTraining}>
+          <Icon name="training" />
+          <span>
+            <b>{workouts[0]?.name ?? 'Training'}</b>
+            <small>{workouts.length === 0 ? 'Heute noch nichts eingetragen' : workouts.map((w) => (w.finished ? workoutSummary(w) : 'läuft gerade')).join(', ')}</small>
+          </span>
+          <Icon name="next" size={18} />
+        </button>
+      )}
+
+      {ideas && <SuggestSheet now={now} onClose={() => setIdeas(false)} />}
       {editing && (
         <Sheet title="Eintrag ändern" onClose={() => setEditing(null)}>
           <AmountForm

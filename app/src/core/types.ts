@@ -36,6 +36,8 @@ export interface Entry {
   name: string
   grams: number
   nutrients: Nutrients
+  /** Von der KI aus einem Foto geschätzt, keine Werte aus einer Datenbank. */
+  estimated?: boolean
 }
 
 export type Sex = 'm' | 'f'
@@ -77,6 +79,43 @@ export interface OwnFood {
   fromOpenFoodFacts?: boolean
 }
 
+export const MUSCLES = ['Brust', 'Rücken', 'Schultern', 'Bizeps', 'Trizeps', 'Unterarme', 'Beine', 'Po', 'Waden', 'Bauch', 'Ganzkörper', 'Cardio'] as const
+export type Muscle = (typeof MUSCLES)[number]
+
+/** Was man pro Satz einträgt: Gewicht und Wiederholungen, nur Wiederholungen
+ *  (Zusatzgewicht möglich), Haltezeit oder Dauer und Strecke. */
+export const KINDS = ['weight', 'body', 'time', 'cardio'] as const
+export type Kind = (typeof KINDS)[number]
+
+export interface Exercise {
+  id: string
+  name: string
+  muscle: Muscle
+  kind: Kind
+  equipment?: string
+  aliases?: string[]
+  own?: boolean
+}
+
+export type SetField = 'kg' | 'reps' | 'sec' | 'min' | 'km'
+export type WorkoutSet = { done: boolean } & Partial<Record<SetField, number>>
+
+/** Name und Art werden mitgespeichert, damit alte Trainings immer lesbar bleiben. */
+export interface WorkoutExercise {
+  exerciseId: string
+  name: string
+  kind: Kind
+  sets: WorkoutSet[]
+}
+
+export interface Workout {
+  id: string
+  date: string
+  name: string
+  finished: boolean
+  exercises: WorkoutExercise[]
+}
+
 export interface State {
   version: 1
   profile: Profile | null
@@ -84,6 +123,8 @@ export interface State {
   entries: Entry[]
   ownFoods: OwnFood[]
   weights: Weight[]
+  workouts: Workout[]
+  ownExercises: Exercise[]
   lastBackup: string | null
 }
 
@@ -94,5 +135,7 @@ export const emptyState = (): State => ({
   entries: [],
   ownFoods: [],
   weights: [],
+  workouts: [],
+  ownExercises: [],
   lastBackup: null,
 })

@@ -24,6 +24,25 @@ function offline(): Plugin {
   }
 }
 
+/** Erlaubt der veröffentlichten App nur Verbindungen, die sie wirklich braucht. */
+function contentPolicy(): Plugin {
+  const rules = [
+    "default-src 'self'",
+    "script-src 'self' 'wasm-unsafe-eval'",
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "connect-src 'self' https://world.openfoodfacts.org https://api.anthropic.com",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ]
+  return {
+    name: 'content-policy',
+    apply: 'build',
+    transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: rules.join('; ') }, injectTo: 'head-prepend' }],
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const single = mode === 'single'
   return {
@@ -32,6 +51,6 @@ export default defineConfig(({ mode }) => {
     json: { stringify: true },
     define: { __SINGLE_FILE__: JSON.stringify(single) },
     build: { outDir: single ? 'dist-single' : 'dist', chunkSizeWarningLimit: 1500 },
-    plugins: [react(), single ? viteSingleFile() : offline()],
+    plugins: [react(), ...(single ? [viteSingleFile()] : [contentPolicy(), offline()])],
   }
 })

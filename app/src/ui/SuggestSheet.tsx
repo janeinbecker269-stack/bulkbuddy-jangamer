@@ -5,7 +5,7 @@ import { MEALS, type Entry, type Meal } from '../core/types'
 import { foodById } from '../data/foods'
 import { ideas } from '../data/ideas'
 import { newId, update, useAppState } from '../store'
-import { Chips } from './components'
+import { Chips, Sheet } from './components'
 import { int, MEAL_NAME, mealForNow } from './format'
 import { useToast } from './toast'
 
@@ -13,7 +13,7 @@ const FILTERS: readonly (readonly [Tag | 'all', string])[] = [
   ['all', 'Alles'], ['shake', 'Shake'], ['cold', 'Ohne Kochen'], ['warm', 'Warm'], ['vegetarian', 'Vegetarisch'], ['vegan', 'Vegan'],
 ]
 
-export function SuggestPage({ now, onDone }: { now: string; onDone: () => void }) {
+export function SuggestSheet({ now, onClose }: { now: string; onClose: () => void }) {
   const state = useAppState()
   const toast = useToast()
   const [filter, setFilter] = useState<Tag | 'all'>('all')
@@ -30,22 +30,20 @@ export function SuggestPage({ now, onDone }: { now: string; onDone: () => void }
     const ids = new Set(entries.map((e) => e.id))
     update((st) => ({ ...st, entries: [...st.entries, ...entries] }))
     toast({ text: `${s.idea.name} eingetragen`, undo: () => update((st) => ({ ...st, entries: st.entries.filter((e) => !ids.has(e.id)) })) })
-    onDone()
+    onClose()
   }
 
   if (plan.kind === 'done') {
     return (
-      <>
-        <h1>Was fehlt mir noch?</h1>
+      <Sheet title="Was fehlt mir noch?" onClose={onClose}>
         <section className="card empty"><h2>Nichts mehr, Ziel erreicht</h2><p>Du hast heute {int(eaten.kcal)} kcal und {int(eaten.p)} g Protein gegessen.</p></section>
-      </>
+      </Sheet>
     )
   }
 
   const restP = Math.max(0, goal.p - eaten.p)
   return (
-    <>
-      <h1>Was fehlt mir noch?</h1>
+    <Sheet title="Was fehlt mir noch?" onClose={onClose}>
       <section className="card rest">
         {plan.proteinOnly ? (
           <p>Deine Kalorien sind fast voll, aber dir fehlen noch <b>{int(restP)} g Protein</b>. Hier sind magere Ideen.</p>
@@ -79,6 +77,6 @@ export function SuggestPage({ now, onDone }: { now: string; onDone: () => void }
           <button className="soft" aria-label={`${s.idea.name} eintragen`} onClick={() => add(s)}>Eintragen</button>
         </article>
       ))}
-    </>
+    </Sheet>
   )
 }

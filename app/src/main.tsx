@@ -15,4 +15,11 @@ createRoot(document.getElementById('root')!).render(
 
 if (import.meta.env.PROD && !__SINGLE_FILE__ && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {})
+  // Nach einem Update neu laden, sobald die App im Hintergrund ist und kein Fenster offen steht.
+  const updating = navigator.serviceWorker.controller !== null
+  let stale = false
+  navigator.serviceWorker.addEventListener('controllerchange', () => (stale = updating))
+  document.addEventListener('visibilitychange', () => {
+    if (stale && document.hidden && !document.querySelector('dialog[open]')) location.reload()
+  })
 }

@@ -7,6 +7,7 @@ import { AmountForm } from './AmountForm'
 import { Icon, Sheet } from './components'
 import { summary } from './format'
 import { emptyDraft, OwnFoodForm, type Draft } from './OwnFoodForm'
+import { PhotoScan } from './PhotoScan'
 import { useToast } from './toast'
 
 const Scanner = lazy(() => import('./Scanner'))
@@ -17,6 +18,7 @@ type View =
   | { kind: 'search' }
   | { kind: 'amount'; food: Food }
   | { kind: 'scan' }
+  | { kind: 'photo' }
   | { kind: 'own'; draft: Draft; barcode?: string; fromOff?: boolean; info?: string }
 
 /** Vorauswahl: die erste „richtige“ Portion, nicht der einzelne Esslöffel Haferflocken. */
@@ -100,6 +102,19 @@ export function AddFood({ day, meal, onClose }: { day: string; meal: Meal; onClo
     )
   }
 
+  if (view.kind === 'photo') {
+    return (
+      <Sheet title="Kalorien per Foto" onClose={onClose} onBack={toSearch} key="photo">
+        <PhotoScan meal={meal} onSave={(items, meal) => {
+          const entries = items.map((x): Entry => ({ ...x, id: newId(), date: day, meal, foodId: 'estimate', estimated: true }))
+          update((s) => ({ ...s, entries: [...s.entries, ...entries] }))
+          toast({ text: entries.length === 1 ? `${entries[0]!.name} eingetragen` : `${entries.length} Lebensmittel eingetragen` })
+          onClose()
+        }} />
+      </Sheet>
+    )
+  }
+
   if (view.kind === 'scan') {
     return (
       <Sheet title="Barcode scannen" onClose={onClose} onBack={toSearch} key="scan">
@@ -127,9 +142,10 @@ export function AddFood({ day, meal, onClose }: { day: string; meal: Meal; onClo
         <Icon name="search" size={20} />
         <input type="search" autoFocus enterKeyHint="search" autoComplete="off" autoCorrect="off" aria-label="Lebensmittel suchen" placeholder="Lebensmittel suchen" value={query} onChange={(e) => setQuery(e.target.value)} />
       </div>
-      <div className="two-btn">
-        <button className="soft" onClick={() => setView({ kind: 'scan' })}><Icon name="barcode" size={20} /> Barcode</button>
-        <button className="soft" onClick={() => setView({ kind: 'own', draft: { ...emptyDraft, name: query.trim() } })}><Icon name="plus" size={20} /> Eigenes</button>
+      <div className="tiles">
+        <button className="soft" onClick={() => setView({ kind: 'photo' })}><Icon name="camera" /> Foto</button>
+        <button className="soft" onClick={() => setView({ kind: 'scan' })}><Icon name="barcode" /> Barcode</button>
+        <button className="soft" onClick={() => setView({ kind: 'own', draft: { ...emptyDraft, name: query.trim() } })}><Icon name="plus" /> Eigenes</button>
       </div>
       {searching ? (
         results.length > 0 ? (
