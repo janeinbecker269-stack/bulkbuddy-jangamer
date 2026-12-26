@@ -95,8 +95,6 @@ private struct DayContent: View {
     }
 }
 
-extension Meal: @retroactive Identifiable { public var id: String { rawValue } }
-
 private struct MealSection: View {
     let meal: Meal
     let entries: [EntryRecord]

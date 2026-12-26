@@ -47,7 +47,6 @@ struct ProgressPage: View {
             .buttonStyle(.big).disabled(kg == nil)
         }
         .card()
-        .id(weights.count)
     }
 
     private func trend(_ points: [TrendPoint], last: TrendPoint, rate: Double?) -> some View {

@@ -53,8 +53,9 @@ public struct Food: Hashable, Sendable, Identifiable {
     public var usualGrams: Double { (portions.first { $0.grams >= 40 } ?? portions.last)?.grams ?? 100 }
 }
 
-public enum Meal: String, CaseIterable, Sendable, Codable {
+public enum Meal: String, CaseIterable, Sendable, Codable, Identifiable {
     case breakfast, lunch, dinner, snack
+    public var id: Self { self }
 
     /// Vorauswahl nach Uhrzeit.
     public static func usual(atHour hour: Int) -> Meal {

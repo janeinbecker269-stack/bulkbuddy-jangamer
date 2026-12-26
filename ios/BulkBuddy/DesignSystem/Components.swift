@@ -100,8 +100,11 @@ struct NumberField: View {
             if n != nil { showsError = false }
         }
         .onChange(of: value) {
-            // Änderung von außen, z. B. über einen Portions-Knopf.
-            if let value, NumberInput.parse(text) != value { text = NumberInput.text(value) }
+            // Änderung von außen, z. B. über einen Portions-Knopf oder geleert nach dem Speichern.
+            let typed = NumberInput.parse(text)
+            if let value {
+                if typed != value { text = NumberInput.text(value) }
+            } else if let typed, range.contains(typed) { text = "" }
         }
         .onChange(of: focused) { if !focused { showsError = value == nil && !text.isEmpty } }
     }
