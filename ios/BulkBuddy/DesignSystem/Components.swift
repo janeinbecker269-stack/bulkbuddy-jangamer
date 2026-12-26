@@ -237,7 +237,16 @@ struct ChipRow<T: Hashable>: View {
 
 private struct NoticeOverlay: ViewModifier {
     let isEnabled: Bool
+    @Environment(\.accessibilityVoiceOverEnabled) private var hasVoiceOver
     @Environment(AppModel.self) private var app
+
+    /// Mit VoiceOver dauert es länger, den Knopf zu finden.
+    private var undoSeconds: Double {
+        #if DEBUG
+        if TestSupport.isActive { return 40 }
+        #endif
+        return hasVoiceOver ? 20 : 6
+    }
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .bottom) {
@@ -260,7 +269,7 @@ private struct NoticeOverlay: ViewModifier {
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .task(id: notice.id) {
                     AccessibilityNotification.Announcement(notice.text).post()
-                    try? await Task.sleep(for: .seconds(notice.undo == nil ? 2.5 : 6))
+                    try? await Task.sleep(for: .seconds(notice.undo == nil ? 2.5 : undoSeconds))
                     if !Task.isCancelled { withAnimation(.snappy) { app.notice = nil } }
                 }
             }

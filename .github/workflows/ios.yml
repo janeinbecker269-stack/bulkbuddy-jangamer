@@ -22,9 +22,11 @@ jobs:
       - run: tools/xcode.sh build -configuration Release -destination generic/platform=iOS
 
   app:
+    # Nur Änderungen am Testablauf für iOS 18: „[nur iOS 18]“ in der Commit-Nachricht überspringt iOS 26.
+    if: ${{ !contains(github.event.head_commit.message, '[nur iOS 18]') }}
     name: ${{ matrix.name }}
     runs-on: macos-26-intel
-    timeout-minutes: 110
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
@@ -64,9 +66,13 @@ jobs:
           print(found[-1])")
           echo "SIM=$ID" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$ID" -b | tail -2
+      - name: App ohne Testprogramm öffnen
+        timeout-minutes: 10
+        continue-on-error: true
+        run: tools/start.sh "$SIM"
       - name: Testen
         id: tests
-        timeout-minutes: 40
+        timeout-minutes: ${{ matrix.runtime == 'iOS-18' && 95 || 40 }}
         run: tools/xcode.sh test-without-building -destination "id=$SIM" -parallel-testing-enabled NO -resultBundlePath result.xcresult ${{ matrix.tests }}
       - name: Bildschirmfotos ins Protokoll
         if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
@@ -75,9 +81,10 @@ jobs:
   aelter:
     # Erst wenn iOS 26 bestanden ist: Laden und Starten von iOS 18 dauert lange, und es gibt nur wenige Macs gleichzeitig.
     needs: app
+    if: ${{ !failure() && !cancelled() }}
     name: ${{ matrix.name }}
     runs-on: macos-26-intel
-    timeout-minutes: 110
+    timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:

@@ -40,6 +40,8 @@ enum Storage {
 #if DEBUG
 /// Nur für automatische Tests: eigener Speicherort, auf Wunsch frisch geleert.
 enum TestSupport {
+    static var isActive: Bool { ProcessInfo.processInfo.arguments.contains("-uitest") }
+
     static var storeURL: URL? {
         let args = ProcessInfo.processInfo.arguments
         guard args.contains("-uitest") else { return nil }
