@@ -48,7 +48,7 @@ struct ValueChart: View {
             .chartYScale(domain: max(0, low - space)...(high + space))
             .chartXScale(range: .plotDimension(startPadding: 8, endPadding: 20))
             .chartXSelection(value: $selected)
-            .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) { AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(Format.german)) } }
+            .chartXAxis { dayAxis(from: points.first?.date, to: points.last?.date) }
             .chartYAxis { valueAxis() }
             .frame(height: 200)
         }
@@ -83,7 +83,7 @@ struct BarChart: View {
         .chartXScale(domain: domain ?? automaticDomain)
         .chartXSelection(value: $selected)
         .chartXAxis {
-            AxisMarks(values: .automatic(desiredCount: 4)) {
+            AxisMarks(values: ticks) {
                 AxisValueLabel(format: unit == .month ? .dateTime.month(.abbreviated).locale(Format.german) : .dateTime.day().month(.abbreviated).locale(Format.german))
             }
         }
@@ -91,11 +91,29 @@ struct BarChart: View {
         .frame(height: height)
     }
 
+    /// Nur Säulen beschriften, neben denen genug Platz für den Text ist.
+    private var ticks: [Date] {
+        let step = max(1, Int((Double(bars.count) / (unit == .month ? 6 : 4)).rounded(.up)))
+        return stride(from: 0, to: bars.count, by: step).filter { Double(bars.count - $0) >= Double(bars.count) * 0.15 }.map { bars[$0].start.date() }
+    }
+
     private var automaticDomain: ClosedRange<Date> {
         guard let first = bars.first?.start, let last = bars.last?.start else { return Date.now...Date.now.addingTimeInterval(1) }
         let c = Format.calendar
         let start = c.startOfDay(for: first.date())
         return start...c.date(byAdding: unit == .month ? .month : .weekOfYear, value: 1, to: c.startOfDay(for: last.date()))!
+    }
+}
+
+/// Bis zu vier Tage, gleichmäßig verteilt. Die Mitte jedes Abschnitts, damit am Rand nichts abgeschnitten wird.
+func dayAxis(from first: Day?, to last: Day?) -> some AxisContent {
+    var days: [Day] = []
+    if let first, let last {
+        let span = last.number - first.number
+        days = span < 4 ? (0...max(0, span)).map(first.adding) : (0..<4).map { first.adding(span * (2 * $0 + 1) / 8) }
+    }
+    return AxisMarks(values: days.map { $0.date() }) {
+        AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(Format.german), anchor: .top)
     }
 }
 

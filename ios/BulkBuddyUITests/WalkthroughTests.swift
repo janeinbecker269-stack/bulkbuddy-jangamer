@@ -244,6 +244,17 @@ final class WalkthroughTests: XCTestCase {
     @MainActor
     func testAccessibilityAudit() throws {
         startWithSampleData()
+        try audit()
+        app.buttons["Training"].firstMatch.tap()
+        waitFor(app.navigationBars["Training"])
+        try audit()
+        app.buttons["Push starten"].tap()
+        waitFor(app.textFields["Bankdrücken Satz 1 Gewicht"])
+        try audit()
+    }
+
+    @MainActor
+    private func audit() throws {
         let checks: XCUIAccessibilityAuditType = [.sufficientElementDescription, .hitRegion, .elementDetection]
         // Auf langsamen Rechnern läuft die Prüfung manchmal in eine Zeitgrenze (-56). Nur dann neu versuchen.
         for attempt in 1...4 {
@@ -347,9 +358,14 @@ final class WalkthroughTests: XCTestCase {
 
     @MainActor
     private func shot(_ name: String) {
-        let a = XCTAttachment(screenshot: app.screenshot())
-        a.name = name
-        a.lifetime = .keepAlways
-        add(a)
+        // Ein fehlendes Bild sagt nichts über die App aus. Auf langsamen Macs dauert die Aufnahme manchmal zu lange.
+        let options = XCTExpectedFailure.Options()
+        options.isStrict = false
+        XCTExpectFailure("Bildschirmfoto \(name)", options: options) {
+            let a = XCTAttachment(screenshot: app.screenshot())
+            a.name = name
+            a.lifetime = .keepAlways
+            add(a)
+        }
     }
 }

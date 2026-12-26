@@ -110,7 +110,7 @@ private struct TrainingAndWeight: View {
         .chartYScale(domain: low...high)
         .chartXScale(domain: domain)
         .chartXSelection(value: $selected)
-        .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(Format.german)) } }
+        .chartXAxis { dayAxis(from: Day(domain.lowerBound), to: Day(domain.upperBound)) }
         .chartYAxis { valueAxis() }
         .frame(height: 110)
     }

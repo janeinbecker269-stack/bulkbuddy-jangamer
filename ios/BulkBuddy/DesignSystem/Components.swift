@@ -34,13 +34,19 @@ struct MacroBar: View {
     let title: String
     let value: Double
     let goal: Double
+    /// Immer zweizeilig, damit mehrere Balken nebeneinander gleich aussehen
+    var isStacked = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            ViewThatFits(in: .horizontal) {
-                HStack { label; Spacer(minLength: 8); amount }
-                VStack(alignment: .leading, spacing: 0) { label; amount }
+            Group {
+                if isStacked { stacked } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack { label; Spacer(minLength: 8); amount }
+                        stacked
+                    }
+                }
             }
             .font(.subheadline)
             GeometryReader { geo in
@@ -56,6 +62,7 @@ struct MacroBar: View {
         .accessibilityLabel("\(title): \(Format.whole(value)) von \(Format.whole(goal)) Gramm")
     }
 
+    private var stacked: some View { VStack(alignment: .leading, spacing: 0) { label; amount.minimumScaleFactor(0.8) } }
     private var label: some View { Text(title).lineLimit(1) }
     private var amount: some View {
         (Text(Format.whole(value)).bold() + Text(" / \(Format.whole(goal)) g").foregroundStyle(Color.muted)).lineLimit(1)

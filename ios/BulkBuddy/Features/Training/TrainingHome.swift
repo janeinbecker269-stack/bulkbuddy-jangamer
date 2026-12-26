@@ -115,9 +115,9 @@ private struct NutritionToday: View {
                     Text("\(Format.whole(eaten.kcal)) von \(Format.whole(goal.kcal)) kcal").font(.subheadline).foregroundStyle(Color.muted)
                 }
                 HStack(spacing: 14) {
-                    MacroBar(title: "Protein", value: eaten.p, goal: goal.p)
-                    MacroBar(title: "Kohlenh.", value: eaten.c, goal: goal.c)
-                    MacroBar(title: "Fett", value: eaten.f, goal: goal.f)
+                    MacroBar(title: "Protein", value: eaten.p, goal: goal.p, isStacked: true)
+                    MacroBar(title: "Kohlenh.", value: eaten.c, goal: goal.c, isStacked: true)
+                    MacroBar(title: "Fett", value: eaten.f, goal: goal.f, isStacked: true)
                 }
             }
             .contentShape(.rect)

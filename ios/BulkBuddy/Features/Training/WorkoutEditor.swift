@@ -376,7 +376,9 @@ private struct SetRow: View {
             .pickerStyle(.inline)
         } label: {
             Text(set.rir.map { "\($0)" } ?? "–").font(.title3.weight(.medium)).foregroundStyle(set.rir == nil ? Color.muted : Color.ink)
-                .frame(width: 44, height: 52).contentShape(.rect)
+                .frame(width: 44, height: 52)
+                .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.hairline) }
+                .contentShape(.rect)
         }
         .accessibilityLabel("\(exercise) Satz \(number) RIR").accessibilityValue(set.rir.map { "\($0)" } ?? "Keine Angabe")
     }

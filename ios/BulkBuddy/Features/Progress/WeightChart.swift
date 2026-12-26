@@ -49,7 +49,7 @@ struct WeightChart: View {
             .chartYScale(domain: low...max(high, low + 1))
             .chartXScale(range: .plotDimension(startPadding: 4, endPadding: 20))
             .chartXSelection(value: $selected)
-            .chartXAxis { AxisMarks(values: .automatic(desiredCount: 3)) { AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(Format.german)) } }
+            .chartXAxis { dayAxis(from: shown.first?.date, to: shown.last?.date) }
             .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: 5)) { AxisGridLine().foregroundStyle(Color.hairline); AxisValueLabel() } }
             .frame(height: 200)
         }
