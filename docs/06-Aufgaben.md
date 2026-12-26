@@ -23,7 +23,7 @@ Welche Aufgaben erledigt sind, steht in [DEVELOPMENT_STATUS.md](../DEVELOPMENT_S
 
 13. Verlauf von Kalorien und Protein
 14. Empfehlung zur Zielanpassung aus dem Gewichtstrend
-15. Trainingstagebuch wie in der Web-App
+15. Trainingsmodul mit Plänen, Übungen, Protokoll, Rekorden und Diagrammen ([Plan](08-Training.md))
 
 **P4: braucht eine Entscheidung oder ein Konto (Meilensteine 4 bis 6)**
 

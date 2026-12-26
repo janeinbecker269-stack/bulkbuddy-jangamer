@@ -180,6 +180,9 @@ private func workout(_ id: String, _ day: String, _ sets: [WorkoutSet], _ exerci
         #expect(w.openSets == 1)
         let f = try #require(w.finish(at: now))
         #expect(f.finished && f.minutes == 50 && f.exercises.count == 1 && f.setCount == 1)
+        var moved = f
+        moved.move(to: now.addingTimeInterval(-86_400 * 3))
+        #expect(moved.minutes == 50 && moved.date == Day(now).adding(-3))
         w.exercises[0].sets[0].done = false
         #expect(w.finish(at: now) == nil)
     }

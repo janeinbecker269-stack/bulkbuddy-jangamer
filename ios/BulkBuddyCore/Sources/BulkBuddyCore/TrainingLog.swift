@@ -331,6 +331,13 @@ extension Workout {
         return w.exercises.isEmpty ? nil : w
     }
 
+    /// Verlegt den Beginn. Die Dauer bleibt gleich.
+    public mutating func move(to newStart: Date) {
+        let s = newStart.timeIntervalSince1970
+        if let start, let end { self.end = s + (end - start) }
+        (start, date) = (s, Day(newStart))
+    }
+
     public func finish(at now: Date) -> Workout? {
         guard var w = cleaned() else { return nil }
         (w.finished, w.end) = (true, now.timeIntervalSince1970)

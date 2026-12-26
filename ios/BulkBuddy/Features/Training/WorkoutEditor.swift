@@ -62,12 +62,19 @@ struct PastWorkoutEditor: View {
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Speichern") { if let clean = workout.cleaned(), training.save(clean) { dismiss() } }.disabled(workout.cleaned() == nil)
+                        Button("Speichern") { save() }.disabled(workout.cleaned() == nil)
                     }
                 }
         }
         .foregroundStyle(Color.ink)
         .interactiveDismissDisabled()
+    }
+
+    private func save() {
+        guard var clean = workout.cleaned() else { return }
+        let name = String(clean.name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        clean.name = name.isEmpty ? "Training" : name
+        if training.save(clean) { dismiss() }
     }
 }
 
@@ -82,7 +89,12 @@ private struct WorkoutEditor: View {
         ScrollView {
             VStack(spacing: 14) {
                 if workout.finished {
-                    TextField("Name", text: $workout.name).fontWeight(.semibold).frame(minHeight: 32).card(padding: 14).accessibilityLabel("Name des Trainings")
+                    VStack(spacing: 8) {
+                        TextField("Name", text: $workout.name).fontWeight(.semibold).frame(minHeight: 36).accessibilityLabel("Name des Trainings")
+                        Divider()
+                        DatePicker("Beginn", selection: Binding(get: { workout.startDate ?? workout.date.date() }, set: { workout.move(to: $0) }), in: ...Date.now)
+                    }
+                    .card(padding: 14)
                 } else {
                     header
                 }

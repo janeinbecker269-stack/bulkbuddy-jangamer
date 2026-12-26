@@ -201,7 +201,7 @@ private struct CompareCard: View {
 
     private func picker(_ title: String, _ current: ExerciseSession, pick: @escaping (String) -> Void) -> some View {
         Menu {
-            Picker(title, selection: Binding(get: { current.id }, set: pick)) { ForEach(sessions.reversed()) { Text(Format.day($0.date)).tag($0.id) } }
+            Picker(title, selection: Binding(get: { current.id }, set: { pick($0) })) { ForEach(sessions.reversed()) { Text(Format.day($0.date)).tag($0.id) } }
         } label: {
             HStack(spacing: 4) {
                 Text(Format.day(current.date)).lineLimit(1).minimumScaleFactor(0.8)

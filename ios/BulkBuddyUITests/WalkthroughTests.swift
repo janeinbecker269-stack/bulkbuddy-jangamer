@@ -172,8 +172,7 @@ final class WalkthroughTests: XCTestCase {
 
         app.buttons["Fortschritt"].firstMatch.tap()
         waitFor(app.navigationBars["Fortschritt"])
-        app.buttons["Training"].matching(NSPredicate(format: "isSelected == NO")).element(boundBy: 0).tap()
-        if !app.staticTexts["Volumen pro Woche"].waitForExistence(timeout: 5) { app.segmentedControls.buttons["Training"].firstMatch.tap() }
+        app.segmentedControls.buttons["Training"].firstMatch.tap()
         waitFor(app.staticTexts["Volumen pro Woche"])
         shot("16-statistik")
         app.swipeUp()

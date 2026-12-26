@@ -11,11 +11,17 @@ SwiftData, Schema-Version 1. Tage sind fortlaufende Nummern (0 = 1.1.1970).
 | `EntryRecord` | Tag, Mahlzeit, Lebensmittel, Gramm, Nährwerte, geschätzt ja/nein, Zeitpunkt | Nährwerte der gegessenen Menge, Index auf Tag |
 | `OwnFoodRecord` | Name, Werte pro 100 g, Barcode, Herkunft | Löschen ändert das Tagebuch nicht |
 | `WeightRecord` | Tag, kg | Ein Wert pro Tag |
-| `WorkoutRecord`, `OwnExerciseRecord` | Trainings aus der Web-App | Werden gespeichert, Anzeige folgt |
+| `WorkoutRecord` | Tag, Name, Beginn, Ende, abgeschlossen ja/nein | Höchstens ein laufendes Training |
+| `WorkoutExerciseRecord` | Übung in einem Training: Name, Art, Reihenfolge, Wiederholungsbereich | Gehört zu einem Training, wird mit ihm gelöscht |
+| `SetRecord` | kg, Wiederholungen, RIR, Sekunden, Minuten, km, abgehakt | Gehört zu einer Übung im Training |
+| `PlanRecord`, `PlanExerciseRecord` | Eigene Trainingspläne mit Sätzen und Wiederholungsbereich | Unabhängig von vergangenen Trainings |
+| `OwnExerciseRecord` | Eigene Übungen: Name, Muskelgruppe, Art, Gerät, Beschreibung | Löschen ändert alte Trainings nicht |
 | `SavedMealRecord` | Name, Zutaten mit Gramm und Nährwerten | Behält die Werte vom Speichern |
 | `MetaRecord` | Tag des letzten Backups | Ein Datensatz |
 
-Der Lebensmittelkatalog (7.140 Einträge, BLS 4.0) ist eine mitgelieferte Datei und keine Tabelle. Updates daran berühren keine Nutzerdaten.
+Der Lebensmittelkatalog (7.140 Einträge, BLS 4.0), die 231 Übungen und die Trainingsvorlagen sind mitgelieferte Dateien und keine Tabellen. Updates daran berühren keine Nutzerdaten.
+
+Rekorde, Volumen und Statistik stehen in keiner Tabelle. Die App berechnet sie aus den Sätzen ([Regeln](08-Training.md)).
 
 **Änderungen am Schema:** Jede Änderung nach der ersten Installation auf einem echten iPhone bekommt eine neue Schema-Version und einen Migrationsschritt in `Services/Storage.swift`. Lässt sich die Datenbank nicht öffnen, zeigt die App eine Meldung und löscht nichts.
 

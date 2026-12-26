@@ -38,3 +38,19 @@ OwnExerciseRecord                          Eigene Übungen
 | Woche | Montag bis Sonntag |
 
 Die Steigerungsregel ist die übliche doppelte Progression. Sie ist eine Orientierung und ersetzt keinen Trainer.
+
+## Verbindung mit der Ernährung
+
+- „Heute“ zeigt das Training des Tages unter den Mahlzeiten, „Training“ zeigt Kalorien und Makros von heute.
+- „Fortschritt“ stellt Volumen und Körpergewicht untereinander auf derselben Zeitachse dar, mit getrennten Skalen.
+- Das Kalorienziel ändert sich an Trainingstagen nicht. Das Training steckt schon im Aktivitätsfaktor und würde sonst doppelt zählen.
+
+## Umsetzungsschritte
+
+1. Katalog, Vorlagen und Rechenlogik mit Tests
+2. Datenbank und Backup mit Tests
+3. Bildschirme für Training, Pläne, Übungen und Verlauf
+4. Diagramme und Verbindung mit der Ernährung
+5. Automatischer Durchlauf im Simulator, Bildschirmfotos ansehen, Fehler beheben
+
+Der Stand steht in [DEVELOPMENT_STATUS.md](../DEVELOPMENT_STATUS.md).
