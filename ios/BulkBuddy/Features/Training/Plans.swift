@@ -89,7 +89,7 @@ struct PlanEditor: View {
     var body: some View {
         NavigationStack {
             List {
-                Section { TextField("Name, z. B. Push", text: $plan.name).accessibilityLabel("Name des Plans") }
+                Section { TextField("Name, z. B. Push", text: $plan.name).accessibilityLabel("Name des Plans").submitLabel(.done) }
                 Section {
                     ForEach($plan.exercises, id: \.exerciseId) { $item in PlanItemRow(item: $item) }
                         .onMove { plan.exercises.move(fromOffsets: $0, toOffset: $1) }
@@ -104,6 +104,7 @@ struct PlanEditor: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.immediately)
             .scrollContentBackground(.hidden)
             .background(Color.background)
             .navigationTitle(training.plans.contains { $0.id == plan.id } ? "Plan bearbeiten" : "Neuer Plan").navigationBarTitleDisplayMode(.inline)
@@ -134,12 +135,12 @@ private struct PlanItemRow: View {
     @Binding var item: TrainingPlan.Item
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(item.name).fontWeight(.medium)
-            Stepper(Format.count(item.sets, "Satz", "Sätze"), value: $item.sets, in: 1...12)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(item.name).font(.body.weight(.medium))
+            Stepper(Format.count(item.sets, "Satz", "Sätze"), value: $item.sets, in: 1...12).frame(minHeight: 44)
             if item.kind == .weight || item.kind == .body {
-                Stepper("Von \(item.repsLow) Wdh.", value: Binding(get: { item.repsLow }, set: { item.repsLow = $0; item.repsHigh = max(item.repsHigh, $0) }), in: 1...50)
-                Stepper("Bis \(item.repsHigh) Wdh.", value: Binding(get: { item.repsHigh }, set: { item.repsHigh = $0; item.repsLow = min(item.repsLow, $0) }), in: 1...50)
+                Stepper("Von \(item.repsLow) Wdh.", value: Binding(get: { item.repsLow }, set: { item.repsLow = $0; item.repsHigh = max(item.repsHigh, $0) }), in: 1...50).frame(minHeight: 44)
+                Stepper("Bis \(item.repsHigh) Wdh.", value: Binding(get: { item.repsHigh }, set: { item.repsHigh = $0; item.repsLow = min(item.repsLow, $0) }), in: 1...50).frame(minHeight: 44)
             }
         }
         .font(.subheadline)

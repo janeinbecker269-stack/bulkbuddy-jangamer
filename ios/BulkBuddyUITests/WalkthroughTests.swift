@@ -187,6 +187,34 @@ final class WalkthroughTests: XCTestCase {
     }
 
     @MainActor
+    func testEditAndDeletePastWorkout() {
+        startWithSampleData()
+        app.buttons["Training"].firstMatch.tap()
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Push,' AND label CONTAINS 'Sätze'")).firstMatch
+        scrollTo(row).tap()
+        waitFor(app.navigationBars["Push"])
+        app.buttons["Optionen"].tap()
+        app.buttons["Bearbeiten"].tap()
+        replace("Bankdrücken Satz 1 Gewicht", with: "80")
+        dismissKeyboard()
+        shot("22-bearbeiten")
+        app.navigationBars["Training bearbeiten"].buttons["Speichern"].tap()
+        let changed = app.buttons.matching(NSPredicate(format: "label CONTAINS '80 kg × 9' AND label CONTAINS 'Rekord: Gewicht'")).firstMatch
+        waitFor(changed)
+        shot("23-verlauf")
+
+        app.buttons["Optionen"].tap()
+        app.buttons["Löschen"].firstMatch.tap()
+        waitFor(app.staticTexts["Training löschen?"])
+        app.buttons["Löschen"].firstMatch.tap()
+        waitFor(app.staticTexts["Training gelöscht"].firstMatch)
+        app.buttons["Rückgängig"].tap()
+        waitFor(app.navigationBars["Training"])
+        scrollTo(row).tap()
+        waitFor(changed)
+    }
+
+    @MainActor
     func testOwnExerciseAndPlan() {
         startWithSampleData()
         app.buttons["Training"].firstMatch.tap()
