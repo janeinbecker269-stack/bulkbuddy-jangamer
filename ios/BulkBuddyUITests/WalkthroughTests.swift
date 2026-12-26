@@ -279,7 +279,7 @@ final class WalkthroughTests: XCTestCase {
     private func search(_ text: String) {
         let field = app.searchFields.firstMatch
         waitFor(field)
-        field.tap()
+        focus(field)
         field.typeText(text)
     }
 
@@ -292,11 +292,17 @@ final class WalkthroughTests: XCTestCase {
         return b
     }
 
-    /// Antippen und auf die Tastatur warten. Auf langsamen Rechnern erscheint sie verzögert.
+    /// Antippen und warten, bis genau dieses Feld die Eingabe bekommt. Auf langsamen Rechnern dauert das.
     @MainActor
     private func focus(_ field: XCUIElement) {
-        field.tap()
-        if !app.keyboards.firstMatch.waitForExistence(timeout: 15) { field.tap() }
+        for _ in 1...3 {
+            field.tap()
+            let end = Date.now.addingTimeInterval(12)
+            while Date.now < end {
+                if field.value(forKey: "hasKeyboardFocus") as? Bool == true { return }
+                RunLoop.current.run(until: .now.addingTimeInterval(0.3))
+            }
+        }
     }
 
     @MainActor
