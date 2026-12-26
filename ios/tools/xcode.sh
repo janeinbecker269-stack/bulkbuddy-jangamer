@@ -27,7 +27,7 @@ if [ $STATUS -eq 124 ] && [ $LIMIT -eq 480 ]; then
   STATUS=$?
 fi
 # Testprogramm ist gar nicht erst gestartet, es gibt also noch kein Testergebnis: einmal neu versuchen.
-if [ $STATUS -ne 0 ] && [ $LIMIT -eq 2280 ] && grep -q "never finished bootstrapping" "$LOG"; then
+if [ $STATUS -ne 0 ] && [ $LIMIT -eq 2280 ] && grep -qE "never finished bootstrapping|failed to initialize for UI testing" "$LOG"; then
   echo "Testprogramm startete nicht, zweiter Versuch."
   rm -rf result.xcresult
   run $LIMIT "$@"

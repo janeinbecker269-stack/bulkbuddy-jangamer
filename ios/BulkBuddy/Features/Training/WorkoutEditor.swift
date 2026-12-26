@@ -81,6 +81,7 @@ struct PastWorkoutEditor: View {
 private struct WorkoutEditor: View {
     @Binding var workout: Workout
     @Environment(TrainingStore.self) private var training
+    @Environment(AppModel.self) private var app
     @State private var isPicking = false
     @State private var shown: Row?
 
@@ -110,7 +111,7 @@ private struct WorkoutEditor: View {
                         onMove: { move(row.index, by: $0) },
                         onReplace: { replace(row.index, with: $0) },
                         onShow: { shown = row },
-                        onRemove: { withAnimation(.snappy) { _ = workout.exercises.remove(at: row.index) } }
+                        onRemove: { remove(row.index) }
                     )
                 }
                 Button("Übung hinzufügen", systemImage: "plus") { isPicking = true }.buttonStyle(.soft)
@@ -178,6 +179,19 @@ private struct WorkoutEditor: View {
     private func move(_ i: Int, by step: Int) {
         guard workout.exercises.indices.contains(i + step) else { return }
         withAnimation(.snappy) { workout.exercises.swapAt(i, i + step) }
+    }
+
+    private func remove(_ i: Int) {
+        guard workout.exercises.indices.contains(i) else { return }
+        let old = workout.exercises[i]
+        withAnimation(.snappy) { _ = workout.exercises.remove(at: i) }
+        // Beim Bearbeiten eines alten Trainings gibt es stattdessen „Abbrechen“.
+        guard !workout.finished else { return }
+        app.show("\(old.name) entfernt") {
+            guard var now = training.active, now.id == workout.id else { return }
+            now.exercises.insert(old, at: min(i, now.exercises.count))
+            training.update(now)
+        }
     }
 
     private func replace(_ i: Int, with e: Exercise) {

@@ -1,6 +1,6 @@
 # Entwicklungsstand der iPhone-App
 
-Stand: 26.12.2026 · Zweig `ios-app` · **Meilenstein 1 von 6 (Grundgerüst)**
+Stand: 26.12.2026 · Zweig `ios-app` · **Meilenstein 1 von 6 (Grundgerüst) und das Trainingsmodul**
 
 Diese Datei zuerst lesen, wenn die Arbeit in einer neuen Sitzung weitergeht. Analyse und Planung: [docs/](docs/).
 
@@ -18,6 +18,21 @@ Diese Datei zuerst lesen, wenn die Arbeit in einer neuen Sitzung weitergeht. Ana
 | 13 | Mahlzeitenvorschläge „Was fehlt mir noch?“, ohne KI | Fertig |
 | 14 | Einstellungen: Ziel, eigene Lebensmittel, Backup, Umzug aus der Web-App, alles löschen | Fertig |
 
+### Trainingsmodul
+
+Plan und Rechenregeln: [docs/08-Training.md](docs/08-Training.md)
+
+| Bereich | Stand |
+|---|---|
+| Bereich „Training“ mit eigenen Plänen und 6 Vorlagen: Push, Pull, Legs, Arme & Schultern, Upper Body, Full Body | Fertig |
+| 231 Übungen mit Muskelgruppe, Gerät, Beschreibung und Alternative, dazu eigene Übungen | Fertig |
+| Protokoll: Gewicht, Wiederholungen, RIR, Datum und Uhrzeit. Sätze hinzufügen, ändern, löschen. Übersteht das Schließen der App | Fertig |
+| Vergleich mit dem letzten Mal, Rekorde, Vorschlag zur Steigerung (gilt erst nach „Übernehmen“) | Fertig |
+| Diagramme je Übung: Gewicht, Wiederholungen, Volumen, geschätztes 1RM. Zwei Trainings direkt vergleichen | Fertig |
+| Statistik: Volumen pro Woche, Trainingstage pro Monat, Häufigkeit, Rekorde, Training und Körpergewicht | Fertig |
+| Vergangene Trainings ansehen, bearbeiten, wiederholen, löschen, als Plan speichern | Fertig |
+| Training auf „Heute“, Kalorien und Makros auf „Training“, Backup mit allen Trainingsdaten | Fertig |
+
 ## Offene Aufgaben
 
 | Nr. im Auftrag | Funktion | Was fehlt |
@@ -26,7 +41,7 @@ Diese Datei zuerst lesen, wenn die Arbeit in einer neuen Sitzung weitergeht. Ana
 | 12 | Individuelle Empfehlungen | Noch nicht begonnen |
 | 1 | Registrierung und Login | Geplant. Braucht ein Supabase-Konto |
 | 11 | KI-Ernährungscoach | Geplant. Braucht den Server aus Nr. 1 und einen kostenpflichtigen API-Schlüssel |
-| – | Trainingstagebuch und Foto-Schätzung wie in der Web-App | Trainingsdaten werden beim Umzug übernommen, sind aber noch nicht sichtbar |
+| – | Foto-Schätzung wie in der Web-App | Noch nicht begonnen |
 
 ## Bekannte Fehler und Grenzen
 
@@ -58,7 +73,6 @@ Die 6 Abläufe: erster Start mit Altersgrenze, Tagebuch mit Neustart der App, Vo
 1. Barcode-Scanner fertigstellen
 2. App auf dem eigenen iPhone installieren und ausprobieren
 3. Diagramme für Kalorien und Protein, Empfehlung zur Zielanpassung
-4. Trainingstagebuch
 
 ## So geht es weiter (für neue Sitzungen)
 
@@ -66,5 +80,6 @@ Die 6 Abläufe: erster Start mit Altersgrenze, Tagebuch mit Neustart der App, Vo
 - Rechenkern testen (auch unter Linux): `swift test --package-path ios/BulkBuddyCore`
 - App bauen und testen: Push auf `ios-app` startet `.github/workflows/ios.yml`. Ergebnisse und Bildschirmfotos stehen im Protokoll des Laufs (Zeilen mit `SHOT`, Base64).
 - Mac mit Xcode vorhanden: `ios/tools/xcodegen.sh` ausführen, dann `ios/BulkBuddy.xcodeproj` öffnen.
-- Katalog oder Ideen in der Web-App geändert: im Ordner `app` `node tools/export-ios.mjs` ausführen, dann beide Testreihen.
+- Katalog, Ideen, Übungstexte (`ios/tools/exercise-details.txt`) oder Trainingsvorlagen (`ios/tools/plans.txt`) geändert: im Ordner `app` `node tools/export-ios.mjs` ausführen, dann beide Testreihen.
+- iOS 18 wird erst getestet, wenn iOS 26 bestanden ist. Das Laden und Starten von iOS 18 dauert auf den Test-Macs oft über 30 Minuten.
 - `macos-26-intel` statt `macos-26`, weil auf die anderen Macs am 26.12.2026 über 10 Minuten lang keiner frei wurde. Beide sind kostenlos. Rechner mit `-large` oder `-xlarge` kosten Geld und werden nicht benutzt.
