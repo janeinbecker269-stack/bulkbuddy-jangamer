@@ -1,5 +1,5 @@
 name: iOS
-# Baut und testet die iPhone-App auf einem Mac von GitHub. Veröffentlicht nichts.
+# Baut und testet die iPhone-App auf Macs von GitHub. Veröffentlicht nichts.
 on:
   push:
     branches: [ios-app]
@@ -9,44 +9,52 @@ permissions:
 concurrency:
   group: ios-${{ github.ref }}
   cancel-in-progress: true
+defaults:
+  run:
+    working-directory: ios
 jobs:
   kern:
     name: Rechenkern
+    # Kostenloser Standardrechner für öffentliche Projekte (nicht die kostenpflichtigen „-large“-Varianten)
     runs-on: macos-26-intel
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - run: swift test --package-path ios/BulkBuddyCore
+      - run: swift test --package-path BulkBuddyCore
+
+  geraet:
+    name: Für echtes iPhone bauen
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - run: tools/xcodegen.sh
+      - run: tools/xcode.sh build -configuration Release -destination generic/platform=iOS
+
   app:
-    name: App im Simulator
+    name: Simulator ${{ matrix.name }}
     runs-on: macos-26-intel
-    timeout-minutes: 45
-    defaults:
-      run:
-        working-directory: ios
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Datenbank und Tagebuch
+            tests: -only-testing:BulkBuddyTests -only-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch
+          - name: Start, Vorschläge, Gewicht
+            tests: -skip-testing:BulkBuddyTests -skip-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch
     steps:
       - uses: actions/checkout@v7
-      - name: Projekt erzeugen
-        run: |
-          xcodebuild -version
-          # Feste Version mit Prüfsumme. Homebrew hat für Intel-Macs kein fertiges Paket.
-          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
-          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c
-          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
-          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
+      - run: tools/xcodegen.sh
+      - name: Simulator vorwärmen
+        run: xcrun simctl boot 'iPhone 17' || true
       - name: Bauen
-        run: |
-          xcodebuild build-for-testing -project BulkBuddy.xcodeproj -scheme BulkBuddy -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | grep -E 'error:|warning:|FAILED' | sort -u
-          test ${PIPESTATUS[0]} -eq 0
+        timeout-minutes: 12
+        run: tools/xcode.sh build-for-testing -destination 'platform=iOS Simulator,name=iPhone 17'
       - name: Testen
         id: tests
-        run: |
-          xcodebuild test-without-building -project BulkBuddy.xcodeproj -scheme BulkBuddy -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build -resultBundlePath result.xcresult 2>&1 | grep -E "error:|Test Case.*(passed|failed)|Executed|TEST" 
-          test ${PIPESTATUS[0]} -eq 0
+        timeout-minutes: 15
+        run: tools/xcode.sh test-without-building -destination 'platform=iOS Simulator,name=iPhone 17' -resultBundlePath result.xcresult ${{ matrix.tests }}
       - name: Bildschirmfotos ins Protokoll
         if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         run: python3 tools/shots.py result.xcresult
-      - name: Für echtes iPhone bauen (unsigniert)
-        run: |
-          xcodebuild build -project BulkBuddy.xcodeproj -scheme BulkBuddy -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build-device CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | grep -E 'error:|warning:|FAILED' | sort -u
-          test ${PIPESTATUS[0]} -eq 0

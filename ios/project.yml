@@ -46,13 +46,23 @@ targets:
       base:
         SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
         GENERATE_INFOPLIST_FILE: "YES"
+  BulkBuddyTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [BulkBuddyTests]
+    dependencies:
+      - target: BulkBuddy
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: "YES"
 schemes:
   BulkBuddy:
     build:
       targets:
         BulkBuddy: all
+        BulkBuddyTests: [test]
         BulkBuddyUITests: [test]
     test:
       language: de
       region: DE
-      targets: [BulkBuddyUITests]
+      targets: [BulkBuddyTests, BulkBuddyUITests]
