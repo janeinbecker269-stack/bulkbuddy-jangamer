@@ -23,7 +23,7 @@ jobs:
 
   app:
     name: Simulator ${{ matrix.name }}
-    runs-on: ${{ matrix.os || 'macos-26-intel' }}
+    runs-on: macos-26-intel
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -32,12 +32,9 @@ jobs:
           - name: Datenbank und Tagebuch
             tests: -only-testing:BulkBuddyTests -only-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch
           - name: Start und Vorschläge
-            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testOnboardingRejectsMinorsAndCalculates -only-testing:BulkBuddyUITests/WalkthroughTests/testSuggestionAndOwnFood
-          - name: Gewicht und Profil
-            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testWeightAndProfile
-          - name: Barrierefreiheit
-            os: macos-26
-            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testAccessibilityAudit
+            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testOnboarding -only-testing:BulkBuddyUITests/WalkthroughTests/testSuggestionAndOwnFood
+          - name: Gewicht, Profil, Barrierefreiheit
+            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testWeight -only-testing:BulkBuddyUITests/WalkthroughTests/testProfile -only-testing:BulkBuddyUITests/WalkthroughTests/testAccessibilityAudit
     steps:
       - uses: actions/checkout@v7
       - run: tools/xcodegen.sh

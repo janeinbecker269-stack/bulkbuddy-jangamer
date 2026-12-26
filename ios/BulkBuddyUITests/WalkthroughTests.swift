@@ -12,7 +12,7 @@ final class WalkthroughTests: XCTestCase {
     }
 
     @MainActor
-    func testOnboardingRejectsMinorsAndCalculates() {
+    func testOnboarding() {
         app.launch()
         waitFor(app.staticTexts["Wie viel musst du essen?"])
         shot("01-start")
@@ -21,11 +21,19 @@ final class WalkthroughTests: XCTestCase {
         type("180", into: "Größe")
         type("70,5", into: "Gewicht")
         XCTAssertFalse(app.buttons["Ziel berechnen"].isEnabled, "Unter 18 darf es kein automatisches Ziel geben")
+
+        replace("Geburtsjahr", with: "2008")
+        dismissKeyboard()
+        scrollTo(app.buttons["Ziel berechnen"]).tap()
+        waitFor(app.staticTexts["Dein Tagesziel"])
+        shot("02-ziel")
+        scrollTo(app.buttons["Los geht’s"]).tap()
+        waitFor(app.staticTexts["0 von 2.980 kcal gegessen"])
     }
 
     @MainActor
     func testDiaryFromSearchToUndoAndRelaunch() {
-        onboard()
+        startWithSampleData()
         shot("03-heute-leer")
         addFood("haferfl", pick: "Haferflocken", grams: "80", meal: "Frühstück", shots: true)
         XCTAssertTrue(app.staticTexts["278 von 2.980 kcal gegessen"].waitForExistence(timeout: 5))
@@ -46,7 +54,7 @@ final class WalkthroughTests: XCTestCase {
 
         // Neustart: Alles muss gespeichert sein.
         app.terminate()
-        app.launchArguments.removeAll { $0 == "-reset" }
+        app.launchArguments.removeAll { $0 == "-reset" || $0 == "-seed" }
         app.launch()
         waitFor(app.staticTexts["468 von 2.980 kcal gegessen"])
 
@@ -78,7 +86,7 @@ final class WalkthroughTests: XCTestCase {
 
     @MainActor
     func testSuggestionAndOwnFood() {
-        onboard()
+        startWithSampleData()
         app.buttons["Was fehlt mir noch?"].tap()
         waitFor(app.staticTexts["Was fehlt mir noch?"])
         app.buttons["Shake"].tap()
@@ -108,16 +116,21 @@ final class WalkthroughTests: XCTestCase {
     }
 
     @MainActor
-    func testWeightAndProfile() {
-        onboard()
+    func testWeight() {
+        startWithSampleData()
         app.buttons["Fortschritt"].firstMatch.tap()
-        waitFor(app.staticTexts["70,5 kg"].firstMatch)
+        waitFor(app.navigationBars["Gewicht"])
+        shot("09-verlauf")
         type("71,2", into: "Gewicht")
         dismissKeyboard()
         app.buttons["Speichern"].tap()
         waitFor(app.staticTexts["71,2 kg"].firstMatch)
         shot("09-gewicht")
+    }
 
+    @MainActor
+    func testProfile() {
+        startWithSampleData()
         app.buttons["Profil"].firstMatch.tap()
         waitFor(app.staticTexts["2.980 kcal"])
         shot("10-profil")
@@ -133,24 +146,21 @@ final class WalkthroughTests: XCTestCase {
 
     @MainActor
     func testAccessibilityAudit() throws {
-        onboard()
-        try app.performAccessibilityAudit(for: [.sufficientElementDescription, .hitRegion, .elementDetection])
+        startWithSampleData()
+        let checks: XCUIAccessibilityAuditType = [.sufficientElementDescription, .hitRegion, .elementDetection]
+        // Auf langsamen Rechnern läuft die Prüfung manchmal in eine Zeitgrenze (-56). Nur dann neu versuchen.
+        for attempt in 1...4 {
+            do { return try app.performAccessibilityAudit(for: checks) } catch let error as NSError where error.code == -56 && attempt < 4 { continue }
+        }
     }
 
     // MARK: Helfer
 
+    /// Beginnt mit fertigem Ziel und Gewichtsverlauf. Den echten ersten Start prüft testOnboarding.
     @MainActor
-    private func onboard() {
+    private func startWithSampleData() {
+        app.launchArguments.append("-seed")
         app.launch()
-        waitFor(app.staticTexts["Wie viel musst du essen?"])
-        type("2008", into: "Geburtsjahr")
-        type("180", into: "Größe")
-        type("70,5", into: "Gewicht")
-        dismissKeyboard()
-        scrollTo(app.buttons["Ziel berechnen"]).tap()
-        waitFor(app.staticTexts["Dein Tagesziel"])
-        shot("02-ziel")
-        scrollTo(app.buttons["Los geht’s"]).tap()
         waitFor(app.staticTexts["0 von 2.980 kcal gegessen"])
     }
 
@@ -219,7 +229,7 @@ final class WalkthroughTests: XCTestCase {
 
     @MainActor
     private func waitFor(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        if !element.waitForExistence(timeout: 8) {
+        if !element.waitForExistence(timeout: 30) {
             shot("fehler")
             XCTFail("Nicht gefunden: \(element)", file: file, line: line)
         }

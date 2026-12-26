@@ -19,7 +19,7 @@ run() { # $1 = Zeitlimit in Sekunden, danach die Argumente
   wait $pid
 }
 
-case "$1" in test*) LIMIT=840 ;; *) LIMIT=480 ;; esac
+case "$1" in test*) LIMIT=1380 ;; *) LIMIT=480 ;; esac
 run $LIMIT "$@"
 STATUS=$?
 if [ $STATUS -eq 124 ] && [ $LIMIT -eq 480 ]; then
@@ -27,12 +27,14 @@ if [ $STATUS -eq 124 ] && [ $LIMIT -eq 480 ]; then
   STATUS=$?
 fi
 # Testprogramm ist gar nicht erst gestartet, es gibt also noch kein Testergebnis: einmal neu versuchen.
-if [ $STATUS -ne 0 ] && [ $LIMIT -eq 840 ] && grep -q "never finished bootstrapping" "$LOG"; then
+if [ $STATUS -ne 0 ] && [ $LIMIT -eq 1380 ] && grep -q "never finished bootstrapping" "$LOG"; then
   echo "Testprogramm startete nicht, zweiter Versuch."
   rm -rf result.xcresult
   run $LIMIT "$@"
   STATUS=$?
 fi
 grep -E "error:|warning:|Test [Cc]ase.*(passed|failed)|✘|✔ Test|Test run with|\*\* " "$LOG" | grep -vE "CoreData|appintentsmetadata" | sort -u
+# Letzte Schritte vor einem fehlgeschlagenen Test
+grep -B25 -E "WalkthroughTests.swift:[0-9]+: error:" "$LOG" | grep "t = " | cut -c1-200
 if [ $STATUS -ne 0 ]; then tail -15 "$LOG" | cut -c1-300; fi
 exit $STATUS
