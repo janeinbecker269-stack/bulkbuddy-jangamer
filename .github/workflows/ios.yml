@@ -1,0 +1,17 @@
+name: iOS
+on:
+  push:
+    branches: [ios-app]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - run: |
+          ls /Applications | grep -i xcode
+          xcodebuild -version
+          swift --version
+          xcrun simctl list devices available | grep -E '^--|iPhone' | head -40
+          which xcodegen || true
