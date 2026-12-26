@@ -12,14 +12,14 @@ concurrency:
 jobs:
   kern:
     name: Rechenkern
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - run: swift test --package-path ios/BulkBuddyCore
   app:
     name: App im Simulator
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 45
     defaults:
       run:
