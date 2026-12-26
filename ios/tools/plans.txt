@@ -1,0 +1,48 @@
+# Vorlagen für Trainingspläne: Name | Kurzbeschreibung, danach Kennung Sätze von-bis
+Push | Brust, Schultern, Trizeps
+bankdrucken 3 6-10
+kurzhantel-schragbankdrucken 3 8-12
+schulterdrucken-an-der-maschine 3 8-12
+seitheben 3 12-15
+trizepsdrucken-am-seil 3 10-15
+
+Pull | Rücken, hintere Schulter, Bizeps
+latziehen 3 8-12
+rudern-am-kabelzug 3 8-12
+kurzhantelrudern 3 8-12
+face-pulls 3 12-15
+sz-curls 3 8-12
+hammercurls 2 10-15
+
+Legs | Beine, Gesäß, Waden
+kniebeugen 3 6-10
+rumanisches-kreuzheben 3 8-12
+beinpresse 3 10-15
+beinbeuger-sitzend 3 10-15
+wadenheben-stehend 4 10-15
+
+Arme & Schultern | Schultern, Bizeps, Trizeps
+schulterdrucken-mit-kurzhanteln 3 8-12
+seitheben-am-kabelzug 3 12-15
+reverse-butterfly 3 12-15
+kurzhantel-curls 3 8-12
+uberkopf-trizepsdrucken-am-kabelzug 3 10-15
+hammercurls 2 10-15
+trizepsdrucken-an-der-stange 2 10-15
+
+Upper Body | Ganzer Oberkörper
+bankdrucken 3 6-10
+latziehen 3 8-12
+schulterdrucken-mit-kurzhanteln 3 8-12
+rudern-am-kabelzug 3 8-12
+seitheben 3 12-15
+kurzhantel-curls 2 10-15
+trizepsdrucken-am-seil 2 10-15
+
+Full Body | Der ganze Körper in einem Training
+kniebeugen 3 6-10
+bankdrucken 3 6-10
+latziehen 3 8-12
+rumanisches-kreuzheben 2 8-12
+seitheben 2 12-15
+crunches-am-kabelzug 2 10-15

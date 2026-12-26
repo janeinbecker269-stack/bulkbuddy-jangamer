@@ -1,7 +1,7 @@
 // Überträgt Lebensmittel, Alltagsnamen, Mahlzeitideen und Übungen aus der Web-App in das iOS-Paket
 // und erzeugt Referenzwerte, mit denen die Swift-Tests prüfen, dass beide Apps gleich rechnen.
 // Aufruf im Ordner app: node tools/export-ios.mjs
-import { copyFileSync, writeFileSync } from 'node:fs'
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'vite'
 
 const core = '../ios/BulkBuddyCore'
@@ -21,7 +21,40 @@ copyFileSync('src/data/catalog.json', `${res}/catalog.json`)
 const lines = (list) => `[\n${list.map((x) => JSON.stringify(x)).join(',\n')}\n]\n`
 writeFileSync(`${res}/everyday.json`, lines(everyday))
 writeFileSync(`${res}/ideas.json`, lines(ideas))
-writeFileSync(`${res}/exercises.json`, lines(exercises))
+
+// Übungen: Name und Art aus der Web-App, dazu feinere Muskelgruppen, Beschreibung und Alternative.
+const rows = (file) => readFileSync(`../ios/tools/${file}`, 'utf8').split('\n').filter((l) => l && !l.startsWith('#'))
+const webToFine = { Po: 'Gesäß' }
+const details = new Map(rows('exercise-details.txt').map((l) => {
+  const [id, muscle, secondary, alternative, info] = l.split('|')
+  return [id, { muscle, secondary: secondary ? secondary.split(',') : [], alternative, info }]
+}))
+const ids = new Set(exercises.map((e) => e.id))
+const known = ['Brust', 'Rücken', 'Schultern', 'Bizeps', 'Trizeps', 'Unterarme', 'Quadrizeps', 'Beinbeuger', 'Gesäß', 'Waden', 'Bauch', 'Ganzkörper', 'Cardio']
+const full = exercises.map((e) => {
+  const d = details.get(e.id)
+  if (!d?.info) throw new Error(`Beschreibung fehlt: ${e.id}`)
+  if (!ids.has(d.alternative) || d.alternative === e.id) throw new Error(`Alternative unbekannt: ${e.id} → ${d.alternative}`)
+  const muscle = d.muscle || webToFine[e.muscle] || e.muscle
+  for (const m of [muscle, ...d.secondary]) if (!known.includes(m)) throw new Error(`Muskelgruppe unbekannt: ${e.id} → ${m}`)
+  return { ...e, muscle, secondary: d.secondary.filter((m) => m !== muscle), alternative: d.alternative, info: d.info }
+})
+for (const id of details.keys()) if (!ids.has(id)) throw new Error(`Übung unbekannt: ${id}`)
+writeFileSync(`${res}/exercises.json`, lines(full))
+
+const plans = []
+for (const l of rows('plans.txt')) {
+  if (l.includes('|')) {
+    const [name, hint] = l.split('|').map((s) => s.trim())
+    plans.push({ id: `vorlage-${plans.length + 1}`, name, hint, exercises: [] })
+  } else {
+    const [, id, sets, low, high] = l.match(/^(\S+) (\d+) (\d+)-(\d+)$/)
+    const e = full.find((x) => x.id === id)
+    if (!e) throw new Error(`Übung im Plan unbekannt: ${id}`)
+    plans.at(-1).exercises.push({ exerciseId: id, name: e.name, kind: e.kind, sets: +sets, repsLow: +low, repsHigh: +high })
+  }
+}
+writeFileSync(`${res}/plans.json`, lines(plans))
 
 const index = buildIndex(foods)
 const queries = ['haferflocken', 'hafe', 'banane', 'milch', 'magerquark', 'broccoli', 'skyr', 'nutella', 'hüttenkäse', 'Haehnchenbrust', 'käse gouda', 'reis gekocht', 'ei', 'lachs', 'Crème', 'pizza', '!!!', 'xyzxyz', 'vollkorn brot', 'öl']

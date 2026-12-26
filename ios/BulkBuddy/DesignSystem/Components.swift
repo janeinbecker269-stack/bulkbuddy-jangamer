@@ -62,14 +62,44 @@ struct MacroBar: View {
     }
 }
 
-/// Zahleneingabe mit deutschem Komma. Der Wert ist nil, solange die Eingabe leer oder ungültig ist.
+/// Reines Zahlenfeld mit deutschem Komma. Der Wert ist nil, solange die Eingabe leer oder ungültig ist.
+struct DecimalField: View {
+    let label: String
+    @Binding var value: Double?
+    let range: ClosedRange<Double>
+    @Binding var showsError: Bool
+    var focused: FocusState<Bool>.Binding
+    @State private var text = ""
+
+    var body: some View {
+        TextField("", text: $text)
+            .keyboardType(.decimalPad)
+            .focused(focused)
+            .accessibilityLabel(label)
+            .onAppear { if let value { text = NumberInput.text(value) } }
+            .onChange(of: text) {
+                let n = NumberInput.parse(text).flatMap { range.contains($0) ? $0 : nil }
+                if n != value { value = n }
+                if n != nil || text.isEmpty { showsError = false }
+            }
+            .onChange(of: value) {
+                // Änderung von außen, z. B. über einen Portions-Knopf oder geleert nach dem Speichern.
+                let typed = NumberInput.parse(text)
+                if let value {
+                    if typed != value { text = NumberInput.text(value) }
+                } else if let typed, range.contains(typed) { text = "" }
+            }
+            .onChange(of: focused.wrappedValue) { if !focused.wrappedValue { showsError = value == nil && !text.isEmpty } }
+    }
+}
+
+/// Zahleneingabe mit Beschriftung und Fehlerhinweis für Formulare.
 struct NumberField: View {
     let title: String
     var unit = ""
     @Binding var value: Double?
     let range: ClosedRange<Double>
 
-    @State private var text = ""
     @State private var showsError = false
     @FocusState private var focused: Bool
 
@@ -77,36 +107,60 @@ struct NumberField: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8).accessibilityHidden(true)
             HStack(spacing: 4) {
-                TextField("", text: $text)
-                    .keyboardType(.decimalPad)
-                    .focused($focused)
-                    .accessibilityLabel(title)
+                DecimalField(label: title, value: $value, range: range, showsError: $showsError, focused: $focused)
                 if !unit.isEmpty { Text(unit).font(.subheadline).foregroundStyle(Color.muted).accessibilityHidden(true) }
             }
             .padding(.horizontal, 12)
             .frame(minHeight: 48)
-            .background(.white, in: .rect(cornerRadius: 12))
-            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(showsError ? .red : focused ? Color.brand : Color(white: 0.78), lineWidth: focused ? 2 : 1) }
-            .contentShape(.rect)
+            .fieldFrame(focused: focused, error: showsError)
             .onTapGesture { focused = true }
             if showsError {
                 Text("\(NumberInput.text(range.lowerBound)) bis \(NumberInput.text(range.upperBound))").font(.footnote).foregroundStyle(.red)
             }
         }
-        .onAppear { if let value { text = NumberInput.text(value) } }
-        .onChange(of: text) {
-            let n = NumberInput.parse(text).flatMap { range.contains($0) ? $0 : nil }
-            if n != value { value = n }
-            if n != nil { showsError = false }
+    }
+}
+
+/// Großes Feld ohne Beschriftung für die Sätze im Training. Die Überschrift steht über der Spalte.
+struct SetField: View {
+    let label: String
+    @Binding var value: Double?
+    let range: ClosedRange<Double>
+    var isDone = false
+
+    @State private var showsError = false
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        DecimalField(label: label, value: $value, range: range, showsError: $showsError, focused: $focused)
+            .font(.title3.weight(.semibold).monospacedDigit())
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .fieldFrame(focused: focused, error: showsError, fill: isDone ? .tintSoft : .white)
+            .onTapGesture { focused = true }
+    }
+}
+
+extension View {
+    fileprivate func fieldFrame(focused: Bool, error: Bool, fill: Color = .white) -> some View {
+        background(fill, in: .rect(cornerRadius: 12))
+            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(error ? .red : focused ? Color.brand : Color(white: 0.78), lineWidth: focused ? 2 : 1) }
+            .contentShape(.rect)
+    }
+}
+
+/// Kennzahl mit Beschriftung.
+struct Stat: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.subheadline).foregroundStyle(Color.muted)
+            Text(value).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.6)
         }
-        .onChange(of: value) {
-            // Änderung von außen, z. B. über einen Portions-Knopf oder geleert nach dem Speichern.
-            let typed = NumberInput.parse(text)
-            if let value {
-                if typed != value { text = NumberInput.text(value) }
-            } else if let typed, range.contains(typed) { text = "" }
-        }
-        .onChange(of: focused) { if !focused { showsError = value == nil && !text.isEmpty } }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 

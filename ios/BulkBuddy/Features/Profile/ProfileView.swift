@@ -5,6 +5,7 @@ import SwiftUI
 struct ProfileView: View {
     @Environment(\.modelContext) private var context
     @Environment(AppModel.self) private var app
+    @Environment(TrainingStore.self) private var training
     @Query private var goals: [GoalRecord]
     @Query private var ownFoods: [OwnFoodRecord]
     @Query private var meta: [MetaRecord]
@@ -39,7 +40,7 @@ struct ProfileView: View {
             .background(Color.background)
             .navigationTitle("Profil")
             .confirmationDialog("Wirklich alle Daten auf diesem iPhone löschen?", isPresented: $asksDelete, titleVisibility: .visible) {
-                Button("Alles löschen", role: .destructive) { app.write(context) { try context.deleteEverything() } }
+                Button("Alles löschen", role: .destructive) { if app.write(context, { try context.deleteEverything() }) { training.reload() } }
             } message: { Text("Das lässt sich ohne Backup nicht rückgängig machen.") }
         }
         .foregroundStyle(Color.ink)
@@ -147,6 +148,9 @@ private struct SourcesView: View {
             }
             Section("Kalorienziel") {
                 Text("Grundumsatz nach Mifflin-St Jeor mal Aktivitätsfaktor, plus 10 oder 15 % zum Zunehmen. Protein: 1,8 g pro kg Körpergewicht, Fett: 0,9 g pro kg, der Rest sind Kohlenhydrate. Das sind Schätzwerte für gesunde Erwachsene und kein ärztlicher Rat.")
+            }
+            Section("Training") {
+                Text("Das geschätzte Maximum (1RM) rechnet nach der Formel von Epley: Gewicht mal (1 + Wiederholungen durch 30), nur bis 12 Wiederholungen. Vorschläge folgen der doppelten Progression: erst mehr Wiederholungen, dann mehr Gewicht. Beides sind Schätzwerte. Bei Schmerzen hör auf und lass dir die Technik zeigen.")
             }
         }
         .scrollContentBackground(.hidden)

@@ -33,18 +33,26 @@ jobs:
             device: iPhone 17
             runtime: iOS-26
             tests: -only-testing:BulkBuddyTests -only-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch
+          - name: iOS 26 · Training
+            device: iPhone 17
+            runtime: iOS-26
+            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testTrainingFromStartToStatistics -only-testing:BulkBuddyUITests/WalkthroughTests/testOwnExerciseAndPlan
           - name: iOS 26 · Start, Vorschläge, Gewicht, Profil
             device: iPhone 17
             runtime: iOS-26
-            tests: -only-testing:BulkBuddyUITests -skip-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch
+            tests: -only-testing:BulkBuddyUITests -skip-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch -skip-testing:BulkBuddyUITests/WalkthroughTests/testTrainingFromStartToStatistics -skip-testing:BulkBuddyUITests/WalkthroughTests/testOwnExerciseAndPlan
           - name: iOS 18 · Datenbank und Tagebuch
             device: iPhone 16
             runtime: iOS-18
             tests: -only-testing:BulkBuddyTests -only-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch
+          - name: iOS 18 · Training
+            device: iPhone 16
+            runtime: iOS-18
+            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testTrainingFromStartToStatistics -only-testing:BulkBuddyUITests/WalkthroughTests/testOwnExerciseAndPlan
           - name: iOS 18 · Start, Vorschläge, Gewicht, Profil
             device: iPhone 16
             runtime: iOS-18
-            tests: -only-testing:BulkBuddyUITests -skip-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch
+            tests: -only-testing:BulkBuddyUITests -skip-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch -skip-testing:BulkBuddyUITests/WalkthroughTests/testTrainingFromStartToStatistics -skip-testing:BulkBuddyUITests/WalkthroughTests/testOwnExerciseAndPlan
     steps:
       - uses: actions/checkout@v7
       - run: tools/xcodegen.sh

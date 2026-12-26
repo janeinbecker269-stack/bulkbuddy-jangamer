@@ -7,6 +7,7 @@ public struct Catalog: Sendable {
     public let foodByID: [String: Food]
     public let ideas: [MealIdea]
     public let search: FoodSearch
+    public let training: ExerciseCatalog
 
     /// Lädt und indiziert den Katalog. Dauert einen Moment, deshalb nicht auf dem Haupt-Thread aufrufen.
     public static func load() throws -> Catalog {
@@ -16,7 +17,8 @@ public struct Catalog: Sendable {
             return Food(id: row.id, name: e.name, detail: row.name, aliases: e.aliases, portions: e.portions, per100: row.per100)
         }
         return Catalog(foods: foods, foodByID: Dictionary(uniqueKeysWithValues: foods.map { ($0.id, $0) }),
-                       ideas: try decode([MealIdea].self, "ideas"), search: FoodSearch(foods))
+                       ideas: try decode([MealIdea].self, "ideas"), search: FoodSearch(foods),
+                       training: try ExerciseCatalog.load())
     }
 
     private struct Everyday: Decodable {
@@ -39,7 +41,7 @@ public struct Catalog: Sendable {
         }
     }
 
-    private static func decode<T: Decodable>(_ type: T.Type, _ name: String) throws -> T {
+    static func decode<T: Decodable>(_ type: T.Type, _ name: String) throws -> T {
         guard let url = Bundle.module.url(forResource: name, withExtension: "json") else { throw CocoaError(.fileNoSuchFile) }
         return try JSONDecoder().decode(type, from: Data(contentsOf: url))
     }

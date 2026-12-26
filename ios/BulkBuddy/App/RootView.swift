@@ -23,12 +23,19 @@ struct RootView: View {
 }
 
 struct MainTabs: View {
+    @Environment(AppModel.self) private var app
+    @Environment(TrainingStore.self) private var training
+
     var body: some View {
-        TabView {
-            Tab("Heute", systemImage: "house") { TodayView() }
-            Tab("Fortschritt", systemImage: "chart.line.uptrend.xyaxis") { ProgressPage() }
-            Tab("Profil", systemImage: "person") { ProfileView() }
+        @Bindable var app = app
+        @Bindable var training = training
+        TabView(selection: $app.tab) {
+            Tab("Heute", systemImage: "house", value: AppTab.today) { TodayView() }
+            Tab("Training", systemImage: "dumbbell", value: AppTab.training) { TrainingHome() }
+            Tab("Fortschritt", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.progress) { ProgressPage() }
+            Tab("Profil", systemImage: "person", value: AppTab.profile) { ProfileView() }
         }
         .noticeOverlay()
+        .fullScreenCover(isPresented: $training.showsActive) { ActiveWorkoutView().tint(.brand) }
     }
 }

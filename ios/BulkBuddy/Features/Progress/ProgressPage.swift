@@ -9,6 +9,7 @@ struct ProgressPage: View {
     @State private var kg: Double?
     @State private var date = Date.now
     @State private var showsAll = false
+    @State private var showsTraining = false
 
     var body: some View {
         let values = weights.map(\.value)
@@ -16,17 +17,22 @@ struct ProgressPage: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
-                    entry(last: points.last)
-                    if let last = points.last {
-                        trend(points, last: last, rate: WeightTrend.weeklyRate(values))
-                        history(points)
+                    Picker("Bereich", selection: $showsTraining) { Text("Gewicht").tag(false); Text("Training").tag(true) }.pickerStyle(.segmented)
+                    if showsTraining {
+                        TrainingStats(weights: points)
+                    } else {
+                        entry(last: points.last)
+                        if let last = points.last {
+                            trend(points, last: last, rate: WeightTrend.weeklyRate(values))
+                            history(points)
+                        }
                     }
                 }
                 .padding(16)
             }
             .scrollDismissesKeyboard(.interactively)
             .background(Color.background)
-            .navigationTitle("Gewicht")
+            .navigationTitle("Fortschritt")
             .keyboardDone()
         }
         .foregroundStyle(Color.ink)
@@ -53,8 +59,8 @@ struct ProgressPage: View {
         let gain = WeightTrend.sensibleGain(kg: last.average)
         return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .top) {
-                stat("7-Tage-Schnitt", "\(Format.kg(last.average)) kg")
-                stat("Tempo pro Woche", rate.map { "\(Format.signed($0)) kg" } ?? "–")
+                Stat(title: "7-Tage-Schnitt", value: "\(Format.kg(last.average)) kg")
+                Stat(title: "Tempo pro Woche", value: rate.map { "\(Format.signed($0)) kg" } ?? "–")
             }
             if points.count >= 2 {
                 WeightChart(points: points)
@@ -67,15 +73,6 @@ struct ProgressPage: View {
                 .font(.footnote).foregroundStyle(Color.muted)
         }
         .card()
-    }
-
-    private func stat(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.subheadline).foregroundStyle(Color.muted)
-            Text(value).font(.title2.bold())
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
     }
 
     private func history(_ points: [TrendPoint]) -> some View {

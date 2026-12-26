@@ -3,8 +3,17 @@ import SwiftUI
 
 @main
 struct BulkBuddyApp: App {
-    @State private var app = AppModel()
-    private let storage = Storage.open()
+    @State private var app: AppModel
+    @State private var training: TrainingStore?
+    private let storage: Result<ModelContainer, Error>
+
+    init() {
+        let app = AppModel()
+        let storage = Storage.open()
+        self.storage = storage
+        _app = State(initialValue: app)
+        _training = State(initialValue: (try? storage.get()).map { TrainingStore(app: app, context: $0.mainContext) })
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -12,6 +21,7 @@ struct BulkBuddyApp: App {
             case .success(let container):
                 RootView()
                     .environment(app)
+                    .environment(training)
                     .modelContainer(container)
                     .tint(.brand)
             case .failure:

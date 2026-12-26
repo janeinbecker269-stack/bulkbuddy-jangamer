@@ -1,0 +1,233 @@
+# Zusatzangaben zum Übungskatalog der Web-App, eingelesen von app/tools/export-ios.mjs
+# Kennung | Muskelgruppe, falls feiner als in der Web-App | arbeitet mit | Alternative | Beschreibung
+bankdrucken||Trizeps,Schultern|kurzhantel-bankdrucken|Flach auf der Bank liegen, Schulterblätter zusammenziehen, Füße fest am Boden. Stange kontrolliert zur unteren Brust senken und hochdrücken.
+schragbankdrucken||Schultern,Trizeps|kurzhantel-schragbankdrucken|Bank auf etwa 30 Grad stellen. Stange zur oberen Brust senken und senkrecht nach oben drücken.
+negativbankdrucken||Trizeps|dips-fur-die-brust|Auf der abfallenden Bank die Beine sichern. Stange zur unteren Brust senken und hochdrücken.
+kurzhantel-bankdrucken||Trizeps,Schultern|bankdrucken|Hanteln neben der Brust starten lassen und über der Brust zusammenführen. Unten eine leichte Dehnung zulassen.
+kurzhantel-schragbankdrucken||Schultern,Trizeps|schragbankdrucken|Bank auf etwa 30 Grad stellen. Hanteln neben der oberen Brust senken und nach oben zusammenführen.
+kurzhantel-negativbankdrucken||Trizeps|negativbankdrucken|Auf der abfallenden Bank liegen, Hanteln neben die untere Brust senken und hochdrücken.
+bankdrucken-an-der-multipresse||Trizeps,Schultern|brustpresse|Bank so stellen, dass die Stange über der unteren Brust läuft. Langsam senken und hochdrücken.
+schragbankdrucken-an-der-multipresse||Schultern,Trizeps|schrage-brustpresse|Bank auf etwa 30 Grad stellen, die Stange läuft zur oberen Brust. Kontrolliert senken und drücken.
+brustpresse||Trizeps,Schultern|bankdrucken-an-der-multipresse|Sitz so einstellen, dass die Griffe auf Brusthöhe sind. Nach vorn drücken, ohne die Schultern hochzuziehen.
+schrage-brustpresse||Schultern,Trizeps|schragbankdrucken-an-der-multipresse|Griffe auf Höhe der oberen Brust einstellen. Schräg nach oben drücken und langsam zurückführen.
+butterfly|||cable-crossover|Rücken an die Lehne, Ellbogen leicht gebeugt. Griffe vor der Brust zusammenführen und langsam öffnen.
+fliegende-mit-kurzhanteln||Schultern|butterfly|Mit leicht gebeugten Armen die Hanteln im Bogen zur Seite senken und über der Brust zusammenführen.
+schrage-fliegende-mit-kurzhanteln||Schultern|kabelfliegende-von-unten|Wie Fliegende, aber auf einer Bank mit etwa 30 Grad. Betont die obere Brust.
+cable-crossover||Schultern|butterfly|Einen Schritt vor die Türme treten, Oberkörper leicht vorneigen. Griffe vor dem Körper zusammenführen.
+kabelfliegende-von-unten||Schultern|schrage-fliegende-mit-kurzhanteln|Rollen ganz unten einstellen. Griffe im Bogen nach oben vor die Brust führen.
+kabelfliegende-von-oben||Trizeps|dips-fur-die-brust|Rollen ganz oben einstellen. Griffe im Bogen nach unten vor die Hüfte führen.
+kurzhantel-uberzuge||Rücken|uberzuge-am-kabelzug|Hantel mit beiden Händen über der Brust halten, mit fast gestreckten Armen hinter den Kopf senken und zurückziehen.
+bodendrucken||Trizeps|enges-bankdrucken|Auf dem Boden liegen und drücken. Die Oberarme berühren unten kurz den Boden, das schont die Schultern.
+squeze-press||Trizeps|kurzhantel-bankdrucken|Zwei Hanteln über der Brust fest gegeneinanderpressen und so senken und drücken.
+liegestutze||Trizeps,Schultern|liegestutze-erhoht|Körper von Kopf bis Ferse gerade halten. Brust bis kurz über den Boden senken und hochdrücken.
+liegestutze-mit-erhohten-fussen||Schultern,Trizeps|liegestutze|Füße auf eine Bank stellen, Körper gerade halten. Betont die obere Brust.
+liegestutze-erhoht||Trizeps|liegestutze|Hände auf eine Bank oder Stange stützen. Leichter als am Boden, gut zum Einstieg.
+dips-fur-die-brust||Trizeps,Schultern|dips-mit-unterstutzung|Oberkörper vorneigen, Ellbogen leicht nach außen. Nur so tief senken, wie es die Schultern erlauben.
+dips-mit-unterstutzung||Trizeps,Schultern|liegestutze|Mit den Knien auf das Polster. Je mehr Gewicht du einstellst, desto leichter wird es.
+landmine-press||Schultern,Trizeps|kurzhantel-schragbankdrucken|Das freie Stangenende vor der Schulter halten und schräg nach vorn oben drücken.
+klimmzuge||Bizeps|latziehen|Schulterbreit bis weit greifen, aus dem Hang die Brust zur Stange ziehen und langsam ablassen.
+klimmzuge-im-untergriff||Bizeps|latziehen-im-untergriff|Handflächen zeigen zu dir, Griff schulterbreit. Hochziehen, bis das Kinn über der Stange ist.
+klimmzuge-im-neutralgriff||Bizeps|latziehen-eng|Handflächen zeigen zueinander. Ellbogen eng am Körper nach unten ziehen.
+klimmzuge-mit-unterstutzung||Bizeps|latziehen|Knie auf das Polster. Je mehr Gewicht du einstellst, desto leichter wird es.
+latziehen||Bizeps|klimmzuge|Oberschenkel fixieren, Stange zur oberen Brust ziehen, Ellbogen nach unten führen. Langsam strecken.
+latziehen-eng||Bizeps|klimmzuge-im-neutralgriff|Mit engem Griff zur oberen Brust ziehen und oben die Dehnung zulassen.
+latziehen-im-untergriff||Bizeps|klimmzuge-im-untergriff|Handflächen zeigen zu dir. Stange zur oberen Brust ziehen, Ellbogen nah am Körper.
+einarmiges-latziehen||Bizeps|latziehen-eng|Mit einem Arm den Ellbogen zur Hüfte ziehen. Der Oberkörper bleibt ruhig.
+latzug-maschine||Bizeps|latziehen|Sitz und Polster einstellen, Griffe nach unten ziehen und langsam zurückführen.
+uberzuge-am-kabelzug||Trizeps|uberzugmaschine|Mit fast gestreckten Armen die Stange von oben in einem Bogen zu den Oberschenkeln ziehen.
+uberzugmaschine|||uberzuge-am-kabelzug|Rücken anlehnen, Griff im Bogen von oben nach vorn unten führen und langsam zurück.
+rudern-am-kabelzug||Bizeps,Schultern|rudermaschine-sitzend|Aufrecht sitzen, Griff zum Bauch ziehen, Schulterblätter zusammenführen. Nicht mit dem Rücken schwingen.
+rudern-am-kabelzug-breit||Schultern,Bizeps|rudern-auf-der-schragbank|Mit breitem Griff zum unteren Brustbereich ziehen, Ellbogen nach außen. Betont den oberen Rücken.
+einarmiges-rudern-am-kabelzug||Bizeps|kurzhantelrudern|Mit einem Arm den Griff zur Hüfte ziehen, der Oberkörper bleibt gerade.
+langhantelrudern||Bizeps,Beinbeuger|t-bar-rudern|Oberkörper mit geradem Rücken vorneigen, Stange zum Bauchnabel ziehen und kontrolliert senken.
+langhantelrudern-im-untergriff||Bizeps|langhantelrudern|Wie Langhantelrudern, aber mit Handflächen nach vorn. Ellbogen eng am Körper führen.
+pendlay-row||Bizeps|langhantelrudern|Oberkörper fast waagerecht. Jede Wiederholung startet am Boden und geht zügig zur unteren Brust.
+kurzhantelrudern||Bizeps|einarmiges-rudern-am-kabelzug|Knie und Hand auf der Bank abstützen, Hantel zur Hüfte ziehen und langsam ablassen.
+rudern-auf-der-schragbank||Bizeps,Schultern|rudermaschine-sitzend|Bäuchlings auf die Schrägbank legen und die Hanteln nach oben ziehen. Entlastet den unteren Rücken.
+t-bar-rudern||Bizeps|langhantelrudern|Knie leicht beugen, Rücken gerade halten, Griff zum Bauch ziehen.
+rudermaschine-sitzend||Bizeps,Schultern|rudern-am-kabelzug|Brust ans Polster, Griffe nach hinten ziehen, Schulterblätter zusammenführen.
+rudern-an-der-multipresse||Bizeps|langhantelrudern|Oberkörper vorneigen, Rücken gerade halten, die geführte Stange zum Bauch ziehen.
+umgekehrtes-rudern||Bizeps|rudern-am-kabelzug|Unter einer niedrigen Stange hängen, Körper gerade halten und die Brust zur Stange ziehen.
+seal-row||Bizeps|rudern-auf-der-schragbank|Bäuchlings auf einer erhöhten Bank liegen und das Gewicht vom Boden zur Bank ziehen.
+kreuzheben||Gesäß,Beinbeuger,Unterarme|trap-bar-kreuzheben|Stange nah am Schienbein, Rücken gerade, Bauch anspannen. Mit den Beinen anheben und die Hüfte strecken.
+rack-pulls||Gesäß,Unterarme|kreuzheben|Kreuzheben ab etwa Kniehöhe aus der Ablage. Rücken gerade halten und Hüfte strecken.
+ruckenstrecker||Gesäß,Beinbeuger|ruckenstrecker-maschine|Hüfte am Polster, Oberkörper mit geradem Rücken senken und bis zur geraden Linie anheben.
+ruckenstrecker-maschine||Gesäß|ruckenstrecker|Aufrecht sitzen und den Oberkörper gegen das Polster langsam nach hinten strecken.
+good-mornings||Beinbeuger,Gesäß|rumanisches-kreuzheben|Stange auf dem oberen Rücken, Hüfte nach hinten schieben, Rücken gerade. Mit leichtem Gewicht beginnen.
+shrugs-mit-langhantel||Unterarme|shrugs-mit-kurzhanteln|Schultern gerade nach oben ziehen, kurz halten und langsam senken. Nicht kreisen.
+shrugs-mit-kurzhanteln||Unterarme|shrugs-mit-langhantel|Hanteln seitlich halten, Schultern gerade nach oben ziehen und langsam senken.
+shrugs-an-der-maschine|||shrugs-mit-kurzhanteln|Griffe fassen, Schultern gerade nach oben ziehen, kurz halten und langsam senken.
+superman||Gesäß|ruckenstrecker|Auf dem Bauch liegen, Arme und Beine gleichzeitig leicht anheben und halten.
+schulterdrucken-mit-langhantel||Trizeps|schulterdrucken-mit-kurzhanteln|Stange von der oberen Brust über den Kopf drücken. Bauch und Gesäß anspannen, kein Hohlkreuz.
+schulterdrucken-mit-kurzhanteln||Trizeps|schulterdrucken-an-der-maschine|Hanteln neben den Ohren starten und über dem Kopf fast zusammenführen.
+schulterdrucken-an-der-maschine||Trizeps|schulterdrucken-mit-kurzhanteln|Griffe auf Schulterhöhe einstellen, Rücken anlehnen und nach oben drücken.
+schulterdrucken-an-der-multipresse||Trizeps|schulterdrucken-an-der-maschine|Bank steil stellen, die Stange läuft knapp vor dem Gesicht. Nach oben drücken.
+arnold-press||Trizeps|schulterdrucken-mit-kurzhanteln|Mit den Handflächen zum Gesicht starten und beim Hochdrücken nach vorn drehen.
+push-press||Trizeps,Quadrizeps|schulterdrucken-mit-langhantel|Kurz in die Knie gehen und die Stange mit Schwung aus den Beinen über den Kopf drücken.
+seitheben|||seitheben-am-kabelzug|Arme leicht gebeugt seitlich bis auf Schulterhöhe heben und langsam senken. Ohne Schwung.
+seitheben-am-kabelzug|||seitheben|Seitlich zum tiefen Kabel stehen und den Arm bis auf Schulterhöhe heben.
+seitheben-an-der-maschine|||seitheben|Oberarme an die Polster legen und bis auf Schulterhöhe nach außen drücken.
+seitheben-vorgebeugt||Rücken|reverse-butterfly|Oberkörper weit vorneigen und die Hanteln seitlich heben. Trifft die hintere Schulter.
+frontheben|||frontheben-am-kabelzug|Hanteln mit fast gestreckten Armen nach vorn bis auf Schulterhöhe heben.
+frontheben-am-kabelzug|||frontheben|Mit dem Rücken zum tiefen Kabel stehen und den Griff nach vorn auf Schulterhöhe heben.
+frontheben-mit-scheibe|||frontheben|Scheibe seitlich greifen und mit fast gestreckten Armen auf Schulterhöhe heben.
+reverse-butterfly||Rücken|reverse-fly-am-kabelzug|Brust ans Polster, Arme auf Schulterhöhe nach hinten öffnen und langsam zurückführen.
+reverse-fly-am-kabelzug||Rücken|reverse-butterfly|Kabel über Kreuz fassen und die Arme auf Schulterhöhe nach hinten öffnen.
+face-pulls||Rücken|reverse-butterfly|Seil auf Gesichtshöhe zur Stirn ziehen, die Ellbogen bleiben hoch, Hände nach außen.
+aufrechtes-rudern||Rücken,Bizeps|seitheben|Mit breitem Griff die Stange bis zur unteren Brust ziehen. Nur so hoch, wie es sich gut anfühlt.
+aufrechtes-rudern-am-kabelzug||Rücken,Bizeps|seitheben-am-kabelzug|Stange am tiefen Kabel nah am Körper bis zur unteren Brust ziehen.
+aussenrotation-am-kabelzug|||face-pulls|Ellbogen am Körper anlegen und den Unterarm nach außen drehen. Leichtes Gewicht.
+innenrotation-am-kabelzug|||aussenrotation-am-kabelzug|Ellbogen am Körper anlegen und den Unterarm nach innen drehen. Leichtes Gewicht.
+pike-push-ups||Trizeps|schulterdrucken-mit-kurzhanteln|Hüfte weit nach oben schieben und den Kopf zwischen den Händen Richtung Boden senken.
+handstand-liegestutze||Trizeps|pike-push-ups|Im Handstand an der Wand den Kopf Richtung Boden senken und hochdrücken. Nur für Geübte.
+handstand||Trizeps,Bauch|pike-push-ups|Mit gestreckten Armen an der Wand oder frei im Handstand stehen und Spannung halten.
+langhantel-curls||Unterarme|sz-curls|Ellbogen am Körper halten, Stange nach oben beugen und langsam senken. Nicht schwingen.
+sz-curls||Unterarme|langhantel-curls|Wie Langhantel-Curls, der gebogene Griff ist angenehmer für die Handgelenke.
+kurzhantel-curls||Unterarme|curls-am-kabelzug|Hanteln nach oben beugen und dabei die Handflächen nach oben drehen. Langsam senken.
+hammercurls||Unterarme|hammercurls-am-seil|Handflächen zeigen zueinander. Hanteln beugen, ohne die Ellbogen zu bewegen.
+schragbank-curls|||bayesian-curls|Auf einer schrägen Bank sitzen, Arme hängen lassen und beugen. Dehnt den Bizeps stark.
+konzentrationscurls|||scottcurls|Im Sitzen den Ellbogen innen am Oberschenkel abstützen und die Hantel langsam beugen.
+scottcurls|||scottcurls-an-der-maschine|Oberarme auf dem Pult ablegen, Stange beugen und fast ganz strecken.
+scottcurls-an-der-maschine|||scottcurls|Oberarme aufs Polster legen, Griffe beugen und langsam zurückführen.
+bizepsmaschine|||curls-am-kabelzug|Ellbogen auf Höhe der Drehachse einstellen, beugen und langsam strecken.
+curls-am-kabelzug||Unterarme|kurzhantel-curls|Am tiefen Kabel stehen, Ellbogen am Körper, Stange nach oben beugen.
+hammercurls-am-seil||Unterarme|hammercurls|Seil am tiefen Kabel mit neutralem Griff nach oben beugen.
+bayesian-curls|||schragbank-curls|Mit dem Rücken zum tiefen Kabel stehen, Arm leicht hinter dem Körper, dann beugen.
+spider-curls|||scottcurls|Bäuchlings auf der Schrägbank liegen, Arme senkrecht hängen lassen und beugen.
+zottman-curls||Unterarme|hammercurls|Mit Handflächen nach oben beugen, oben drehen und mit Handflächen nach unten senken.
+21er-curls|||sz-curls|7 Wiederholungen in der unteren Hälfte, 7 in der oberen, 7 über den ganzen Weg.
+trizepsdrucken-am-seil|||trizepsdrucken-an-der-stange|Ellbogen am Körper halten, Seil nach unten drücken und unten auseinanderziehen.
+trizepsdrucken-an-der-stange|||trizepsdrucken-am-seil|Ellbogen am Körper halten und die Stange bis zur Streckung nach unten drücken.
+einarmiges-trizepsdrucken|||trizepsdrucken-am-seil|Mit einem Arm den Griff nach unten drücken, der Ellbogen bleibt am Körper.
+uberkopf-trizepsdrucken-am-kabelzug|||uberkopf-trizepsdrucken-mit-kurzhantel|Mit dem Rücken zum Kabel stehen, Hände hinter dem Kopf, Arme nach vorn oben strecken.
+uberkopf-trizepsdrucken-mit-kurzhantel|||uberkopf-trizepsdrucken-am-kabelzug|Hantel mit beiden Händen hinter den Kopf senken und nach oben strecken.
+skull-crushers|||trizepsdrucken-liegend-mit-kurzhanteln|Im Liegen die Stange zur Stirn oder knapp dahinter senken. Die Oberarme bleiben ruhig.
+trizepsdrucken-liegend-mit-kurzhanteln|||skull-crushers|Im Liegen die Hanteln neben den Kopf senken und die Arme strecken.
+enges-bankdrucken||Brust,Schultern|dips-fur-den-trizeps|Etwa schulterbreit greifen, Ellbogen nah am Körper, Stange zur unteren Brust senken.
+trizepsmaschine|||trizepsdrucken-an-der-stange|Oberarme auflegen, Griffe nach unten strecken und langsam zurückführen.
+dips-maschine||Brust|dips-fur-den-trizeps|Aufrecht sitzen und die Griffe nah am Körper nach unten drücken.
+dips-fur-den-trizeps||Brust,Schultern|dips-maschine|Oberkörper aufrecht, Ellbogen nah am Körper. Nur so tief, wie es die Schultern erlauben.
+bankdips||Schultern|trizepsdrucken-am-seil|Hände hinter dir auf die Bank stützen, Gesäß senken und hochdrücken. Schultern unten lassen.
+kickbacks|||kickbacks-am-kabelzug|Oberkörper vorneigen, Oberarm am Körper halten und den Arm nach hinten strecken.
+kickbacks-am-kabelzug|||kickbacks|Oberkörper vorneigen und den Arm am tiefen Kabel nach hinten strecken.
+enge-liegestutze||Brust|enges-bankdrucken|Hände eng unter die Brust setzen, Ellbogen nah am Körper führen.
+handgelenkcurls|||griffkrafttrainer|Unterarme auflegen, Handflächen nach oben. Nur die Handgelenke beugen.
+umgekehrte-handgelenkcurls|||reverse-curls|Unterarme auflegen, Handflächen nach unten. Handrücken nach oben ziehen, leichtes Gewicht.
+reverse-curls||Bizeps|hammercurls|Stange mit Handflächen nach unten greifen und beugen.
+griffkrafttrainer|||scheiben-halten|Griff langsam zudrücken, kurz halten und langsam öffnen.
+unterarmroller|||handgelenkcurls|Gewicht am Seil durch Drehen des Stabs hoch- und wieder herunterrollen.
+hangen-an-der-stange||Rücken|scheiben-halten|Mit gestreckten Armen an der Stange hängen und den Griff halten.
+scheiben-halten|||hangen-an-der-stange|Eine glatte Scheibe mit den Fingerspitzen neben dem Körper halten.
+kniebeugen|Quadrizeps|Gesäß,Beinbeuger|hackenschmidt-kniebeugen|Stange auf dem oberen Rücken, Füße etwa schulterbreit. Tief beugen, Knie über den Zehen, Rücken gerade.
+frontkniebeugen|Quadrizeps|Gesäß,Bauch|goblet-squats|Stange vorn auf den Schultern, Ellbogen hoch. Aufrecht in die Hocke gehen.
+kniebeugen-an-der-multipresse|Quadrizeps|Gesäß|hackenschmidt-kniebeugen|Füße leicht vor die Stange stellen, kontrolliert tief beugen und hochdrücken.
+goblet-squats|Quadrizeps|Gesäß,Bauch|frontkniebeugen|Hantel vor der Brust halten und mit aufrechtem Oberkörper tief beugen. Gut zum Lernen.
+kniebeugen-ohne-gewicht|Quadrizeps|Gesäß|goblet-squats|Füße schulterbreit, Hüfte nach hinten unten senken, Fersen bleiben am Boden.
+hackenschmidt-kniebeugen|Quadrizeps|Gesäß|beinpresse|Rücken fest ans Polster, tief beugen und über den ganzen Fuß hochdrücken.
+pendulum-squat|Quadrizeps|Gesäß|hackenschmidt-kniebeugen|Rücken ans Polster, der geführten Bahn folgend tief beugen und hochdrücken.
+belt-squat|Quadrizeps|Gesäß|beinpresse|Das Gewicht hängt am Hüftgurt. Tief beugen, der Rücken wird kaum belastet.
+boxkniebeugen|Quadrizeps|Gesäß,Beinbeuger|kniebeugen|Kontrolliert auf eine Box setzen, Spannung halten und wieder aufstehen.
+beinpresse|Quadrizeps|Gesäß|hackenschmidt-kniebeugen|Füße schulterbreit aufstellen, Knie zur Brust führen. Der untere Rücken bleibt am Polster.
+einbeinige-beinpresse|Quadrizeps|Gesäß|bulgarian-split-squats|Mit einem Bein drücken. Gleicht Unterschiede zwischen links und rechts aus.
+beinstrecker|Quadrizeps||sissy-squats|Drehachse auf Kniehöhe einstellen, Beine strecken, kurz halten und langsam senken.
+beinbeuger-liegend|Beinbeuger||beinbeuger-sitzend|Auf dem Bauch liegen und die Fersen zum Gesäß ziehen. Die Hüfte bleibt am Polster.
+beinbeuger-sitzend|Beinbeuger||beinbeuger-liegend|Oberschenkel fixieren, Fersen nach hinten unten ziehen und langsam strecken.
+beinbeuger-stehend|Beinbeuger||beinbeuger-liegend|Mit einem Bein die Ferse zum Gesäß ziehen und langsam strecken.
+nordic-curls|Beinbeuger|Gesäß|beinbeuger-liegend|Füße fixieren, aus dem Kniestand den geraden Körper langsam nach vorn sinken lassen.
+rumanisches-kreuzheben|Beinbeuger|Gesäß,Rücken|rumanisches-kreuzheben-mit-kurzhanteln|Knie leicht gebeugt, Hüfte nach hinten schieben, Stange nah am Bein. Bis zur Dehnung, Rücken gerade.
+rumanisches-kreuzheben-mit-kurzhanteln|Beinbeuger|Gesäß,Rücken|rumanisches-kreuzheben|Hanteln vor den Beinen, Hüfte nach hinten schieben, bis die Beinrückseite dehnt.
+einbeiniges-rumanisches-kreuzheben|Beinbeuger|Gesäß|rumanisches-kreuzheben-mit-kurzhanteln|Auf einem Bein stehen, Hüfte beugen, das freie Bein geht nach hinten. Hüfte gerade halten.
+kreuzheben-mit-gestreckten-beinen|Beinbeuger|Rücken,Gesäß|rumanisches-kreuzheben|Mit fast gestreckten Beinen und geradem Rücken heben. Leichter als normales Kreuzheben beginnen.
+ausfallschritte|Quadrizeps|Gesäß,Beinbeuger|bulgarian-split-squats|Großen Schritt nach vorn, hinteres Knie Richtung Boden senken und zurückdrücken.
+ausfallschritte-im-gehen|Quadrizeps|Gesäß,Beinbeuger|ausfallschritte|Ausfallschritte im Wechsel vorwärts gehen, Oberkörper aufrecht halten.
+ausfallschritte-ruckwarts|Quadrizeps|Gesäß,Beinbeuger|ausfallschritte|Schritt nach hinten und Knie senken. Schont die Knie oft mehr als vorwärts.
+ausfallschritte-mit-langhantel|Quadrizeps|Gesäß,Beinbeuger|ausfallschritte|Stange auf dem oberen Rücken, Schritt nach vorn, Knie senken und zurückdrücken.
+bulgarian-split-squats|Quadrizeps|Gesäß|einbeinige-beinpresse|Hinteren Fuß auf eine Bank legen, mit dem vorderen Bein tief beugen und hochdrücken.
+bulgarian-split-squats-an-der-multipresse|Quadrizeps|Gesäß|bulgarian-split-squats|Wie Bulgarian Split Squats, die geführte Stange hilft beim Gleichgewicht.
+step-ups|Quadrizeps|Gesäß|ausfallschritte|Mit einem Bein auf eine Bank steigen, ohne sich mit dem unteren Bein abzustoßen.
+pistol-squats|Quadrizeps|Gesäß|bulgarian-split-squats|Kniebeuge auf einem Bein, das andere nach vorn gestreckt. Nur für Geübte.
+sissy-squats|Quadrizeps||beinstrecker|Auf den Zehen stehen, Knie weit nach vorn schieben und den geraden Oberkörper zurücklehnen.
+adduktorenmaschine|Quadrizeps||sumo-kniebeugen|Beine gegen die Polster zusammenführen. Trainiert die Innenseite der Oberschenkel.
+wandsitzen|Quadrizeps|Gesäß|kniebeugen-ohne-gewicht|Mit dem Rücken an der Wand und 90 Grad in den Knien sitzen und halten.
+box-jumps|Quadrizeps|Gesäß,Waden|sprungkniebeugen|Aus leichter Hocke auf den Kasten springen, weich landen und heruntersteigen.
+sprungkniebeugen|Quadrizeps|Gesäß,Waden|box-jumps|In die Hocke gehen, explosiv hochspringen und weich landen.
+hip-thrusts|Gesäß|Beinbeuger|hip-thrusts-an-der-maschine|Oberer Rücken an der Bank, Stange mit Polster auf der Hüfte. Hüfte strecken und oben kurz halten.
+hip-thrusts-an-der-maschine|Gesäß|Beinbeuger|hip-thrusts|Gurt oder Polster auf die Hüfte legen, Hüfte strecken und oben kurz halten.
+hip-thrusts-an-der-multipresse|Gesäß|Beinbeuger|hip-thrusts|Wie Hip Thrusts, die Stange ist geführt. Polster für die Hüfte benutzen.
+glute-bridge|Gesäß|Beinbeuger|hip-thrusts|Auf dem Rücken liegen, Füße aufstellen und die Hüfte bis zur geraden Linie heben.
+glute-kickbacks-am-kabelzug|Gesäß|Beinbeuger|glute-kickback-maschine|Schlaufe am Knöchel, Bein nach hinten strecken. Kein Hohlkreuz machen.
+glute-kickback-maschine|Gesäß|Beinbeuger|glute-kickbacks-am-kabelzug|Fuß auf die Platte und das Bein nach hinten drücken, ohne den Rücken zu bewegen.
+abduktorenmaschine|Gesäß||abduktion-am-kabelzug|Beine gegen die Polster nach außen drücken und langsam zurückführen.
+abduktion-am-kabelzug|Gesäß||abduktorenmaschine|Schlaufe am Knöchel und das Bein seitlich abspreizen. Der Oberkörper bleibt ruhig.
+pull-through-am-kabelzug|Gesäß|Beinbeuger|rumanisches-kreuzheben|Mit dem Rücken zum Kabel stehen, Seil zwischen den Beinen, Hüfte beugen und strecken.
+sumo-kreuzheben|Gesäß|Rücken,Quadrizeps|kreuzheben|Sehr breiter Stand, Hände innerhalb der Knie. Rücken gerade halten und die Hüfte strecken.
+sumo-kniebeugen|Gesäß|Quadrizeps|goblet-squats|Breiter Stand, Zehen nach außen, Hantel zwischen den Beinen, tief beugen.
+crab-walk-mit-band|Gesäß||abduktorenmaschine|Band um die Beine, leicht in die Hocke gehen und kleine Schritte zur Seite machen.
+wadenheben-stehend|||wadenheben-an-der-multipresse|Fersen tief senken, dann so hoch wie möglich auf die Fußballen drücken und kurz halten.
+wadenheben-sitzend|||wadenheben-stehend|Polster auf die Knie, Fersen tief senken und hochdrücken. Trifft vor allem den Schollenmuskel.
+wadenheben-an-der-beinpresse|||wadenheben-stehend|Nur die Fußballen auf die Platte setzen und aus dem Fußgelenk drücken. Knie leicht gebeugt.
+wadenheben-an-der-multipresse|||wadenheben-stehend|Fußballen auf eine Stufe oder Scheibe stellen, Fersen senken und hochdrücken.
+wadenheben-einbeinig|||wadenheben-stehend|Auf einem Bein auf der Stufe stehen, Ferse tief senken und hochdrücken.
+wadenheben-ohne-gewicht|||wadenheben-einbeinig|Auf einer Stufe die Fersen senken und langsam hochdrücken.
+donkey-calf-raises|||wadenheben-an-der-beinpresse|Oberkörper vorneigen, Polster auf der Hüfte, Fersen senken und hochdrücken.
+tibialis-raises|||wadenheben-ohne-gewicht|Mit dem Rücken an der Wand lehnen und die Fußspitzen anheben. Trainiert das Schienbein.
+crunches|||bauchmaschine|Auf dem Rücken liegen und die Schultern vom Boden rollen. Nicht am Kopf ziehen.
+sit-ups|||crunches|Füße aufstellen und den Oberkörper ganz aufrichten, langsam wieder ablegen.
+bauchmaschine|||crunches-am-kabelzug|Den Oberkörper gegen das Polster einrollen und langsam zurückführen.
+crunches-am-kabelzug|||bauchmaschine|Vor dem hohen Kabel knien, Seil am Kopf halten und den Oberkörper einrollen.
+schrage-crunches|||holzhacker-am-kabelzug|Beim Aufrollen den Ellbogen zum gegenüberliegenden Knie drehen.
+fahrrad-crunches|||schrage-crunches|Im Wechsel Ellbogen und gegenüberliegendes Knie zusammenführen, langsam bleiben.
+reverse-crunches|||beinheben-im-liegen|Auf dem Rücken liegen, Knie anziehen und die Hüfte vom Boden rollen.
+hangendes-beinheben||Unterarme|hangendes-knieheben|An der Stange hängen und die gestreckten Beine ohne Schwung heben.
+hangendes-knieheben||Unterarme|reverse-crunches|An der Stange hängen und die Knie Richtung Brust ziehen.
+beinheben-im-liegen|||reverse-crunches|Unteren Rücken am Boden halten, Beine heben und langsam senken.
+beinheben-am-dipstander|||hangendes-knieheben|Unterarme auf die Polster stützen und Beine oder Knie heben.
+tos-to-bar||Rücken,Unterarme|hangendes-beinheben|An der Stange hängen und die Zehen bis zur Stange führen.
+russian-twists|||holzhacker-am-kabelzug|Im Sitzen leicht zurücklehnen und die Scheibe von Seite zu Seite drehen.
+holzhacker-am-kabelzug||Schultern|russian-twists|Mit fast gestreckten Armen das Kabel schräg über den Körper ziehen, aus dem Rumpf drehen.
+rumpfdrehmaschine|||holzhacker-am-kabelzug|Den Rumpf langsam gegen das Gewicht drehen, die Hüfte bleibt fest.
+pallof-press|||seitlicher-plank|Seitlich zum Kabel stehen, Griff von der Brust nach vorn drücken und der Drehung widerstehen.
+ab-wheel||Rücken,Schultern|plank|Aus dem Kniestand nach vorn rollen, Bauch fest, kein Hohlkreuz, und zurückziehen.
+v-ups|||sit-ups|Im Liegen Arme und Beine gleichzeitig heben und in der Mitte zusammenführen.
+dead-bug|||plank|Auf dem Rücken Arm und gegenüberliegendes Bein strecken. Der untere Rücken bleibt am Boden.
+seitbeugen|||seitlicher-plank|Hantel in einer Hand, Oberkörper langsam zur Seite neigen und aufrichten.
+plank||Schultern|ab-wheel|Auf Unterarmen und Zehen eine gerade Linie halten, Bauch und Gesäß anspannen.
+seitlicher-plank|||pallof-press|Auf einem Unterarm seitlich stützen und die Hüfte oben halten.
+hollow-hold|||dead-bug|Auf dem Rücken Schultern und Beine leicht anheben, der untere Rücken bleibt am Boden.
+l-sit||Trizeps|hollow-hold|Auf gestreckten Armen stützen und die Beine waagerecht nach vorn halten.
+umsetzen||Rücken,Quadrizeps,Schultern|kettlebell-swings|Stange zügig vom Boden hochziehen und auf den Schultern auffangen. Technik zuerst leicht üben.
+umsetzen-und-stossen||Schultern,Quadrizeps,Trizeps|thruster|Stange auf die Schultern umsetzen und dann mit Beinschwung über den Kopf stoßen.
+reissen||Rücken,Schultern,Quadrizeps|umsetzen|Stange in einem Zug vom Boden über den Kopf bringen. Am besten mit Trainer lernen.
+thruster||Quadrizeps,Schultern,Gesäß|push-press|Frontkniebeuge und beim Aufstehen die Stange direkt über den Kopf drücken.
+kettlebell-swings||Gesäß,Beinbeuger,Rücken|pull-through-am-kabelzug|Schwung kommt aus der Hüfte, nicht aus den Armen. Rücken gerade halten.
+kettlebell-clean-and-press||Schultern,Gesäß|thruster|Kettlebell zur Schulter führen und dann über den Kopf drücken.
+turkish-get-up||Schultern,Bauch|kettlebell-clean-and-press|Vom Liegen zum Stehen aufstehen und die Kettlebell dabei über dem Kopf halten.
+trap-bar-kreuzheben||Quadrizeps,Gesäß,Rücken|kreuzheben|In der Trap-Bar stehen, Griffe fassen und mit geradem Rücken aufstehen.
+farmers-walk||Unterarme,Rücken,Bauch|scheiben-halten|Schwere Hanteln seitlich tragen und aufrecht mit kurzen Schritten gehen.
+burpees||Brust,Quadrizeps|mountain-climbers|Aus dem Stand in die Liegestütz, zurück in die Hocke und hochspringen.
+mountain-climbers||Bauch,Schultern|burpees|Im Liegestütz die Knie zügig im Wechsel zur Brust ziehen.
+medizinball-slams||Bauch,Rücken|battle-ropes|Ball über den Kopf heben und kräftig auf den Boden werfen.
+wall-balls||Quadrizeps,Schultern|thruster|Aus der Kniebeuge den Ball hoch an die Wand werfen und wieder auffangen.
+muscle-ups||Rücken,Trizeps,Brust|klimmzuge|Explosiv über die Stange ziehen und oben in den Stütz drücken. Nur für Geübte.
+battle-ropes||Schultern,Bauch|medizinball-slams|In leichter Hocke die Seile im schnellen Wechsel auf und ab schwingen.
+schlitten-schieben||Quadrizeps,Gesäß,Waden|ausfallschritte-im-gehen|Schlitten mit kräftigen Schritten schieben, Rücken gerade halten.
+hampelmanner||Waden,Schultern|seilspringen|Im Sprung Arme und Beine öffnen und schließen.
+dehnen|||yoga|Muskeln ruhig dehnen und jede Position etwa 30 Sekunden halten, ohne Schmerzen.
+yoga|||dehnen|Ruhige Abfolge aus Beweglichkeit, Kraft und Atmung.
+laufband|||crosstrainer|Laufen auf dem Band, Tempo so wählen, dass du es durchhältst.
+gehen-mit-steigung||Gesäß,Waden|stepper|Zügig auf dem Band mit Steigung gehen, ohne sich festzuhalten.
+laufen-draussen|||laufband|Laufen im Freien, Zeit und Strecke eintragen.
+spazieren|||gehen-mit-steigung|Lockeres Gehen im Freien, auch gut an Ruhetagen.
+crosstrainer|||fahrradergometer|Gleichmäßige Bewegung mit Armen und Beinen, schont die Gelenke.
+fahrradergometer||Quadrizeps|radfahren-draussen|Sattel etwa auf Hüfthöhe einstellen und gleichmäßig treten.
+radfahren-draussen||Quadrizeps|fahrradergometer|Radfahren im Freien, Zeit und Strecke eintragen.
+rudergerat||Rücken,Quadrizeps|skiergometer|Erst mit den Beinen drücken, dann den Oberkörper aufrichten und den Griff zum Bauch ziehen.
+stepper||Gesäß,Quadrizeps|gehen-mit-steigung|Gleichmäßig Stufen steigen, aufrecht bleiben, nicht auf den Griffen abstützen.
+airbike||Quadrizeps|rudergerat|Arme und Beine arbeiten gleichzeitig. Gut für kurze Intervalle.
+skiergometer||Rücken,Trizeps|rudergerat|Griffe von oben kräftig nach unten ziehen und die Hüfte mitbeugen.
+seilspringen||Waden|hampelmanner|Kleine Sprünge auf den Fußballen, das Seil aus den Handgelenken drehen.
+schwimmen||Rücken,Schultern|rudergerat|Ausdauer für den ganzen Körper, schont die Gelenke.
+hiit|||airbike|Kurze, harte Abschnitte im Wechsel mit Pausen.
+boxen||Schultern,Bauch|battle-ropes|Schläge am Sack oder mit Partner. Hände schützen.
+fussball||Quadrizeps,Waden|laufen-draussen|Spiel oder Training, Zeit eintragen.
+wandern||Gesäß,Waden|spazieren|Längeres Gehen im Gelände, Zeit und Strecke eintragen.

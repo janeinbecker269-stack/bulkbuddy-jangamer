@@ -4,13 +4,8 @@ import SwiftUI
 
 struct WeightChart: View {
     let points: [TrendPoint]
-    @State private var range = Range.quarter
+    @State private var range = ChartRange.quarter
     @State private var selected: Date?
-
-    enum Range: String, CaseIterable {
-        case month = "30 Tage", quarter = "90 Tage", all = "Alles"
-        var days: Int { switch self { case .month: 30; case .quarter: 90; case .all: .max } }
-    }
 
     private var shown: [TrendPoint] {
         guard let last = points.last, range != .all else { return points }
@@ -25,7 +20,7 @@ struct WeightChart: View {
         let picked = selected.flatMap { s in shown.min { abs($0.date.date().timeIntervalSince(s)) < abs($1.date.date().timeIntervalSince(s)) } }
 
         VStack(alignment: .leading, spacing: 10) {
-            Picker("Zeitraum", selection: $range) { ForEach(Range.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented)
+            Picker("Zeitraum", selection: $range) { ForEach(ChartRange.allCases, id: \.self) { Text($0.rawValue) } }.pickerStyle(.segmented)
             // Feste Höhe, damit das Diagramm beim Antippen nicht springt.
             HStack(spacing: 14) {
                 if let picked {

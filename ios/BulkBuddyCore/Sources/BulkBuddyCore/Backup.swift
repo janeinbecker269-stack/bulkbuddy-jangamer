@@ -28,37 +28,23 @@ public struct Backup: Codable, Equatable, Sendable {
         }
     }
 
-    public struct Workout: Codable, Equatable, Sendable {
-        public struct Exercise: Codable, Equatable, Sendable {
-            public var exerciseId: String
-            public var name: String
-            public var kind: ExerciseKind
-            public var sets: [Set]
-        }
-        public struct Set: Codable, Equatable, Sendable {
-            public var done: Bool
-            public var kg: Double?
-            public var reps: Double?
-            public var sec: Double?
-            public var min: Double?
-            public var km: Double?
-        }
-        public var id: String
-        public var date: Day
-        public var name: String
-        public var finished: Bool
-        public var exercises: [Exercise]
-        public init(id: String, date: Day, name: String, finished: Bool, exercises: [Exercise]) {
-            (self.id, self.date, self.name, self.finished, self.exercises) = (id, date, name, finished, exercises)
-        }
-    }
-
     public struct OwnExercise: Codable, Equatable, Sendable {
         public var id: String
         public var name: String
+        /// Muskelgruppe mit dem Namen der Web-App ("Beine", "Po").
         public var muscle: String
         public var kind: ExerciseKind
-        public init(id: String, name: String, muscle: String, kind: ExerciseKind) { (self.id, self.name, self.muscle, self.kind) = (id, name, muscle, kind) }
+        /// Genaue Muskelgruppe der iPhone-App.
+        public var target: Muscle?
+        public var equipment: String?
+        public var info: String?
+
+        public init(_ e: Exercise) {
+            (id, name, muscle, kind, target, equipment, info) = (e.id, e.name, e.muscle.webName, e.kind, e.muscle, e.equipment, e.info)
+        }
+        public var exercise: Exercise {
+            Exercise(id: id, name: name, muscle: target ?? Muscle(webName: muscle) ?? .fullBody, kind: kind, equipment: equipment, info: info)
+        }
     }
 
     /// Selbst zusammengestellte Mahlzeit. Neu in der iPhone-App, ältere Dateien und die Web-App kennen sie nicht.
@@ -78,8 +64,6 @@ public struct Backup: Codable, Equatable, Sendable {
         public init(id: String, name: String, items: [Item]) { (self.id, self.name, self.items) = (id, name, items) }
     }
 
-    public enum ExerciseKind: String, Codable, Sendable { case weight, body, time, cardio }
-
     public var version = 1
     public var profile: Profile?
     public var goals: [Goal] = []
@@ -89,6 +73,7 @@ public struct Backup: Codable, Equatable, Sendable {
     public var workouts: [Workout] = []
     public var ownExercises: [OwnExercise] = []
     public var savedMeals: [SavedMeal] = []
+    public var plans: [TrainingPlan] = []
     public var lastBackup: Day?
 
     public init() {}
@@ -107,7 +92,7 @@ public enum BackupError: LocalizedError, Equatable {
 }
 
 extension Backup {
-    enum CodingKeys: String, CodingKey { case version, profile, goals, entries, ownFoods, weights, workouts, ownExercises, savedMeals, lastBackup }
+    enum CodingKeys: String, CodingKey { case version, profile, goals, entries, ownFoods, weights, workouts, ownExercises, savedMeals, plans, lastBackup }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -121,6 +106,7 @@ extension Backup {
         workouts = try c.decodeIfPresent([Workout].self, forKey: .workouts) ?? []
         ownExercises = try c.decodeIfPresent([OwnExercise].self, forKey: .ownExercises) ?? []
         savedMeals = try c.decodeIfPresent([SavedMeal].self, forKey: .savedMeals) ?? []
+        plans = try c.decodeIfPresent([TrainingPlan].self, forKey: .plans) ?? []
         lastBackup = try c.decode(Day?.self, forKey: .lastBackup)
     }
 
@@ -136,6 +122,7 @@ extension Backup {
         try c.encode(workouts, forKey: .workouts)
         try c.encode(ownExercises, forKey: .ownExercises)
         try c.encode(savedMeals, forKey: .savedMeals)
+        try c.encode(plans, forKey: .plans)
         try c.encode(lastBackup, forKey: .lastBackup)
     }
 
@@ -165,14 +152,17 @@ extension Backup {
             && ownFoods.allSatisfy { text($0.id) && text($0.name) && ok($0.per100) }
             && weights.allSatisfy { (20...400).contains($0.kg) }
             && workouts.allSatisfy { w in
-                text(w.id) && text(w.name) && w.exercises.allSatisfy { e in
-                    text(e.exerciseId) && text(e.name) && e.sets.allSatisfy { s in [s.kg, s.reps, s.sec, s.min, s.km].allSatisfy { $0.map { (0...100_000).contains($0) } ?? true } }
+                text(w.id) && text(w.name) && [w.start, w.end].allSatisfy { (0...10_000_000_000).contains($0 ?? 0) } && w.exercises.allSatisfy { e in
+                    text(e.exerciseId) && text(e.name) && e.sets.allSatisfy { s in [s.kg, s.reps, s.sec, s.min, s.km].allSatisfy { $0.map { (0...100_000).contains($0) } ?? true } && (0...20).contains(s.rir ?? 0) }
                 }
             }
             && ownExercises.allSatisfy { text($0.id) && text($0.name) }
             && savedMeals.allSatisfy { m in
                 text(m.id) && text(m.name) && !m.items.isEmpty && m.items.allSatisfy { text($0.foodId) && text($0.name) && (0.1...10_000).contains($0.grams) && ok($0.nutrients) }
             }
-            && unique(savedMeals.map(\.id)) && unique(entries.map(\.id)) && unique(ownFoods.map(\.id)) && unique(workouts.map(\.id)) && unique(ownExercises.map(\.id))
+            && plans.allSatisfy { p in
+                text(p.id) && text(p.name) && p.exercises.allSatisfy { text($0.exerciseId) && text($0.name) && (1...50).contains($0.sets) && (1...1000).contains($0.repsLow) && ($0.repsLow...1000).contains($0.repsHigh) }
+            }
+            && unique(plans.map(\.id)) && unique(savedMeals.map(\.id)) && unique(entries.map(\.id)) && unique(ownFoods.map(\.id)) && unique(workouts.map(\.id)) && unique(ownExercises.map(\.id))
     }
 }

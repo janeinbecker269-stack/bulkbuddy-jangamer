@@ -81,6 +81,8 @@ private struct DayContent: View {
                 }
             }
             .card(padding: 10)
+
+            TrainingOfDay(day: day, isToday: isToday)
         }
         .sheet(item: $adding) { AddFoodSheet(day: day, meal: $0) }
         .sheet(item: $editing) { EditEntrySheet(entry: $0, onDelete: remove) }
@@ -92,6 +94,32 @@ private struct DayContent: View {
         let name = entry.name
         guard app.write(context, { context.delete(entry) }) else { return }
         app.show("\(name) gelöscht") { app.write(context) { context.insert(copy) } }
+    }
+}
+
+/// Training des Tages neben dem Essen.
+private struct TrainingOfDay: View {
+    let day: Day
+    let isToday: Bool
+    @Environment(TrainingStore.self) private var training
+    @Environment(AppModel.self) private var app
+
+    var body: some View {
+        let done = training.log.workouts.filter { $0.date == day }
+        let running = isToday ? training.active : nil
+        if !done.isEmpty || isToday {
+            VStack(spacing: 0) {
+                ForEach(done) { w in
+                    NavigationLink { WorkoutDetail(id: w.id) } label: { LinkRow(title: w.name, detail: Format.summary(w), symbol: "checkmark.circle.fill") }.buttonStyle(.plain)
+                }
+                if let running {
+                    Button { training.showsActive = true } label: { LinkRow(title: "\(running.name) läuft", detail: "\(Format.count(running.setCount, "Satz", "Sätze")) abgehakt", symbol: "dumbbell") }.buttonStyle(.plain)
+                } else if done.isEmpty {
+                    Button { app.tab = .training } label: { LinkRow(title: "Training", detail: "Heute noch nicht trainiert", symbol: "dumbbell") }.buttonStyle(.plain)
+                }
+            }
+            .card(padding: 10)
+        }
     }
 }
 

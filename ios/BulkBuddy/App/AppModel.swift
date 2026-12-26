@@ -1,6 +1,8 @@
 import BulkBuddyCore
 import SwiftUI
 
+enum AppTab: Hashable { case today, training, progress, profile }
+
 /// Zustand, den die ganze App teilt: Lebensmittelkatalog und kurze Meldungen.
 @Observable
 final class AppModel {
@@ -13,6 +15,7 @@ final class AppModel {
     private(set) var catalog: Catalog?
     private(set) var catalogFailed = false
     var notice: Notice?
+    var tab = AppTab.today
 
     func loadCatalog() async {
         guard catalog == nil else { return }

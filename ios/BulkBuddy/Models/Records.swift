@@ -108,14 +108,120 @@ final class WeightRecord {
     var value: WeightPoint { WeightPoint(date: Day(number: day), kg: kg) }
 }
 
-/// Training aus der Web-App. Die Oberfläche dafür folgt, die Daten gehen beim Umzug aber schon jetzt nicht verloren.
+// Training: Ein Training hat Übungen, eine Übung hat Sätze. SwiftData merkt sich bei Listen
+// keine Reihenfolge, deshalb steht sie in `position`. Rekorde und Statistik werden nicht
+// gespeichert, sondern immer aus den Sätzen berechnet.
+
 @Model
 final class WorkoutRecord {
+    #Index<WorkoutRecord>([\.id], [\.day])
+
     var id: String
     var day: Int
-    /// Vollständiges Training als JSON (Backup.Workout).
-    var payload: Data
-    init(id: String, day: Day, payload: Data) { (self.id, self.day, self.payload) = (id, day.number, payload) }
+    var name: String
+    var isFinished: Bool
+    /// Fehlt bei Trainings aus der Web-App.
+    var startedAt: Date?
+    var endedAt: Date?
+    @Relationship(deleteRule: .cascade, inverse: \WorkoutExerciseRecord.workout) var exercises: [WorkoutExerciseRecord] = []
+
+    init(_ w: Workout) {
+        (id, day, name, isFinished, startedAt, endedAt) = (w.id, w.date.number, w.name, w.finished, w.startDate, w.endDate)
+    }
+
+    func update(_ w: Workout) {
+        (day, name, isFinished, startedAt, endedAt) = (w.date.number, w.name, w.finished, w.startDate, w.endDate)
+    }
+
+    var value: Workout {
+        Workout(id: id, date: Day(number: day), name: name, finished: isFinished,
+                exercises: exercises.sorted { $0.position < $1.position }.map(\.value), start: startedAt, end: endedAt)
+    }
+}
+
+@Model
+final class WorkoutExerciseRecord {
+    var position: Int
+    var exerciseID: String
+    /// Name und Art bleiben im Training stehen, auch wenn eine eigene Übung später gelöscht wird.
+    var name: String
+    var kind: String
+    var repsLow: Int?
+    var repsHigh: Int?
+    var workout: WorkoutRecord?
+    @Relationship(deleteRule: .cascade, inverse: \SetRecord.exercise) var sets: [SetRecord] = []
+
+    init(_ e: WorkoutExercise, position: Int) {
+        self.position = position
+        (exerciseID, name, kind, repsLow, repsHigh) = (e.exerciseId, e.name, e.kind.rawValue, e.repsLow, e.repsHigh)
+    }
+
+    func update(_ e: WorkoutExercise, position: Int) {
+        self.position = position
+        (exerciseID, name, kind, repsLow, repsHigh) = (e.exerciseId, e.name, e.kind.rawValue, e.repsLow, e.repsHigh)
+    }
+
+    var value: WorkoutExercise {
+        WorkoutExercise(exerciseId: exerciseID, name: name, kind: ExerciseKind(rawValue: kind) ?? .weight,
+                        sets: sets.sorted { $0.position < $1.position }.map(\.value), repsLow: repsLow, repsHigh: repsHigh)
+    }
+}
+
+@Model
+final class SetRecord {
+    var position: Int
+    var isDone: Bool
+    var kg: Double?
+    var reps: Double?
+    var seconds: Double?
+    var minutes: Double?
+    var km: Double?
+    var rir: Int?
+    var exercise: WorkoutExerciseRecord?
+
+    init(_ s: WorkoutSet, position: Int) {
+        self.position = position
+        (isDone, kg, reps, seconds, minutes, km, rir) = (s.done, s.kg, s.reps, s.sec, s.min, s.km, s.rir)
+    }
+
+    func update(_ s: WorkoutSet) {
+        (isDone, kg, reps, seconds, minutes, km, rir) = (s.done, s.kg, s.reps, s.sec, s.min, s.km, s.rir)
+    }
+
+    var value: WorkoutSet { WorkoutSet(done: isDone, kg: kg, reps: reps, sec: seconds, min: minutes, km: km, rir: rir) }
+}
+
+@Model
+final class PlanRecord {
+    var id: String
+    var name: String
+    var position: Int
+    @Relationship(deleteRule: .cascade, inverse: \PlanExerciseRecord.plan) var exercises: [PlanExerciseRecord] = []
+
+    init(id: String, name: String, position: Int) { (self.id, self.name, self.position) = (id, name, position) }
+
+    var value: TrainingPlan { TrainingPlan(id: id, name: name, exercises: exercises.sorted { $0.position < $1.position }.map(\.value)) }
+}
+
+@Model
+final class PlanExerciseRecord {
+    var position: Int
+    var exerciseID: String
+    var name: String
+    var kind: String
+    var sets: Int
+    var repsLow: Int
+    var repsHigh: Int
+    var plan: PlanRecord?
+
+    init(_ x: TrainingPlan.Item, position: Int) {
+        self.position = position
+        (exerciseID, name, kind, sets, repsLow, repsHigh) = (x.exerciseId, x.name, x.kind.rawValue, x.sets, x.repsLow, x.repsHigh)
+    }
+
+    var value: TrainingPlan.Item {
+        .init(exerciseId: exerciseID, name: name, kind: ExerciseKind(rawValue: kind) ?? .weight, sets: sets, repsLow: repsLow, repsHigh: repsHigh)
+    }
 }
 
 @Model
@@ -124,7 +230,20 @@ final class OwnExerciseRecord {
     var name: String
     var muscle: String
     var kind: String
-    init(id: String, name: String, muscle: String, kind: String) { (self.id, self.name, self.muscle, self.kind) = (id, name, muscle, kind) }
+    var equipment: String?
+    var info: String?
+
+    init(_ e: Exercise) {
+        (id, name, muscle, kind, equipment, info) = (e.id, e.name, e.muscle.rawValue, e.kind.rawValue, e.equipment, e.info)
+    }
+
+    func update(_ e: Exercise) {
+        (name, muscle, kind, equipment, info) = (e.name, e.muscle.rawValue, e.kind.rawValue, e.equipment, e.info)
+    }
+
+    var value: Exercise {
+        Exercise(id: id, name: name, muscle: Muscle(rawValue: muscle) ?? .fullBody, kind: ExerciseKind(rawValue: kind) ?? .weight, equipment: equipment, info: info)
+    }
 }
 
 /// Selbst zusammengestellte Mahlzeit mit den Nährwerten vom Zeitpunkt des Speicherns.

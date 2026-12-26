@@ -50,6 +50,7 @@ struct BackupImportButton: View {
     let title: String
     @Environment(\.modelContext) private var context
     @Environment(AppModel.self) private var app
+    @Environment(TrainingStore.self) private var training
     @State private var isPicking = false
     @State private var pending: Backup?
     @State private var error: String?
@@ -69,10 +70,10 @@ struct BackupImportButton: View {
             } catch let e as BackupError { error = e.errorDescription } catch { self.error = "Die Datei konnte nicht gelesen werden." }
         }
         .alert("Backup einspielen?", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }), presenting: pending) { backup in
-            Button("Ersetzen", role: .destructive) { if app.write(context, { try context.restore(backup) }) { app.show("Backup eingespielt") } }
+            Button("Ersetzen", role: .destructive) { if app.write(context, { try context.restore(backup) }) { training.reload(); app.show("Backup eingespielt") } }
             Button("Abbrechen", role: .cancel) {}
         } message: { b in
-            Text("Enthalten sind \(b.entries.count) Einträge, \(b.weights.count) Messungen und \(b.workouts.count) Trainings. Alles, was gerade auf diesem iPhone ist, wird ersetzt.\(b.workouts.isEmpty ? "" : " Trainings werden übernommen, sind hier aber noch nicht sichtbar.")")
+            Text("Enthalten sind \(b.entries.count) Einträge, \(b.weights.count) Messungen und \(b.workouts.count) Trainings. Alles, was gerade auf diesem iPhone ist, wird ersetzt.")
         }
     }
 }

@@ -47,18 +47,27 @@ import Testing
         try context.setWeight(99, on: day("2026-01-01")) // wird ersetzt
         try context.restore(web)
         try context.commit()
-        #expect(try context.makeBackup() == web)
+        var expected = web
+        expected.ownExercises[0].target = .shoulders // die App ergänzt die genaue Muskelgruppe
+        #expect(try context.makeBackup() == expected)
     }
 
     @Test func deleteLeavesNothing() throws {
         try context.setGoal(targets, from: .today)
         try context.setWeight(70, on: .today)
         try context.setLastBackup(.today)
+        try context.store(push("w", [60, 60]))
+        try context.store(push("w", [60]).asPlan(id: "p"))
+        try context.store(Exercise(id: "o", name: "Eigene", muscle: .back, kind: .weight))
         context.insert(EntryRecord(day: .today, meal: .lunch, foodID: "x", name: "Test", grams: 100, nutrients: Nutrients(kcal: 1, p: nil, f: nil, c: nil)))
         try context.commit()
         try context.deleteEverything()
         try context.commit()
         #expect(try context.makeBackup() == Backup())
+        // Auch keine verwaisten Sätze oder Planübungen
+        #expect(try context.fetchCount(FetchDescriptor<SetRecord>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<WorkoutExerciseRecord>()) == 0)
+        #expect(try context.fetchCount(FetchDescriptor<PlanExerciseRecord>()) == 0)
     }
 
     @Test func changingTheAmountScalesTheEntry() {
@@ -66,5 +75,88 @@ import Testing
         let n = e.per100.scaled(toGrams: 40)
         #expect(abs(n.kcal - 139.2) < 1e-9)
         #expect(n.f == nil)
+    }
+
+    // MARK: Training
+
+    private func push(_ id: String, _ weights: [Double], day: Day = .today, finished: Bool = true) -> Workout {
+        Workout(id: id, date: day, name: "Push", finished: finished, exercises: [
+            WorkoutExercise(exerciseId: "bankdrucken", name: "Bankdrücken", kind: .weight, sets: weights.map { WorkoutSet(done: true, kg: $0, reps: 8, rir: 2) }, repsLow: 6, repsHigh: 10),
+            WorkoutExercise(exerciseId: "plank", name: "Plank", kind: .time, sets: [WorkoutSet(done: true, sec: 60)]),
+        ], start: Date(timeIntervalSince1970: 1_800_000_000), end: Date(timeIntervalSince1970: 1_800_003_000))
+    }
+
+    @Test func workoutChangesAreSavedExactly() throws {
+        var w = push("w", [60, 62.5, 65])
+        try context.store(w)
+        try context.commit()
+        #expect(try context.workouts() == [w])
+
+        // Satz löschen, ändern, hinzufügen; Übungen tauschen
+        w.exercises[0].sets.remove(at: 0)
+        w.exercises[0].sets[0].reps = 9
+        w.exercises[1].addSet()
+        w.exercises.swapAt(0, 1)
+        try context.store(w)
+        try context.commit()
+        #expect(try context.workouts() == [w])
+
+        w.exercises.removeFirst()
+        try context.store(w)
+        try context.commit()
+        #expect(try context.workouts() == [w])
+        #expect(try context.fetchCount(FetchDescriptor<WorkoutExerciseRecord>()) == 1)
+        #expect(try context.fetchCount(FetchDescriptor<SetRecord>()) == 2)
+    }
+
+    @Test func plansKeepTheirPlace() throws {
+        for id in ["a", "b", "c"] { try context.store(TrainingPlan(id: id, name: id, exercises: [.init(exerciseId: "x", name: "x", kind: .weight)])) }
+        try context.commit()
+        try context.store(TrainingPlan(id: "a", name: "neu", exercises: [.init(exerciseId: "y", name: "y", kind: .body, sets: 4), .init(exerciseId: "x", name: "x", kind: .weight)]))
+        try context.commit()
+        #expect(try context.plans().map(\.name) == ["neu", "b", "c"])
+        #expect(try context.plans()[0].exercises.map(\.exerciseId) == ["y", "x"])
+    }
+
+    @Test func fromStartToFinish() throws {
+        let store = TrainingStore(app: AppModel(), context: context)
+        #expect(store.save(push("alt", [60], day: Day.today.adding(-7))))
+        store.start(TrainingPlan(id: "p", name: "Push", exercises: [.init(exerciseId: "bankdrucken", name: "Bankdrücken", kind: .weight, sets: 2)]))
+        var w = try #require(store.active)
+        #expect(w.exercises[0].sets.map(\.kg) == [60, 60], "Werte vom letzten Mal, ohne Steigerung")
+        #expect(store.finish() == nil, "Ohne abgehakten Satz gibt es nichts zu speichern")
+        w.exercises[0].sets[0] = WorkoutSet(done: true, kg: 62.5, reps: 8)
+        store.update(w)
+
+        // App wird geschlossen und neu geöffnet
+        let again = TrainingStore(app: AppModel(), context: context)
+        #expect(again.active == w)
+        let done = try #require(again.finish())
+        #expect(again.active == nil && done.setCount == 1)
+        #expect(again.log.records(in: done) == [0: [0: .weight]])
+        #expect(try context.workouts().map(\.finished) == [true, true])
+
+        again.delete(done)
+        #expect(try context.workouts().map(\.id) == ["alt"])
+    }
+
+    @Test func threeYearsOfTrainingLoadFast() throws {
+        for i in 0..<450 {
+            var w = push("w\(i)", [60, 60, 60, 60], day: Day.today.adding(-i * 2))
+            w.exercises = (0..<6).map { n in
+                var e = w.exercises[0]
+                e.exerciseId = "e\(n)"
+                return e
+            }
+            try context.store(w)
+        }
+        try context.commit()
+        let fresh = ModelContext(container)
+        let clock = ContinuousClock()
+        var log = TrainingLog.empty
+        let time = try clock.measure { log = TrainingLog(try fresh.workouts()) }
+        print("LADEZEIT 450 Trainings, 10800 Sätze: \(time)")
+        #expect(log.workouts.count == 450)
+        #expect(time < .seconds(10))
     }
 }

@@ -120,13 +120,110 @@ final class WalkthroughTests: XCTestCase {
     func testWeight() {
         startWithSampleData()
         app.buttons["Fortschritt"].firstMatch.tap()
-        waitFor(app.navigationBars["Gewicht"])
+        waitFor(app.navigationBars["Fortschritt"])
         shot("09-verlauf")
         type("73,4", into: "Gewicht")
         dismissKeyboard()
         app.buttons["Speichern"].tap()
         waitFor(app.staticTexts["73,4 kg"].firstMatch)
         shot("09-gewicht")
+    }
+
+    /// Vorlage starten, Vorschlag übernehmen, Rekord aufstellen, App neu starten, beenden, auswerten.
+    @MainActor
+    func testTrainingFromStartToStatistics() {
+        startWithSampleData()
+        app.buttons["Training"].firstMatch.tap()
+        waitFor(app.navigationBars["Training"])
+        shot("12-training")
+        app.buttons["Push starten"].tap()
+        let weight = app.textFields["Bankdrücken Satz 1 Gewicht"]
+        waitFor(weight)
+        XCTAssertEqual(weight.value as? String, "70", "Es stehen die Werte vom letzten Mal da")
+        let third = app.textFields["Bankdrücken Satz 3 Wiederholungen"]
+        XCTAssertEqual(third.value as? String, "8", "Ohne Bestätigung keine Steigerung")
+        shot("13-laufend")
+        app.buttons["Vorschlag übernehmen, Bankdrücken"].tap()
+        XCTAssertEqual(third.value as? String, "9")
+
+        replace("Bankdrücken Satz 1 Gewicht", with: "72,5")
+        dismissKeyboard()
+        app.buttons["Bankdrücken Satz 1 abhaken"].tap()
+        waitFor(app.staticTexts["Rekord: Gewicht"])
+        app.buttons["Bankdrücken Satz 2 abhaken"].tap()
+        shot("14-rekord")
+
+        // Mitten im Training schließen: Nichts darf fehlen.
+        app.terminate()
+        app.launchArguments.removeAll { $0 == "-reset" || $0 == "-seed" }
+        app.launch()
+        let running = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Push läuft'")).firstMatch
+        scrollTo(running).tap()
+        waitFor(app.textFields["Bankdrücken Satz 1 Gewicht"])
+        XCTAssertEqual(app.textFields["Bankdrücken Satz 1 Gewicht"].value as? String, "72,5")
+
+        app.buttons["Beenden"].firstMatch.tap()
+        let confirm = app.buttons.matching(NSPredicate(format: "label == 'Beenden'"))
+        if app.staticTexts["Training beenden?"].waitForExistence(timeout: 10) { confirm.element(boundBy: confirm.count - 1).tap() }
+        waitFor(app.navigationBars["Geschafft"])
+        waitFor(app.staticTexts["1 neuer Rekord"])
+        shot("15-geschafft")
+        scrollTo(app.buttons["Fertig"]).tap()
+
+        app.buttons["Fortschritt"].firstMatch.tap()
+        waitFor(app.navigationBars["Fortschritt"])
+        app.buttons["Training"].matching(NSPredicate(format: "isSelected == NO")).element(boundBy: 0).tap()
+        if !app.staticTexts["Volumen pro Woche"].waitForExistence(timeout: 5) { app.segmentedControls.buttons["Training"].firstMatch.tap() }
+        waitFor(app.staticTexts["Volumen pro Woche"])
+        shot("16-statistik")
+        app.swipeUp()
+        shot("17-statistik")
+        let press = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Bankdrücken, 72,5'")).firstMatch
+        scrollTo(press).tap()
+        waitFor(app.staticTexts["Entwicklung"])
+        shot("18-uebung")
+        app.buttons["Volumen"].firstMatch.tap()
+        app.swipeUp()
+        shot("19-vergleich")
+    }
+
+    @MainActor
+    func testOwnExerciseAndPlan() {
+        startWithSampleData()
+        app.buttons["Training"].firstMatch.tap()
+        scrollTo(app.buttons["Plan erstellen"]).tap()
+        type("Mein Tag", into: "Name des Plans")
+        scrollTo(app.buttons["Übung hinzufügen"]).tap()
+        search("Seilheben")
+        waitFor(app.staticTexts["Nichts zu „Seilheben“ gefunden."])
+        app.buttons["Eigene Übung anlegen"].tap()
+        let name = app.textFields["Name der Übung"]
+        waitFor(name)
+        XCTAssertEqual(name.value as? String, "Seilheben")
+        app.navigationBars["Eigene Übung"].buttons["Speichern"].tap()
+        scrollTo(app.buttons["1 Übung hinzufügen"]).tap()
+        waitFor(app.staticTexts["Seilheben"])
+        scrollTo(app.buttons["Übung hinzufügen"]).tap()
+        search("latzieh")
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Latziehen'")).firstMatch.tap()
+        shot("20-auswahl")
+        app.buttons["1 Übung hinzufügen"].tap()
+        waitFor(app.staticTexts["Latziehen"])
+        shot("21-plan")
+        app.navigationBars["Neuer Plan"].buttons["Speichern"].tap()
+        let start = app.buttons["Mein Tag starten"]
+        scrollTo(start).tap()
+        type("20", into: "Seilheben Satz 1 Gewicht")
+        type("12", into: "Seilheben Satz 1 Wiederholungen")
+        dismissKeyboard()
+        app.buttons["Seilheben Satz 1 abhaken"].tap()
+        app.buttons["Beenden"].firstMatch.tap()
+        waitFor(app.navigationBars["Geschafft"])
+        scrollTo(app.buttons["Fertig"]).tap()
+        app.buttons["Heute"].firstMatch.tap()
+        let today = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Mein Tag'")).firstMatch
+        scrollTo(today).tap()
+        waitFor(app.staticTexts["20 kg × 12"])
     }
 
     @MainActor
