@@ -1,0 +1,156 @@
+import BulkBuddyCore
+import SwiftData
+import SwiftUI
+
+struct TodayView: View {
+    @Environment(\.scenePhase) private var phase
+    @State private var today = Day.today
+    @State private var day = Day.today
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                DayContent(day: day, isToday: day == today).padding(16)
+            }
+            .background(Color.background)
+            .navigationTitle(Format.day(day, today: today))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Tag zurück", systemImage: "chevron.left") { day = day.adding(-1) }
+                }
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Tag vor", systemImage: "chevron.right") { day = day.adding(1) }.disabled(day >= today)
+                }
+            }
+        }
+        .foregroundStyle(Color.ink)
+        // Nach Mitternacht weiterspringen, wenn gerade der heutige Tag angezeigt wird.
+        .onChange(of: phase) { if phase == .active { refresh() } }
+        .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in refresh() }
+    }
+
+    private func refresh() {
+        let now = Day.today
+        guard now != today else { return }
+        if day == today { day = now }
+        today = now
+    }
+}
+
+private struct DayContent: View {
+    let day: Day
+    let isToday: Bool
+    @Environment(\.modelContext) private var context
+    @Environment(AppModel.self) private var app
+    @Query private var entries: [EntryRecord]
+    @Query private var goals: [GoalRecord]
+    @State private var adding: Meal?
+    @State private var editing: EntryRecord?
+    @State private var showsIdeas = false
+
+    init(day: Day, isToday: Bool) {
+        self.day = day
+        self.isToday = isToday
+        let n = day.number
+        _entries = Query(filter: #Predicate { $0.day == n }, sort: \.createdAt)
+    }
+
+    var body: some View {
+        let goal = Goal.valid(on: day, in: goals.map(\.value))?.targets ?? .zero
+        let eaten = Targets.sum(entries.map(\.nutrients))
+        VStack(spacing: 14) {
+            VStack(spacing: 14) {
+                HStack(spacing: 20) {
+                    CalorieRing(eaten: eaten.kcal, goal: goal.kcal).frame(maxWidth: 150)
+                    VStack(spacing: 12) {
+                        MacroBar(title: "Protein", value: eaten.p, goal: goal.p)
+                        MacroBar(title: "Kohlenh.", value: eaten.c, goal: goal.c)
+                        MacroBar(title: "Fett", value: eaten.f, goal: goal.f)
+                    }
+                }
+                Text("\(Format.whole(eaten.kcal)) von \(Format.whole(goal.kcal)) kcal gegessen").font(.subheadline).foregroundStyle(Color.muted)
+                if isToday { Button("Was fehlt mir noch?") { showsIdeas = true }.buttonStyle(.soft) }
+            }
+            .card()
+
+            VStack(spacing: 0) {
+                ForEach(Meal.allCases, id: \.self) { meal in
+                    MealSection(meal: meal, entries: entries.filter { $0.mealValue == meal }, onAdd: { adding = meal }, onEdit: { editing = $0 })
+                    if meal != Meal.allCases.last { Divider() }
+                }
+            }
+            .card(padding: 10)
+        }
+        .sheet(item: $adding) { AddFoodSheet(day: day, meal: $0) }
+        .sheet(item: $editing) { EditEntrySheet(entry: $0, onDelete: remove) }
+        .sheet(isPresented: $showsIdeas) { SuggestionsSheet(goal: goal, eaten: eaten, day: day) }
+    }
+
+    private func remove(_ entry: EntryRecord) {
+        let copy = entry.copy()
+        let name = entry.name
+        guard app.write(context, { context.delete(entry) }) else { return }
+        app.show("\(name) gelöscht") { app.write(context) { context.insert(copy) } }
+    }
+}
+
+extension Meal: @retroactive Identifiable { public var id: String { rawValue } }
+
+private struct MealSection: View {
+    let meal: Meal
+    let entries: [EntryRecord]
+    let onAdd: () -> Void
+    let onEdit: (EntryRecord) -> Void
+    @State private var isOpen = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 8) {
+                Button { withAnimation(.snappy) { isOpen.toggle() } } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(meal.title).fontWeight(.semibold)
+                            if !entries.isEmpty && !isOpen {
+                                Text(entries.map(\.name).joined(separator: ", ")).font(.subheadline).foregroundStyle(Color.muted).lineLimit(1)
+                            }
+                        }
+                        Spacer(minLength: 8)
+                        if !entries.isEmpty { Text("\(Format.whole(Targets.sum(entries.map(\.nutrients)).kcal)) kcal").monospacedDigit() }
+                    }
+                    .frame(minHeight: 56)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .disabled(entries.isEmpty)
+                .accessibilityHint(entries.isEmpty ? "" : isOpen ? "Einklappen" : "Einträge zeigen")
+                Button(action: onAdd) {
+                    Image(systemName: "plus").fontWeight(.semibold).foregroundStyle(Color.brandDark)
+                        .frame(width: 44, height: 44).background(Color.tintSoft, in: .circle)
+                }
+                .accessibilityLabel("\(meal.title): Lebensmittel hinzufügen")
+            }
+            if isOpen {
+                ForEach(entries) { entry in
+                    Button { onEdit(entry) } label: {
+                        HStack {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(entry.name).multilineTextAlignment(.leading)
+                                Text("\(Format.whole(entry.grams)) g · \(entry.protein.map(Format.whole) ?? "?") g Protein\(entry.isEstimate ? " · geschätzt" : "")")
+                                    .font(.subheadline).foregroundStyle(Color.muted)
+                            }
+                            Spacer(minLength: 8)
+                            Text(Format.whole(entry.kcal)).monospacedDigit()
+                        }
+                        .padding(.trailing, 52)
+                        .frame(minHeight: 52)
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .padding(.leading, 8)
+        .onChange(of: entries.isEmpty) { if entries.isEmpty { isOpen = false } }
+    }
+}

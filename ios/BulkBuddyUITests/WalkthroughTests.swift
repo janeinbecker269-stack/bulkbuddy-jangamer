@@ -1,0 +1,213 @@
+import XCTest
+
+/// Spielt die wichtigsten Wege durch, so wie ein Nutzer sie geht.
+final class WalkthroughTests: XCTestCase {
+    private var app: XCUIApplication!
+
+    @MainActor
+    override func setUp() async throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+        app.launchArguments = ["-uitest", "-reset", "-AppleLanguages", "(de)", "-AppleLocale", "de_DE"]
+    }
+
+    @MainActor
+    func testOnboardingRejectsMinorsAndCalculates() {
+        app.launch()
+        waitFor(app.staticTexts["Wie viel musst du essen?"])
+        shot("01-start")
+        XCTAssertFalse(app.buttons["Ziel berechnen"].isEnabled)
+        type("2015", into: "Geburtsjahr")
+        type("180", into: "Größe")
+        type("70,5", into: "Gewicht")
+        XCTAssertFalse(app.buttons["Ziel berechnen"].isEnabled, "Unter 18 darf es kein automatisches Ziel geben")
+    }
+
+    @MainActor
+    func testDiaryFromSearchToUndoAndRelaunch() {
+        onboard()
+        shot("03-heute-leer")
+        addFood("haferfl", pick: "Haferflocken", grams: "80", meal: "Frühstück", shots: true)
+        XCTAssertTrue(app.staticTexts["278 von 2.980 kcal gegessen"].waitForExistence(timeout: 5))
+        addFood("banane", pick: "Banane", grams: nil, meal: "Mittagessen", shots: false)
+        waitFor(app.staticTexts["373 von 2.980 kcal gegessen"])
+        shot("06-heute")
+
+        mealButton("Mittagessen").tap()
+        entryButton("Banane").tap()
+        replace("Menge", with: "240")
+        app.buttons["Speichern"].tap()
+        waitFor(app.staticTexts["468 von 2.980 kcal gegessen"])
+        entryButton("Banane").tap()
+        scrollTo(app.buttons["Eintrag löschen"]).tap()
+        waitFor(app.staticTexts["278 von 2.980 kcal gegessen"])
+        app.buttons["Rückgängig"].tap()
+        waitFor(app.staticTexts["468 von 2.980 kcal gegessen"])
+
+        // Neustart: Alles muss gespeichert sein.
+        app.terminate()
+        app.launchArguments.removeAll { $0 == "-reset" }
+        app.launch()
+        waitFor(app.staticTexts["468 von 2.980 kcal gegessen"])
+
+        app.buttons["Tag zurück"].tap()
+        waitFor(app.staticTexts["0 von 2.980 kcal gegessen"])
+    }
+
+    @MainActor
+    func testSuggestionAndOwnFood() {
+        onboard()
+        app.buttons["Was fehlt mir noch?"].tap()
+        waitFor(app.staticTexts["Was fehlt mir noch?"])
+        app.buttons["Shake"].tap()
+        let add = app.buttons.matching(NSPredicate(format: "label ENDSWITH ' eintragen'")).firstMatch
+        waitFor(add)
+        shot("07-vorschlag")
+        scrollTo(add).tap()
+        waitFor(app.buttons["Was fehlt mir noch?"])
+        XCTAssertFalse(app.staticTexts["0 von 2.980 kcal gegessen"].exists)
+
+        app.buttons["Snacks: Lebensmittel hinzufügen"].tap()
+        waitFor(app.staticTexts["Zuletzt gegessen"])
+        search("whey")
+        waitFor(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Nichts zu'")).firstMatch)
+        app.buttons["Eigenes Lebensmittel anlegen"].tap()
+        for (field, value) in [("Kalorien", "700"), ("Protein", "75"), ("Kohlenhydrate", "7"), ("Fett", "6")] { type(value, into: field) }
+        waitFor(app.staticTexts["Die Kalorien passen nicht zu den Makros. Bitte mit der Packung vergleichen."])
+        replace("Kalorien", with: "380")
+        dismissKeyboard()
+        shot("08-eigenes")
+        scrollTo(app.buttons["Speichern und Menge wählen"]).tap()
+        waitFor(app.navigationBars["Menge"])
+        replace("Menge", with: "30")
+        dismissKeyboard()
+        scrollTo(app.buttons["Eintragen"]).tap()
+        waitFor(app.staticTexts["whey eingetragen"])
+    }
+
+    @MainActor
+    func testWeightAndProfile() {
+        onboard()
+        app.buttons["Fortschritt"].firstMatch.tap()
+        waitFor(app.staticTexts["70,5 kg"].firstMatch)
+        type("71,2", into: "Gewicht")
+        dismissKeyboard()
+        app.buttons["Speichern"].tap()
+        waitFor(app.staticTexts["71,2 kg"].firstMatch)
+        shot("09-gewicht")
+
+        app.buttons["Profil"].firstMatch.tap()
+        waitFor(app.staticTexts["2.980 kcal"])
+        shot("10-profil")
+        app.buttons["Selbst festlegen"].tap()
+        replace("Kalorien", with: "3200")
+        dismissKeyboard()
+        app.buttons["Speichern"].tap()
+        waitFor(app.staticTexts["3.200 kcal"])
+        app.buttons["Alle Daten löschen"].tap()
+        app.buttons["Alles löschen"].tap()
+        waitFor(app.staticTexts["Wie viel musst du essen?"])
+    }
+
+    @MainActor
+    func testAccessibilityAudit() throws {
+        onboard()
+        try app.performAccessibilityAudit(for: [.sufficientElementDescription, .hitRegion, .elementDetection])
+    }
+
+    // MARK: Helfer
+
+    @MainActor
+    private func onboard() {
+        app.launch()
+        waitFor(app.staticTexts["Wie viel musst du essen?"])
+        type("2008", into: "Geburtsjahr")
+        type("180", into: "Größe")
+        type("70,5", into: "Gewicht")
+        dismissKeyboard()
+        scrollTo(app.buttons["Ziel berechnen"]).tap()
+        waitFor(app.staticTexts["Dein Tagesziel"])
+        shot("02-ziel")
+        scrollTo(app.buttons["Los geht’s"]).tap()
+        waitFor(app.staticTexts["0 von 2.980 kcal gegessen"])
+    }
+
+    @MainActor
+    private func addFood(_ text: String, pick: String, grams: String?, meal: String, shots: Bool) {
+        app.buttons["\(meal): Lebensmittel hinzufügen"].tap()
+        search(text)
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "\(pick), ")).firstMatch
+        waitFor(row)
+        if shots { shot("04-suche") }
+        row.tap()
+        waitFor(app.navigationBars["Menge"])
+        if let grams { replace("Menge", with: grams); dismissKeyboard() }
+        if shots { shot("05-menge") }
+        scrollTo(app.buttons["Eintragen"]).tap()
+    }
+
+    @MainActor
+    private func search(_ text: String) {
+        let field = app.searchFields.firstMatch
+        waitFor(field)
+        field.tap()
+        field.typeText(text)
+    }
+
+    @MainActor
+    private func mealButton(_ meal: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label ENDSWITH 'kcal'", meal)).firstMatch }
+    @MainActor
+    private func entryButton(_ name: String) -> XCUIElement {
+        let b = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ AND label CONTAINS ' g · '", name)).firstMatch
+        waitFor(b)
+        return b
+    }
+
+    @MainActor
+    private func type(_ text: String, into field: String) {
+        let f = app.textFields[field]
+        scrollTo(f).tap()
+        f.typeText(text)
+    }
+
+    @MainActor
+    private func replace(_ field: String, with text: String) {
+        let f = app.textFields[field]
+        scrollTo(f).tap()
+        let old = (f.value as? String) ?? ""
+        f.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count + 1) + text)
+    }
+
+    @MainActor
+    private func dismissKeyboard() {
+        let done = app.buttons["Fertig"].firstMatch
+        if done.waitForExistence(timeout: 2) { done.tap() }
+    }
+
+    @MainActor @discardableResult
+    private func scrollTo(_ element: XCUIElement) -> XCUIElement {
+        waitFor(element)
+        var tries = 0
+        while !element.isHittable && tries < 6 {
+            app.swipeUp()
+            tries += 1
+        }
+        return element
+    }
+
+    @MainActor
+    private func waitFor(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+        if !element.waitForExistence(timeout: 8) {
+            shot("fehler")
+            XCTFail("Nicht gefunden: \(element)", file: file, line: line)
+        }
+    }
+
+    @MainActor
+    private func shot(_ name: String) {
+        let a = XCTAttachment(screenshot: app.screenshot())
+        a.name = name
+        a.lifetime = .keepAlways
+        add(a)
+    }
+}

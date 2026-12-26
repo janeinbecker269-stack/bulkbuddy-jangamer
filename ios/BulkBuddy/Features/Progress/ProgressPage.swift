@@ -1,0 +1,111 @@
+import BulkBuddyCore
+import SwiftData
+import SwiftUI
+
+struct ProgressPage: View {
+    @Environment(\.modelContext) private var context
+    @Environment(AppModel.self) private var app
+    @Query(sort: \WeightRecord.day) private var weights: [WeightRecord]
+    @State private var kg: Double?
+    @State private var date = Date.now
+    @State private var showsAll = false
+
+    var body: some View {
+        let values = weights.map(\.value)
+        let points = WeightTrend.points(values)
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 14) {
+                    entry(last: points.last)
+                    if let last = points.last {
+                        trend(points, last: last, rate: WeightTrend.weeklyRate(values))
+                        history(points)
+                    }
+                }
+                .padding(16)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .background(Color.background)
+            .navigationTitle("Gewicht")
+            .keyboardDone()
+        }
+        .foregroundStyle(Color.ink)
+    }
+
+    private func entry(last: TrendPoint?) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            NumberField(title: "Gewicht", unit: "kg", value: $kg, range: 35...250)
+            DatePicker("Tag", selection: $date, in: ...Date.now, displayedComponents: .date)
+            Button("Speichern") {
+                guard let kg else { return }
+                if app.write(context, { try context.setWeight(kg, on: Day(date)) }) {
+                    app.show("\(Format.kg(kg)) kg gespeichert")
+                    self.kg = nil
+                    date = .now
+                }
+            }
+            .buttonStyle(.big).disabled(kg == nil)
+        }
+        .card()
+        .id(weights.count)
+    }
+
+    private func trend(_ points: [TrendPoint], last: TrendPoint, rate: Double?) -> some View {
+        let gain = WeightTrend.sensibleGain(kg: last.average)
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top) {
+                stat("7-Tage-Schnitt", "\(Format.kg(last.average)) kg")
+                stat("Tempo pro Woche", rate.map { "\(Format.signed($0)) kg" } ?? "–")
+            }
+            if points.count >= 2 {
+                WeightChart(points: points)
+            } else {
+                Text("Ab der zweiten Messung siehst du hier deinen Verlauf.").foregroundStyle(Color.muted).frame(maxWidth: .infinity).padding(.vertical, 20)
+            }
+            Text(rate == nil
+                ? "Das Tempo erscheint nach 5 Messungen über mindestens 10 Tage. Am besten morgens nüchtern wiegen."
+                : "Beim Muskelaufbau gelten etwa \(Format.signed(gain.lowerBound)) bis \(Format.signed(gain.upperBound)) kg pro Woche als sinnvoll.")
+                .font(.footnote).foregroundStyle(Color.muted)
+        }
+        .card()
+    }
+
+    private func stat(_ title: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(.subheadline).foregroundStyle(Color.muted)
+            Text(value).font(.title2.bold())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func history(_ points: [TrendPoint]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Einträge").font(.headline).padding(.bottom, 6)
+            ForEach(points.reversed().prefix(showsAll ? .max : 7)) { p in
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("\(Format.kg(p.kg)) kg")
+                        Text(Format.day(p.date)).font(.subheadline).foregroundStyle(Color.muted)
+                    }
+                    Spacer()
+                    Button("Löschen", role: .destructive) { remove(p) }
+                        .font(.subheadline).frame(minHeight: 44)
+                        .accessibilityLabel("Eintrag vom \(Format.day(p.date)) löschen")
+                }
+                .padding(.vertical, 4)
+                Divider()
+            }
+            if points.count > 7 {
+                Button(showsAll ? "Weniger zeigen" : "Alle \(points.count) zeigen") { withAnimation { showsAll.toggle() } }
+                    .frame(maxWidth: .infinity, minHeight: 48)
+            }
+        }
+        .card()
+    }
+
+    private func remove(_ p: TrendPoint) {
+        guard let record = weights.first(where: { $0.day == p.date.number }), app.write(context, { context.delete(record) }) else { return }
+        app.show("Messung gelöscht") { app.write(context) { try context.setWeight(p.kg, on: p.date) } }
+    }
+}

@@ -1,0 +1,6 @@
+.build/
+build/
+build-device/
+shots/
+*.xcodeproj/
+*.xcresult/

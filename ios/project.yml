@@ -1,0 +1,57 @@
+# Beschreibung des Xcode-Projekts. Daraus erzeugt `xcodegen` die Datei BulkBuddy.xcodeproj.
+name: BulkBuddy
+options:
+  bundleIdPrefix: app.bulkbuddy
+  developmentLanguage: de
+  deploymentTarget:
+    iOS: "18.0"
+  createIntermediateGroups: true
+packages:
+  BulkBuddyCore:
+    path: BulkBuddyCore
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: "YES"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  BulkBuddy:
+    type: application
+    platform: iOS
+    sources: [BulkBuddy]
+    dependencies:
+      - package: BulkBuddyCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.bulkbuddy.ios
+        GENERATE_INFOPLIST_FILE: "YES"
+        INFOPLIST_KEY_CFBundleDisplayName: BulkBuddy
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        INFOPLIST_KEY_UIUserInterfaceStyle: Light
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.healthcare-fitness
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+  BulkBuddyUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [BulkBuddyUITests]
+    dependencies:
+      - target: BulkBuddy
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: "YES"
+schemes:
+  BulkBuddy:
+    build:
+      targets:
+        BulkBuddy: all
+        BulkBuddyUITests: [test]
+    test:
+      language: de
+      region: DE
+      targets: [BulkBuddyUITests]

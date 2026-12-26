@@ -1,0 +1,1597 @@
+{
+ "normalize": [
+  [
+   "Hähnchen",
+   "hahnchen"
+  ],
+  [
+   "Haehnchen",
+   "hahnchen"
+  ],
+  [
+   "Müsli",
+   "musli"
+  ],
+  [
+   "Weißbrot",
+   "weissbrot"
+  ],
+  [
+   "Crème brûlée",
+   "creme brulee"
+  ],
+  [
+   " A-B  c ",
+   "a b c"
+  ],
+  [
+   "Bauernbrot",
+   "baurnbrot"
+  ],
+  [
+   "Sauerkraut",
+   "saurkraut"
+  ],
+  [
+   "Quelle",
+   "qulle"
+  ]
+ ],
+ "search": [
+  {
+   "q": "haferflocken",
+   "ids": [
+    "C133000",
+    "C133032",
+    "D701700",
+    "X0A4010",
+    "X0A4030",
+    "X0A4000",
+    "X092040",
+    "X0A4020",
+    "X092050",
+    "D701600"
+   ]
+  },
+  {
+   "q": "hafe",
+   "ids": [
+    "C133000",
+    "C660000",
+    "C133032",
+    "B231000",
+    "C233000",
+    "C136000",
+    "C138000",
+    "C137000",
+    "C232000",
+    "X454713"
+   ]
+  },
+  {
+   "q": "banane",
+   "ids": [
+    "F503100",
+    "F503400",
+    "Y882150",
+    "F503700",
+    "Y838312",
+    "N274000",
+    "Y839312",
+    "F850100",
+    "D705400",
+    "X936410"
+   ]
+  },
+  {
+   "q": "milch",
+   "ids": [
+    "M111300",
+    "M111200",
+    "X810033",
+    "M114200",
+    "M111100",
+    "M114100",
+    "X9A2040",
+    "S530000",
+    "S116000",
+    "R551000"
+   ]
+  },
+  {
+   "q": "magerquark",
+   "ids": [
+    "M713100",
+    "Y771510",
+    "Y771240"
+   ]
+  },
+  {
+   "q": "broccoli",
+   "ids": [
+    "G312132",
+    "G312100",
+    "G312162",
+    "G312152",
+    "G312200",
+    "G312232",
+    "G312262",
+    "G312252",
+    "G312182",
+    "X532263"
+   ]
+  },
+  {
+   "q": "skyr",
+   "ids": [
+    "M710100"
+   ]
+  },
+  {
+   "q": "nutella",
+   "ids": [
+    "S145000"
+   ]
+  },
+  {
+   "q": "hüttenkäse",
+   "ids": [
+    "M711300",
+    "M711100"
+   ]
+  },
+  {
+   "q": "Haehnchenbrust",
+   "ids": [
+    "V416100",
+    "V416182",
+    "V4A6100",
+    "V4A6172",
+    "V4A6142",
+    "V4A6162",
+    "V4A6182",
+    "Y562032",
+    "V416132",
+    "V416172"
+   ]
+  },
+  {
+   "q": "käse gouda",
+   "ids": [
+    "M402600"
+   ]
+  },
+  {
+   "q": "reis gekocht",
+   "ids": [
+    "C352032",
+    "X820162",
+    "C351032",
+    "C559032",
+    "C356032",
+    "C359032",
+    "C354132",
+    "C352082",
+    "C351082",
+    "X822212"
+   ]
+  },
+  {
+   "q": "ei",
+   "ids": [
+    "E111100",
+    "E111132",
+    "E113100",
+    "Y720143",
+    "B881100",
+    "H011000",
+    "X431143",
+    "E401032",
+    "E401000",
+    "E500032"
+   ]
+  },
+  {
+   "q": "lachs",
+   "ids": [
+    "T410100",
+    "T410072",
+    "T411700",
+    "T410132",
+    "T410052",
+    "T410200",
+    "Y6A2030",
+    "Y640112",
+    "T410902",
+    "T410272"
+   ]
+  },
+  {
+   "q": "Crème",
+   "ids": [
+    "Y8A5000",
+    "S145000",
+    "S210000",
+    "Y870163",
+    "Y883140",
+    "S141000",
+    "M176800",
+    "M172900",
+    "Y886260",
+    "Y875140"
+   ]
+  },
+  {
+   "q": "pizza",
+   "ids": [
+    "X912233",
+    "X912033",
+    "X912133",
+    "X9A5010",
+    "X915333",
+    "X912363",
+    "X912412",
+    "X914233",
+    "X914133",
+    "X915113"
+   ]
+  },
+  {
+   "q": "!!!",
+   "ids": []
+  },
+  {
+   "q": "xyzxyz",
+   "ids": []
+  },
+  {
+   "q": "vollkorn brot",
+   "ids": [
+    "B101000",
+    "B401000",
+    "B111200",
+    "B107900",
+    "B8A9000",
+    "B106800",
+    "B106000",
+    "B406800",
+    "B107300",
+    "B406000"
+   ]
+  },
+  {
+   "q": "öl",
+   "ids": [
+    "Q160000",
+    "Q180000",
+    "Q120000",
+    "T121702",
+    "W298100",
+    "H510802",
+    "H520800",
+    "H511900",
+    "H510900",
+    "B710800"
+   ]
+  }
+ ],
+ "targets": [
+  {
+   "profile": {
+    "sex": "m",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "low",
+    "pace": "hold"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 2450,
+    "p": 125,
+    "f": 65,
+    "c": 341
+   }
+  },
+  {
+   "profile": {
+    "sex": "m",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "low",
+    "pace": "calm"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 2690,
+    "p": 125,
+    "f": 65,
+    "c": 401
+   }
+  },
+  {
+   "profile": {
+    "sex": "m",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "low",
+    "pace": "fast"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 2810,
+    "p": 125,
+    "f": 65,
+    "c": 431
+   }
+  },
+  {
+   "profile": {
+    "sex": "m",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "medium",
+    "pace": "hold"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 2710,
+    "p": 125,
+    "f": 65,
+    "c": 406
+   }
+  },
+  {
+   "profile": {
+    "sex": "m",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "medium",
+    "pace": "calm"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 2980,
+    "p": 125,
+    "f": 65,
+    "c": 474
+   }
+  },
+  {
+   "profile": {
+    "sex": "m",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "medium",
+    "pace": "fast"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 3120,
+    "p": 125,
+    "f": 65,
+    "c": 509
+   }
+  },
+  {
+   "profile": {
+    "sex": "m",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "high",
+    "pace": "hold"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 2970,
+    "p": 125,
+    "f": 65,
+    "c": 471
+   }
+  },
+  {
+   "profile": {
+    "sex": "m",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "high",
+    "pace": "calm"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 3270,
+    "p": 125,
+    "f": 65,
+    "c": 546
+   }
+  },
+  {
+   "profile": {
+    "sex": "m",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "high",
+    "pace": "fast"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 3420,
+    "p": 125,
+    "f": 65,
+    "c": 584
+   }
+  },
+  {
+   "profile": {
+    "sex": "m",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "veryHigh",
+    "pace": "hold"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 3320,
+    "p": 125,
+    "f": 65,
+    "c": 559
+   }
+  },
+  {
+   "profile": {
+    "sex": "m",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "veryHigh",
+    "pace": "calm"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 3650,
+    "p": 125,
+    "f": 65,
+    "c": 641
+   }
+  },
+  {
+   "profile": {
+    "sex": "m",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "veryHigh",
+    "pace": "fast"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 3820,
+    "p": 125,
+    "f": 65,
+    "c": 684
+   }
+  },
+  {
+   "profile": {
+    "sex": "f",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "low",
+    "pace": "hold"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 2210,
+    "p": 125,
+    "f": 65,
+    "c": 281
+   }
+  },
+  {
+   "profile": {
+    "sex": "f",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "low",
+    "pace": "calm"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 2440,
+    "p": 125,
+    "f": 65,
+    "c": 339
+   }
+  },
+  {
+   "profile": {
+    "sex": "f",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "low",
+    "pace": "fast"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 2550,
+    "p": 125,
+    "f": 65,
+    "c": 366
+   }
+  },
+  {
+   "profile": {
+    "sex": "f",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "medium",
+    "pace": "hold"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 2450,
+    "p": 125,
+    "f": 65,
+    "c": 341
+   }
+  },
+  {
+   "profile": {
+    "sex": "f",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "medium",
+    "pace": "calm"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 2700,
+    "p": 125,
+    "f": 65,
+    "c": 404
+   }
+  },
+  {
+   "profile": {
+    "sex": "f",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "medium",
+    "pace": "fast"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 2820,
+    "p": 125,
+    "f": 65,
+    "c": 434
+   }
+  },
+  {
+   "profile": {
+    "sex": "f",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "high",
+    "pace": "hold"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 2690,
+    "p": 125,
+    "f": 65,
+    "c": 401
+   }
+  },
+  {
+   "profile": {
+    "sex": "f",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "high",
+    "pace": "calm"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 2960,
+    "p": 125,
+    "f": 65,
+    "c": 469
+   }
+  },
+  {
+   "profile": {
+    "sex": "f",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "high",
+    "pace": "fast"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 3090,
+    "p": 125,
+    "f": 65,
+    "c": 501
+   }
+  },
+  {
+   "profile": {
+    "sex": "f",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "veryHigh",
+    "pace": "hold"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 3010,
+    "p": 125,
+    "f": 65,
+    "c": 481
+   }
+  },
+  {
+   "profile": {
+    "sex": "f",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "veryHigh",
+    "pace": "calm"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 3310,
+    "p": 125,
+    "f": 65,
+    "c": 556
+   }
+  },
+  {
+   "profile": {
+    "sex": "f",
+    "birthYear": 2008,
+    "heightCm": 180.5,
+    "activity": "veryHigh",
+    "pace": "fast"
+   },
+   "kg": 70.5,
+   "year": 2026,
+   "result": {
+    "kcal": 3460,
+    "p": 125,
+    "f": 65,
+    "c": 594
+   }
+  }
+ ],
+ "plans": [
+  {
+   "kcal": 0,
+   "p": 0,
+   "result": {
+    "kind": "open",
+    "target": {
+     "kcal": 1000,
+     "p": 43.333333333333336
+    },
+    "meals": 3,
+    "proteinOnly": false
+   }
+  },
+  {
+   "kcal": 2150,
+   "p": 90,
+   "result": {
+    "kind": "open",
+    "target": {
+     "kcal": 850,
+     "p": 40
+    },
+    "meals": 1,
+    "proteinOnly": false
+   }
+  },
+  {
+   "kcal": 2990,
+   "p": 128,
+   "result": {
+    "kind": "done"
+   }
+  },
+  {
+   "kcal": 3000,
+   "p": 100,
+   "result": {
+    "kind": "open",
+    "target": {
+     "kcal": 180,
+     "p": 30
+    },
+    "meals": 1,
+    "proteinOnly": true
+   }
+  },
+  {
+   "kcal": 3500,
+   "p": 150,
+   "result": {
+    "kind": "done"
+   }
+  }
+ ],
+ "suggest": [
+  {
+   "kcal": 850,
+   "p": 40,
+   "tag": null,
+   "result": [
+    {
+     "id": "tofu-rice",
+     "grams": [
+      210,
+      300,
+      150,
+      20
+     ],
+     "kcal": 860.5
+    },
+    {
+     "id": "eggs",
+     "grams": [
+      240,
+      150,
+      5
+     ],
+     "kcal": 839.5500000000001
+    },
+    {
+     "id": "lentils",
+     "grams": [
+      325,
+      250,
+      150,
+      15
+     ],
+     "kcal": 857.75
+    },
+    {
+     "id": "salmon",
+     "grams": [
+      210,
+      350,
+      150,
+      10
+     ],
+     "kcal": 838
+    },
+    {
+     "id": "soy-shake",
+     "grams": [
+      450,
+      80,
+      240,
+      40
+     ],
+     "kcal": 851
+    },
+    {
+     "id": "hummus-bread",
+     "grams": [
+      200,
+      75,
+      150
+     ],
+     "kcal": 835.5
+    }
+   ]
+  },
+  {
+   "kcal": 850,
+   "p": 40,
+   "tag": "shake",
+   "result": [
+    {
+     "id": "soy-shake",
+     "grams": [
+      450,
+      80,
+      240,
+      40
+     ],
+     "kcal": 851
+    },
+    {
+     "id": "berry-shake",
+     "grams": [
+      400,
+      250,
+      160,
+      80,
+      16
+     ],
+     "kcal": 837.8
+    },
+    {
+     "id": "cocoa-shake",
+     "grams": [
+      450,
+      300,
+      240,
+      16,
+      20
+     ],
+     "kcal": 834.36
+    },
+    {
+     "id": "oat-shake",
+     "grams": [
+      600,
+      120,
+      120
+     ],
+     "kcal": 884.3999999999999
+    }
+   ]
+  },
+  {
+   "kcal": 850,
+   "p": 40,
+   "tag": "vegan",
+   "result": [
+    {
+     "id": "tofu-rice",
+     "grams": [
+      210,
+      300,
+      150,
+      20
+     ],
+     "kcal": 860.5
+    },
+    {
+     "id": "lentils",
+     "grams": [
+      325,
+      250,
+      150,
+      15
+     ],
+     "kcal": 857.75
+    },
+    {
+     "id": "soy-shake",
+     "grams": [
+      450,
+      80,
+      240,
+      40
+     ],
+     "kcal": 851
+    },
+    {
+     "id": "hummus-bread",
+     "grams": [
+      200,
+      75,
+      150
+     ],
+     "kcal": 835.5
+    },
+    {
+     "id": "pb-toast",
+     "grams": [
+      125,
+      80,
+      60
+     ],
+     "kcal": 854.65
+    }
+   ]
+  },
+  {
+   "kcal": 300,
+   "p": 12,
+   "tag": null,
+   "result": [
+    {
+     "id": "hummus-bread",
+     "grams": [
+      50,
+      25,
+      100
+     ],
+     "kcal": 301
+    },
+    {
+     "id": "skyr-bowl",
+     "grams": [
+      150,
+      30,
+      10,
+      8
+     ],
+     "kcal": 293
+    },
+    {
+     "id": "potato-quark",
+     "grams": [
+      200,
+      150,
+      5
+     ],
+     "kcal": 296
+    },
+    {
+     "id": "cheese-bread",
+     "grams": [
+      50,
+      30,
+      5,
+      160
+     ],
+     "kcal": 291.25
+    },
+    {
+     "id": "berry-shake",
+     "grams": [
+      300,
+      100,
+      80
+     ],
+     "kcal": 300.8
+    },
+    {
+     "id": "cocoa-shake",
+     "grams": [
+      200,
+      100,
+      120,
+      8
+     ],
+     "kcal": 307.68
+    }
+   ]
+  },
+  {
+   "kcal": 300,
+   "p": 12,
+   "tag": "shake",
+   "result": [
+    {
+     "id": "berry-shake",
+     "grams": [
+      300,
+      100,
+      80
+     ],
+     "kcal": 300.8
+    },
+    {
+     "id": "cocoa-shake",
+     "grams": [
+      200,
+      100,
+      120,
+      8
+     ],
+     "kcal": 307.68
+    }
+   ]
+  },
+  {
+   "kcal": 300,
+   "p": 12,
+   "tag": "vegan",
+   "result": [
+    {
+     "id": "hummus-bread",
+     "grams": [
+      50,
+      25,
+      100
+     ],
+     "kcal": 301
+    },
+    {
+     "id": "pb-toast",
+     "grams": [
+      50,
+      20,
+      60
+     ],
+     "kcal": 295.9
+    },
+    {
+     "id": "tofu-lean",
+     "grams": [
+      150,
+      150
+     ],
+     "kcal": 289.5
+    },
+    {
+     "id": "tofu-rice",
+     "grams": [
+      90,
+      150,
+      100
+     ],
+     "kcal": 352.5
+    }
+   ]
+  },
+  {
+   "kcal": 1000,
+   "p": 45,
+   "tag": null,
+   "result": [
+    {
+     "id": "pasta",
+     "grams": [
+      275,
+      150,
+      200,
+      20
+     ],
+     "kcal": 986.2
+    },
+    {
+     "id": "eggs",
+     "grams": [
+      300,
+      150,
+      10
+     ],
+     "kcal": 998.7
+    },
+    {
+     "id": "tofu-rice",
+     "grams": [
+      180,
+      350,
+      150,
+      40
+     ],
+     "kcal": 995
+    },
+    {
+     "id": "lentils",
+     "grams": [
+      350,
+      350,
+      150,
+      15
+     ],
+     "kcal": 1004.5
+    },
+    {
+     "id": "salmon",
+     "grams": [
+      210,
+      500,
+      150,
+      15
+     ],
+     "kcal": 996.95
+    },
+    {
+     "id": "chicken-rice",
+     "grams": [
+      150,
+      450,
+      150,
+      25
+     ],
+     "kcal": 1006.5
+    }
+   ]
+  },
+  {
+   "kcal": 1000,
+   "p": 45,
+   "tag": "shake",
+   "result": [
+    {
+     "id": "soy-shake",
+     "grams": [
+      550,
+      110,
+      240,
+      40
+     ],
+     "kcal": 985.4
+    },
+    {
+     "id": "berry-shake",
+     "grams": [
+      500,
+      350,
+      200,
+      80,
+      16
+     ],
+     "kcal": 990.2
+    },
+    {
+     "id": "cocoa-shake",
+     "grams": [
+      450,
+      450,
+      240,
+      16,
+      30
+     ],
+     "kcal": 992.36
+    },
+    {
+     "id": "oat-shake",
+     "grams": [
+      600,
+      100,
+      240,
+      20
+     ],
+     "kcal": 1033.6
+    }
+   ]
+  },
+  {
+   "kcal": 1000,
+   "p": 45,
+   "tag": "vegan",
+   "result": [
+    {
+     "id": "tofu-rice",
+     "grams": [
+      180,
+      350,
+      150,
+      40
+     ],
+     "kcal": 995
+    },
+    {
+     "id": "lentils",
+     "grams": [
+      350,
+      350,
+      150,
+      15
+     ],
+     "kcal": 1004.5
+    },
+    {
+     "id": "soy-shake",
+     "grams": [
+      550,
+      110,
+      240,
+      40
+     ],
+     "kcal": 985.4
+    },
+    {
+     "id": "hummus-bread",
+     "grams": [
+      200,
+      100,
+      200
+     ],
+     "kcal": 974
+    },
+    {
+     "id": "pb-toast",
+     "grams": [
+      150,
+      80,
+      120
+     ],
+     "kcal": 964.3
+    }
+   ]
+  },
+  {
+   "kcal": 180,
+   "p": 30,
+   "tag": null,
+   "result": [
+    {
+     "id": "turkey-roll",
+     "grams": [
+      135,
+      50
+     ],
+     "kcal": 180.95000000000002
+    },
+    {
+     "id": "skyr-berries",
+     "grams": [
+      250,
+      40
+     ],
+     "kcal": 177.2
+    },
+    {
+     "id": "cottage",
+     "grams": [
+      250,
+      100
+     ],
+     "kcal": 198.5
+    },
+    {
+     "id": "tofu-lean",
+     "grams": [
+      90,
+      150
+     ],
+     "kcal": 193.5
+    },
+    {
+     "id": "tuna-bread",
+     "grams": [
+      50,
+      65,
+      50
+     ],
+     "kcal": 221.25
+    },
+    {
+     "id": "quark-bowl",
+     "grams": [
+      200,
+      120
+     ],
+     "kcal": 226.8
+    }
+   ]
+  },
+  {
+   "kcal": 180,
+   "p": 30,
+   "tag": "shake",
+   "result": [
+    {
+     "id": "berry-shake",
+     "grams": [
+      200,
+      100,
+      80
+     ],
+     "kcal": 238.8
+    }
+   ]
+  },
+  {
+   "kcal": 180,
+   "p": 30,
+   "tag": "vegan",
+   "result": [
+    {
+     "id": "tofu-lean",
+     "grams": [
+      90,
+      150
+     ],
+     "kcal": 193.5
+    }
+   ]
+  },
+  {
+   "kcal": 600,
+   "p": 10,
+   "tag": null,
+   "result": [
+    {
+     "id": "trail-mix",
+     "grams": [
+      70,
+      120,
+      250
+     ],
+     "kcal": 589.3
+    },
+    {
+     "id": "porridge",
+     "grams": [
+      50,
+      300,
+      120,
+      20
+     ],
+     "kcal": 599
+    },
+    {
+     "id": "lentils",
+     "grams": [
+      150,
+      125,
+      150,
+      25
+     ],
+     "kcal": 593.25
+    },
+    {
+     "id": "pb-toast",
+     "grams": [
+      75,
+      50,
+      120
+     ],
+     "kcal": 591.55
+    },
+    {
+     "id": "eggs",
+     "grams": [
+      120,
+      100,
+      20
+     ],
+     "kcal": 603
+    },
+    {
+     "id": "cheese-bread",
+     "grams": [
+      200,
+      30,
+      5,
+      80
+     ],
+     "kcal": 588.6500000000001
+    }
+   ]
+  },
+  {
+   "kcal": 600,
+   "p": 10,
+   "tag": "shake",
+   "result": [
+    {
+     "id": "oat-shake",
+     "grams": [
+      300,
+      30,
+      240,
+      20
+     ],
+     "kcal": 604
+    },
+    {
+     "id": "soy-shake",
+     "grams": [
+      350,
+      90,
+      120,
+      10
+     ],
+     "kcal": 575
+    },
+    {
+     "id": "berry-shake",
+     "grams": [
+      200,
+      100,
+      160,
+      70,
+      24
+     ],
+     "kcal": 604.4000000000001
+    },
+    {
+     "id": "cocoa-shake",
+     "grams": [
+      200,
+      100,
+      240,
+      8,
+      30
+     ],
+     "kcal": 588.48
+    }
+   ]
+  },
+  {
+   "kcal": 600,
+   "p": 10,
+   "tag": "vegan",
+   "result": [
+    {
+     "id": "lentils",
+     "grams": [
+      150,
+      125,
+      150,
+      25
+     ],
+     "kcal": 593.25
+    },
+    {
+     "id": "pb-toast",
+     "grams": [
+      75,
+      50,
+      120
+     ],
+     "kcal": 591.55
+    },
+    {
+     "id": "hummus-bread",
+     "grams": [
+      100,
+      75,
+      100
+     ],
+     "kcal": 568
+    },
+    {
+     "id": "soy-shake",
+     "grams": [
+      350,
+      90,
+      120,
+      10
+     ],
+     "kcal": 575
+    },
+    {
+     "id": "tofu-rice",
+     "grams": [
+      90,
+      225,
+      150,
+      20
+     ],
+     "kcal": 580.75
+    }
+   ]
+  }
+ ],
+ "weights": {
+  "input": [
+   {
+    "date": "2026-10-01",
+    "kg": 70
+   },
+   {
+    "date": "2026-10-03",
+    "kg": 70.35000000000001
+   },
+   {
+    "date": "2026-10-05",
+    "kg": 70.7
+   },
+   {
+    "date": "2026-10-07",
+    "kg": 70.45
+   },
+   {
+    "date": "2026-10-09",
+    "kg": 70.8
+   },
+   {
+    "date": "2026-10-11",
+    "kg": 71.15
+   },
+   {
+    "date": "2026-10-13",
+    "kg": 70.9
+   },
+   {
+    "date": "2026-10-15",
+    "kg": 71.25
+   },
+   {
+    "date": "2026-10-17",
+    "kg": 71.60000000000001
+   },
+   {
+    "date": "2026-10-19",
+    "kg": 71.35
+   },
+   {
+    "date": "2026-10-21",
+    "kg": 71.7
+   },
+   {
+    "date": "2026-10-23",
+    "kg": 72.05000000000001
+   },
+   {
+    "date": "2026-11-01",
+    "kg": 71.8
+   },
+   {
+    "date": "2026-11-03",
+    "kg": 72.15
+   },
+   {
+    "date": "2026-11-05",
+    "kg": 72.5
+   },
+   {
+    "date": "2026-11-07",
+    "kg": 72.25
+   },
+   {
+    "date": "2026-11-09",
+    "kg": 72.60000000000001
+   },
+   {
+    "date": "2026-11-11",
+    "kg": 72.95
+   },
+   {
+    "date": "2026-11-13",
+    "kg": 72.7
+   },
+   {
+    "date": "2026-11-15",
+    "kg": 73.05
+   },
+   {
+    "date": "2026-11-17",
+    "kg": 73.4
+   },
+   {
+    "date": "2026-11-19",
+    "kg": 73.15
+   },
+   {
+    "date": "2026-11-21",
+    "kg": 73.5
+   },
+   {
+    "date": "2026-11-23",
+    "kg": 73.85000000000001
+   }
+  ],
+  "averages": [
+   70,
+   70.17500000000001,
+   70.35000000000001,
+   70.375,
+   70.575,
+   70.775,
+   70.825,
+   71.025,
+   71.22500000000001,
+   71.275,
+   71.47500000000001,
+   71.675,
+   71.8,
+   71.975,
+   72.14999999999999,
+   72.175,
+   72.375,
+   72.575,
+   72.625,
+   72.825,
+   73.025,
+   73.075,
+   73.275,
+   73.47500000000001
+  ],
+  "rate": 0.5641608391608405
+ }
+}
