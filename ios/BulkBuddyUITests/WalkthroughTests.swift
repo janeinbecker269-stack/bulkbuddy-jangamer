@@ -198,7 +198,7 @@ final class WalkthroughTests: XCTestCase {
         replace("Bankdrücken Satz 1 Gewicht", with: "80")
         dismissKeyboard()
         shot("22-bearbeiten")
-        app.navigationBars["Training bearbeiten"].buttons["Speichern"].tap()
+        app.navigationBars["Bearbeiten"].buttons["Speichern"].tap()
         let changed = app.buttons.matching(NSPredicate(format: "label CONTAINS '80 kg × 9' AND label CONTAINS 'Rekord: Gewicht'")).firstMatch
         waitFor(changed)
         shot("23-verlauf")
@@ -212,6 +212,45 @@ final class WalkthroughTests: XCTestCase {
         waitFor(app.navigationBars["Training"])
         scrollTo(row).tap()
         waitFor(changed)
+    }
+
+    /// Verschieben, Satz löschen, durch Alternative ersetzen, entfernen und zurückholen, verwerfen.
+    @MainActor
+    func testRearrangeAndDiscardWorkout() {
+        startWithSampleData()
+        app.buttons["Training"].firstMatch.tap()
+        app.buttons["Push starten"].tap()
+        waitFor(app.textFields["Bankdrücken Satz 1 Gewicht"])
+        let (press, incline) = (app.buttons["Bankdrücken"], app.buttons["Kurzhantel-Schrägbankdrücken"])
+        XCTAssertLessThan(press.frame.minY, incline.frame.minY)
+
+        app.buttons["Bankdrücken Satz 3: Optionen"].tap()
+        app.buttons["Satz löschen"].tap()
+        XCTAssertTrue(app.textFields["Bankdrücken Satz 3 Gewicht"].waitForNonExistence(timeout: 15))
+        app.buttons["Satz hinzufügen, Bankdrücken"].tap()
+        waitFor(app.textFields["Bankdrücken Satz 3 Gewicht"])
+
+        app.buttons["Bankdrücken: Optionen"].tap()
+        app.buttons["Nach unten"].tap()
+        let end = Date.now.addingTimeInterval(30)
+        while press.frame.minY < incline.frame.minY && Date.now < end { RunLoop.current.run(until: .now.addingTimeInterval(0.5)) }
+        XCTAssertGreaterThan(press.frame.minY, incline.frame.minY)
+
+        app.buttons["Kurzhantel-Schrägbankdrücken: Optionen"].tap()
+        app.buttons["Ersetzen: Schrägbankdrücken"].tap()
+        waitFor(app.textFields["Schrägbankdrücken Satz 1 Gewicht"])
+        XCTAssertFalse(app.textFields["Kurzhantel-Schrägbankdrücken Satz 1 Gewicht"].exists)
+
+        app.buttons["Schrägbankdrücken: Optionen"].tap()
+        app.buttons["Entfernen"].tap()
+        waitFor(app.staticTexts["Schrägbankdrücken entfernt"])
+        app.buttons["Rückgängig"].tap()
+        waitFor(app.textFields["Schrägbankdrücken Satz 1 Gewicht"])
+
+        app.navigationBars["Push"].buttons.matching(NSPredicate(format: "NOT label IN %@", ["Einklappen", "Beenden"])).firstMatch.tap()
+        app.buttons["Training verwerfen"].tap()
+        app.buttons["Verwerfen"].firstMatch.tap()
+        waitFor(app.buttons["Leeres Training starten"])
     }
 
     @MainActor

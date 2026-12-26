@@ -58,7 +58,7 @@ struct PastWorkoutEditor: View {
     var body: some View {
         NavigationStack {
             WorkoutEditor(workout: $workout)
-                .navigationTitle("Training bearbeiten").navigationBarTitleDisplayMode(.inline)
+                .navigationTitle("Bearbeiten").navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }
                     ToolbarItem(placement: .confirmationAction) {

@@ -49,24 +49,26 @@ Keine bekannten Fehler in den getesteten Abläufen. Grenzen:
 
 - **Noch nie auf einem echten iPhone gelaufen**, nur im Simulator.
 - Nicht automatisch getestet: Backup über die Dateiauswahl sichern und einspielen. Das Umwandeln der Daten selbst ist getestet.
-- Nicht geprüft: große Schrift, kleine iPhones, VoiceOver von Hand. Die automatische Prüfung der Barrierefreiheit deckt nur den Heute-Bildschirm ab.
+- Nicht geprüft: große Schrift, kleine iPhones, VoiceOver von Hand. Die automatische Prüfung der Barrierefreiheit deckt Heute, Training und das laufende Training ab.
 - Nur helles Design und nur Deutsch.
+- Training: Das Antippen der Diagramme, das Verschieben und Ersetzen von Übungen und der Vergleich frei gewählter Trainings sind gebaut, aber nicht automatisch getestet. Einen Pausentimer gibt es nicht.
+- Das Laden von 450 Trainings (rund 3 Jahre) dauert auf den langsamen Test-Macs etwa 4 Sekunden. Auf einem echten iPhone ist es noch nicht gemessen.
 - Die Test-Macs von GitHub schwanken stark im Tempo. Meldet ein Lauf „Nach … s abgebrochen“ oder „Runner“, zuerst neu starten und dann erst in der App suchen.
 
 ## Testergebnisse
 
-Letzter vollständiger Lauf: 26.12.2026, [Protokoll](https://github.com/janeinbecker269-stack/bulkbuddy-jangamer/actions/runs/51982810442)
+Letzter vollständiger Lauf: 26.12.2026, [Protokoll](https://github.com/janeinbecker269-stack/bulkbuddy-jangamer/actions/runs/52014085486)
 
 | Prüfung | Ergebnis |
 |---|---|
-| Rechenkern (Linux und Mac), Vergleich mit der Web-App eingeschlossen | 21 von 21 bestanden |
-| Datenbank: speichern, Umzug aus der Web-App, alles löschen | 4 von 4 bestanden |
-| App-Bedienung im Simulator, iOS 26 | 6 von 6 bestanden |
+| Rechenkern (Linux und Mac): Ernährung, Vergleich mit der Web-App, Training | 48 von 48 bestanden |
+| Datenbank: speichern, ändern, Umzug aus der Web-App, Training über einen Neustart hinweg, alles löschen | 8 von 8 bestanden |
+| Bedienung im Simulator, iOS 26 | 9 von 9 bestanden |
 | Bau für ein echtes iPhone (unsigniert) | Erfolgreich |
-| Bedienung im Simulator, iOS 18 (älteste unterstützte Version) | Noch nicht abgeschlossen |
-| Web-App (unverändert) | 87 von 87 bestanden |
+| Bedienung im Simulator, iOS 18 (älteste unterstützte Version) | Läuft gerade |
+| Web-App (unverändert), liest auch Backups mit Trainingsdaten vom iPhone | 87 von 87 bestanden |
 
-Die 6 Abläufe: erster Start mit Altersgrenze, Tagebuch mit Neustart der App, Vorschlag und eigenes Lebensmittel, Gewicht, Profil mit Löschen, Barrierefreiheit.
+Die 9 Abläufe: erster Start mit Altersgrenze, Tagebuch mit Neustart der App, Vorschlag und eigenes Lebensmittel, Gewicht, Profil mit Löschen, Barrierefreiheit (Heute, Training, laufendes Training), Training von der Vorlage bis zur Statistik mit Neustart, eigene Übung und eigener Plan, vergangenes Training ändern, löschen und zurückholen.
 
 ## Nächste Entwicklungsschritte
 
