@@ -35,7 +35,7 @@ struct MainTabs: View {
             Tab("Fortschritt", systemImage: "chart.line.uptrend.xyaxis", value: AppTab.progress) { ProgressPage() }
             Tab("Profil", systemImage: "person", value: AppTab.profile) { ProfileView() }
         }
-        .noticeOverlay()
+        .noticeOverlay(isEnabled: !training.showsActive)
         .fullScreenCover(isPresented: $training.showsActive) { ActiveWorkoutView().tint(.brand) }
     }
 }

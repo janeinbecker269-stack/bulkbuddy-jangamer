@@ -236,11 +236,12 @@ struct ChipRow<T: Hashable>: View {
 }
 
 private struct NoticeOverlay: ViewModifier {
+    let isEnabled: Bool
     @Environment(AppModel.self) private var app
 
     func body(content: Content) -> some View {
         content.overlay(alignment: .bottom) {
-            if let notice = app.notice {
+            if isEnabled, let notice = app.notice {
                 HStack(spacing: 16) {
                     Text(notice.text)
                     if let undo = notice.undo {
@@ -268,7 +269,8 @@ private struct NoticeOverlay: ViewModifier {
 }
 
 extension View {
-    func noticeOverlay() -> some View { modifier(NoticeOverlay()) }
+    /// Nur auf dem vordersten Bildschirm einschalten, sonst gibt es jede Meldung doppelt.
+    func noticeOverlay(isEnabled: Bool = true) -> some View { modifier(NoticeOverlay(isEnabled: isEnabled)) }
 
     /// „Fertig" über der Zahlentastatur, die selbst keine Eingabetaste hat.
     func keyboardDone() -> some View {
