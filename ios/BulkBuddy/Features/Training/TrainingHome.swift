@@ -135,6 +135,7 @@ private struct WeekCard: View {
         let monday = Day.today.weekStart
         let trained = training.log.trainingDays
         let week = training.log.weeks(1, until: .today).last
+        let spoken = zip(0..<7, ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]).filter { trained.contains(monday.adding($0.0)) }.map(\.1)
         VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("Diese Woche").font(.headline)
@@ -158,7 +159,8 @@ private struct WeekCard: View {
                     .frame(maxWidth: .infinity)
                 }
             }
-            .accessibilityHidden(true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spoken.isEmpty ? "Diese Woche noch nicht trainiert" : "Trainiert am \(spoken.joined(separator: ", "))")
         }
         .card()
     }

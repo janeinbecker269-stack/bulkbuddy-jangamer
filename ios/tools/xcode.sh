@@ -33,7 +33,7 @@ if [ $STATUS -ne 0 ] && [ $LIMIT -eq 2280 ] && grep -qE "never finished bootstra
   run $LIMIT "$@"
   STATUS=$?
 fi
-grep -E "error:|warning:|Test [Cc]ase.*(passed|failed)|✘|✔ Test|Test run with|LADEZEIT|\*\* " "$LOG" | grep -vE "CoreData|appintentsmetadata" | sort -u
+grep -E "error:|warning:|Test [Cc]ase.*(passed|failed)|✘|✔ Test|Test run with|LADEZEIT|BARRIERE|\*\* " "$LOG" | grep -vE "CoreData|appintentsmetadata" | sort -u
 # Letzte Schritte vor einem fehlgeschlagenen Test
 grep -B25 -E "WalkthroughTests.swift:[0-9]+: error:" "$LOG" | grep "t = " | cut -c1-200
 if [ $STATUS -ne 0 ]; then tail -15 "$LOG" | cut -c1-300; fi

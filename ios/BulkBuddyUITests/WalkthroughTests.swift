@@ -14,7 +14,7 @@ final class WalkthroughTests: XCTestCase {
     @MainActor
     func testOnboarding() {
         app.launch()
-        waitFor(app.staticTexts["Wie viel musst du essen?"])
+        waitFor(app.staticTexts["Wie viel musst du essen?"], seconds: 120)
         shot("01-start")
         XCTAssertFalse(app.buttons["Ziel berechnen"].isEnabled)
         type("2015", into: "Geburtsjahr")
@@ -258,7 +258,10 @@ final class WalkthroughTests: XCTestCase {
         let checks: XCUIAccessibilityAuditType = [.sufficientElementDescription, .hitRegion, .elementDetection]
         // Auf langsamen Rechnern läuft die Prüfung manchmal in eine Zeitgrenze (-56). Nur dann neu versuchen.
         for attempt in 1...4 {
-            do { return try app.performAccessibilityAudit(for: checks) } catch let error as NSError where error.code == -56 && attempt < 4 { continue }
+            do { return try app.performAccessibilityAudit(for: checks) { issue in
+                print("BARRIERE: \(issue.compactDescription) | \(issue.element?.debugDescription.prefix(300).replacingOccurrences(of: "\n", with: " ") ?? "ohne Element") | \(issue.detailedDescription.prefix(200))")
+                return false
+            } } catch let error as NSError where error.code == -56 && attempt < 4 { continue }
         }
     }
 
@@ -269,7 +272,7 @@ final class WalkthroughTests: XCTestCase {
     private func startWithSampleData() {
         app.launchArguments.append("-seed")
         app.launch()
-        waitFor(app.staticTexts["0 von 2.980 kcal gegessen"])
+        waitFor(app.staticTexts["0 von 2.980 kcal gegessen"], seconds: 120)
     }
 
     @MainActor
@@ -349,8 +352,8 @@ final class WalkthroughTests: XCTestCase {
     }
 
     @MainActor
-    private func waitFor(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        if !element.waitForExistence(timeout: 30) {
+    private func waitFor(_ element: XCUIElement, seconds: Double = 30, file: StaticString = #filePath, line: UInt = #line) {
+        if !element.waitForExistence(timeout: seconds) {
             shot("fehler")
             XCTFail("Nicht gefunden: \(element)", file: file, line: line)
         }

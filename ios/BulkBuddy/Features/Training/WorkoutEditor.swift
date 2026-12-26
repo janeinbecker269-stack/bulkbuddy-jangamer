@@ -296,7 +296,7 @@ private struct ExerciseCard: View {
             Color.clear.frame(width: 52, height: 1)
         }
         .font(.footnote).foregroundStyle(Color.muted).lineLimit(1)
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .combine)
     }
 
     private func set(at i: Int) -> Binding<WorkoutSet> {
