@@ -40,11 +40,12 @@ jobs:
           xcodebuild build-for-testing -project BulkBuddy.xcodeproj -scheme BulkBuddy -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | grep -E 'error:|warning:|FAILED' | sort -u
           test ${PIPESTATUS[0]} -eq 0
       - name: Testen
+        id: tests
         run: |
           xcodebuild test-without-building -project BulkBuddy.xcodeproj -scheme BulkBuddy -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build -resultBundlePath result.xcresult 2>&1 | grep -E "error:|Test Case.*(passed|failed)|Executed|TEST" 
           test ${PIPESTATUS[0]} -eq 0
       - name: Bildschirmfotos ins Protokoll
-        if: always()
+        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         run: python3 tools/shots.py result.xcresult
       - name: Für echtes iPhone bauen (unsigniert)
         run: |

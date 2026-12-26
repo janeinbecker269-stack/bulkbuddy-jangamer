@@ -44,6 +44,7 @@ targets:
       - target: BulkBuddy
     settings:
       base:
+        SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
         GENERATE_INFOPLIST_FILE: "YES"
 schemes:
   BulkBuddy:
