@@ -63,7 +63,7 @@ final class WalkthroughTests: XCTestCase {
         app.buttons["Als Mahlzeit speichern"].tap()
         let name = app.alerts.textFields.firstMatch
         waitFor(name)
-        name.tap()
+        focus(name)
         name.typeText("Bananensnack")
         app.alerts.buttons["Speichern"].tap()
         waitFor(app.staticTexts["Bananensnack gespeichert"])
@@ -196,17 +196,24 @@ final class WalkthroughTests: XCTestCase {
         return b
     }
 
+    /// Antippen und auf die Tastatur warten. Auf langsamen Rechnern erscheint sie verzögert.
+    @MainActor
+    private func focus(_ field: XCUIElement) {
+        field.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 15) { field.tap() }
+    }
+
     @MainActor
     private func type(_ text: String, into field: String) {
         let f = app.textFields[field]
-        scrollTo(f).tap()
+        focus(scrollTo(f))
         f.typeText(text)
     }
 
     @MainActor
     private func replace(_ field: String, with text: String) {
         let f = app.textFields[field]
-        scrollTo(f).tap()
+        focus(scrollTo(f))
         let old = (f.value as? String) ?? ""
         f.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count + 1) + text)
     }
