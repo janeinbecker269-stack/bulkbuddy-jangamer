@@ -128,7 +128,14 @@ struct ParityTests {
         b.goals = [Goal(from: Day("2026-12-25")!, targets: Targets(kcal: 2980, p: 125, f: 65, c: 474))]
         b.entries = [.init(id: "e1", date: Day("2026-12-25")!, meal: .lunch, foodId: "C133000", name: "Haferflocken", grams: 80, nutrients: Nutrients(kcal: 278.4, p: 10.56, f: nil, c: 42.64), estimated: nil)]
         b.workouts = [.init(id: "w1", date: Day("2026-12-25")!, name: "Push", finished: true, exercises: [.init(exerciseId: "bankdrucken", name: "Bankdrücken", kind: .weight, sets: [.init(done: true, kg: 62.5, reps: 8)])])]
+        b.savedMeals = [.init(id: "m1", name: "Standardfrühstück", items: [.init(foodId: "C133000", name: "Haferflocken", grams: 80, nutrients: Nutrients(kcal: 278.4, p: 10.56, f: nil, c: 42.64))])]
         return b
+    }
+    @Test func webFilesWithoutSavedMealsStillWork() throws {
+        let json = String(decoding: try Self.sample.data(), as: UTF8.self)
+        var object = try #require(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+        object["savedMeals"] = nil
+        #expect(try Backup.parse(JSONSerialization.data(withJSONObject: object)).savedMeals.isEmpty)
     }
     @Test func roundTrip() throws {
         let data = try Self.sample.data()
@@ -147,6 +154,9 @@ struct ParityTests {
         #expect(throws: BackupError.damaged) { try Backup.parse(try bad.data()) }
         bad = Self.sample
         bad.entries.append(bad.entries[0])
+        #expect(throws: BackupError.damaged) { try Backup.parse(try bad.data()) }
+        bad = Self.sample
+        bad.savedMeals[0].items = []
         #expect(throws: BackupError.damaged) { try Backup.parse(try bad.data()) }
     }
 }

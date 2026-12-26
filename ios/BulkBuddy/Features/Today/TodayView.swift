@@ -101,6 +101,10 @@ private struct MealSection: View {
     let onAdd: () -> Void
     let onEdit: (EntryRecord) -> Void
     @State private var isOpen = false
+    @State private var isNaming = false
+    @State private var name = ""
+    @Environment(\.modelContext) private var context
+    @Environment(AppModel.self) private var app
 
     var body: some View {
         VStack(spacing: 0) {
@@ -145,9 +149,26 @@ private struct MealSection: View {
                     }
                     .buttonStyle(.plain)
                 }
+                Button("Als Mahlzeit speichern", systemImage: "bookmark") {
+                    name = ""
+                    isNaming = true
+                }
+                .font(.subheadline.weight(.medium))
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             }
         }
         .padding(.leading, 8)
+        .alert("Als Mahlzeit speichern", isPresented: $isNaming) {
+            TextField("Name", text: $name)
+            Button("Speichern", action: save)
+            Button("Abbrechen", role: .cancel) {}
+        } message: { Text("Danach trägst du alles zusammen mit einem Tippen ein.") }
         .onChange(of: entries.isEmpty) { if entries.isEmpty { isOpen = false } }
+    }
+
+    private func save() {
+        let title = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
+        let saved = Backup.SavedMeal(id: UUID().uuidString, name: title.isEmpty ? "Mein \(meal.title)" : title, items: entries.map(\.asItem))
+        if app.write(context, { context.insert(try SavedMealRecord(saved)) }) { app.show("\(saved.name) gespeichert") }
     }
 }

@@ -50,8 +50,30 @@ final class WalkthroughTests: XCTestCase {
         app.launch()
         waitFor(app.staticTexts["468 von 2.980 kcal gegessen"])
 
+        // Als Mahlzeit speichern und am Tag davor mit einem Tippen eintragen.
+        mealButton("Mittagessen").tap()
+        app.buttons["Als Mahlzeit speichern"].tap()
+        let name = app.alerts.textFields.firstMatch
+        waitFor(name)
+        name.typeText("Bananensnack")
+        app.alerts.buttons["Speichern"].tap()
+        waitFor(app.staticTexts["Bananensnack gespeichert"])
         app.buttons["Tag zurück"].tap()
         waitFor(app.staticTexts["0 von 2.980 kcal gegessen"])
+        app.buttons["Snacks: Lebensmittel hinzufügen"].tap()
+        let saved = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Bananensnack'")).firstMatch
+        waitFor(saved)
+        shot("11-gespeichert")
+        saved.tap()
+        waitFor(app.staticTexts["190 von 2.980 kcal gegessen"])
+
+        // Vortag übernehmen
+        app.buttons["Tag vor"].tap()
+        app.buttons["Snacks: Lebensmittel hinzufügen"].tap()
+        let dayBefore = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Snacks vom Vortag'")).firstMatch
+        waitFor(dayBefore)
+        dayBefore.tap()
+        waitFor(app.staticTexts["658 von 2.980 kcal gegessen"])
     }
 
     @MainActor

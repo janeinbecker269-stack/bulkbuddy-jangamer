@@ -26,6 +26,11 @@ Android: in Chrome öffnen, Menü, **App installieren**.
 | `app/src/store.ts` | Speichern auf dem Gerät |
 | `app/tests` | Automatische Tests |
 
+## iPhone-App (in Entwicklung)
+
+Die native App entsteht im Ordner `ios` auf dem Zweig `ios-app` und ist noch nicht veröffentlicht.
+Stand: [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md) · Planung: [docs](docs/01-Architektur.md)
+
 ## Entwickeln
 
 Benötigt [Node.js](https://nodejs.org) 22 oder neuer.

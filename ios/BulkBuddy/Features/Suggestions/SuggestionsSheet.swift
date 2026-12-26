@@ -73,15 +73,8 @@ struct SuggestionsSheet: View {
     }
 
     private func add(_ s: Suggestion) {
-        let records = s.items.map { EntryRecord(day: day, meal: meal, foodID: $0.food.id, name: $0.food.name, grams: $0.grams, nutrients: $0.nutrients) }
-        let ids = Set(records.map(\.id))
-        guard app.write(context, { records.forEach(context.insert) }) else { return }
-        dismiss()
-        app.show("\(s.idea.name) eingetragen") {
-            app.write(context) {
-                for e in try context.fetch(FetchDescriptor<EntryRecord>()) where ids.contains(e.id) { context.delete(e) }
-            }
-        }
+        let items = s.items.map { Backup.SavedMeal.Item(foodId: $0.food.id, name: $0.food.name, grams: $0.grams, nutrients: $0.nutrients) }
+        if app.add(items, as: s.idea.name, day: day, meal: meal, in: context) { dismiss() }
     }
 }
 

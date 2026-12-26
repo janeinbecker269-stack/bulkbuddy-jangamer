@@ -12,6 +12,7 @@ SwiftData, Schema-Version 1. Tage sind fortlaufende Nummern (0 = 1.1.1970).
 | `OwnFoodRecord` | Name, Werte pro 100 g, Barcode, Herkunft | Löschen ändert das Tagebuch nicht |
 | `WeightRecord` | Tag, kg | Ein Wert pro Tag |
 | `WorkoutRecord`, `OwnExerciseRecord` | Trainings aus der Web-App | Werden gespeichert, Anzeige folgt |
+| `SavedMealRecord` | Name, Zutaten mit Gramm und Nährwerten | Behält die Werte vom Speichern |
 | `MetaRecord` | Tag des letzten Backups | Ein Datensatz |
 
 Der Lebensmittelkatalog (7.140 Einträge, BLS 4.0) ist eine mitgelieferte Datei und keine Tabelle. Updates daran berühren keine Nutzerdaten.

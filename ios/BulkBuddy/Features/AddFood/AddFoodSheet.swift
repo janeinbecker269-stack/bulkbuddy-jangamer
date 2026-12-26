@@ -10,6 +10,8 @@ struct AddFoodSheet: View {
     @Environment(AppModel.self) private var app
     @Query(sort: \OwnFoodRecord.name) private var ownFoods: [OwnFoodRecord]
     @Query private var latest: [EntryRecord]
+    @Query(sort: \SavedMealRecord.name) private var savedMeals: [SavedMealRecord]
+    @Query private var dayBefore: [EntryRecord]
     @State private var path: [Step] = []
     @State private var query = ""
     @State private var results: [Food] = []
@@ -25,6 +27,8 @@ struct AddFoodSheet: View {
         var recent = FetchDescriptor<EntryRecord>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)])
         recent.fetchLimit = 200
         _latest = Query(recent)
+        let (yesterday, name) = (day.number - 1, meal.rawValue)
+        _dayBefore = Query(filter: #Predicate { $0.day == yesterday && $0.meal == name }, sort: \.createdAt)
     }
 
     var body: some View {
@@ -33,6 +37,7 @@ struct AddFoodSheet: View {
                 Section {
                     Button("Eigenes Lebensmittel anlegen", systemImage: "plus") { path = [.ownFood(name: trimmed)] }
                 }
+                quickMeals
                 if trimmed.isEmpty {
                     let recent = recentFoods
                     if recent.isEmpty {
@@ -42,7 +47,7 @@ struct AddFoodSheet: View {
                     }
                 } else if !results.isEmpty {
                     Section { ForEach(results) { row($0) } }
-                } else if searchedFor == trimmed {
+                } else if searchedFor == trimmed && matchingMeals.isEmpty {
                     Text("Nichts zu „\(trimmed)“ gefunden. Leg es als eigenes Lebensmittel an.").foregroundStyle(Color.muted)
                 }
             }
@@ -67,6 +72,42 @@ struct AddFoodSheet: View {
             .task(id: query) { await search() }
         }
         .tint(.brand)
+    }
+
+    /// Ganze Mahlzeiten mit einem Tippen: gespeicherte und die vom Vortag.
+    @ViewBuilder private var quickMeals: some View {
+        if !matchingMeals.isEmpty || (trimmed.isEmpty && !dayBefore.isEmpty) {
+            Section("Ganze Mahlzeit") {
+                if trimmed.isEmpty && !dayBefore.isEmpty {
+                    mealRow("\(meal.title) vom Vortag", dayBefore.map(\.asItem))
+                }
+                ForEach(matchingMeals) { record in
+                    mealRow(record.name, record.value.items)
+                        .swipeActions { Button("Löschen", role: .destructive) { app.write(context) { context.delete(record) } } }
+                }
+            }
+        }
+    }
+
+    private var matchingMeals: [SavedMealRecord] {
+        let q = FoodSearch.normalize(trimmed)
+        return q.isEmpty ? savedMeals : savedMeals.filter { FoodSearch.normalize($0.name).contains(q) }
+    }
+
+    private func mealRow(_ title: String, _ items: [Backup.SavedMeal.Item]) -> some View {
+        Button {
+            if app.add(items, as: title, day: day, meal: meal, in: context) { dismiss() }
+        } label: {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).foregroundStyle(Color.ink)
+                    Text("\(Format.whole(Targets.sum(items.map(\.nutrients)).kcal)) kcal · \(items.map(\.name).joined(separator: ", "))")
+                        .font(.subheadline).foregroundStyle(Color.muted).lineLimit(1)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(Color.brand).accessibilityHidden(true)
+            }
+        }
     }
 
     private var trimmed: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }

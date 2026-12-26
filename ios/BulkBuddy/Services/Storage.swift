@@ -6,7 +6,7 @@ import SwiftData
 nonisolated enum SchemaV1: VersionedSchema {
     static let versionIdentifier = Schema.Version(1, 0, 0)
     static var models: [any PersistentModel.Type] {
-        [ProfileRecord.self, GoalRecord.self, EntryRecord.self, OwnFoodRecord.self, WeightRecord.self, WorkoutRecord.self, OwnExerciseRecord.self, MetaRecord.self]
+        [ProfileRecord.self, GoalRecord.self, EntryRecord.self, OwnFoodRecord.self, WeightRecord.self, WorkoutRecord.self, OwnExerciseRecord.self, SavedMealRecord.self, MetaRecord.self]
     }
 }
 

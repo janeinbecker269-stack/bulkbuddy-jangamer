@@ -127,6 +127,23 @@ final class OwnExerciseRecord {
     init(id: String, name: String, muscle: String, kind: String) { (self.id, self.name, self.muscle, self.kind) = (id, name, muscle, kind) }
 }
 
+/// Selbst zusammengestellte Mahlzeit mit den Nährwerten vom Zeitpunkt des Speicherns.
+@Model
+final class SavedMealRecord {
+    var id: String
+    var name: String
+    /// Zutaten als JSON ([Backup.SavedMeal.Item]).
+    var payload: Data
+
+    init(_ meal: Backup.SavedMeal) throws {
+        (id, name, payload) = (meal.id, meal.name, try JSONEncoder().encode(meal.items))
+    }
+
+    var value: Backup.SavedMeal {
+        Backup.SavedMeal(id: id, name: name, items: (try? JSONDecoder().decode([Backup.SavedMeal.Item].self, from: payload)) ?? [])
+    }
+}
+
 /// Einzelne Merker, die zu den Nutzerdaten gehören.
 @Model
 final class MetaRecord {

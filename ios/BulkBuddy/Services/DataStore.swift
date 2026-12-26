@@ -48,6 +48,7 @@ extension ModelContext {
         b.weights = try fetch(FetchDescriptor<WeightRecord>(sortBy: [SortDescriptor(\.day)])).map(\.value)
         b.workouts = try fetch(FetchDescriptor<WorkoutRecord>(sortBy: [SortDescriptor(\.day)])).map { try JSONDecoder().decode(Backup.Workout.self, from: $0.payload) }
         b.ownExercises = try fetch(FetchDescriptor<OwnExerciseRecord>()).map { .init(id: $0.id, name: $0.name, muscle: $0.muscle, kind: .init(rawValue: $0.kind) ?? .weight) }
+        b.savedMeals = try fetch(FetchDescriptor<SavedMealRecord>(sortBy: [SortDescriptor(\.name)])).map(\.value)
         b.lastBackup = try fetch(FetchDescriptor<MetaRecord>()).first?.lastBackupDay.map { Day(number: $0) }
         return b
     }
@@ -66,6 +67,7 @@ extension ModelContext {
         for w in b.weights { insert(WeightRecord(day: w.date, kg: w.kg)) }
         for w in b.workouts { insert(WorkoutRecord(id: w.id, day: w.date, payload: try JSONEncoder().encode(w))) }
         for x in b.ownExercises { insert(OwnExerciseRecord(id: x.id, name: x.name, muscle: x.muscle, kind: x.kind.rawValue)) }
+        for m in b.savedMeals { insert(try SavedMealRecord(m)) }
         insert(MetaRecord(lastBackupDay: b.lastBackup?.number))
     }
 
@@ -78,11 +80,34 @@ extension ModelContext {
         try clear(WeightRecord.self)
         try clear(WorkoutRecord.self)
         try clear(OwnExerciseRecord.self)
+        try clear(SavedMealRecord.self)
         try clear(MetaRecord.self)
     }
 }
 
+extension EntryRecord {
+    var asItem: Backup.SavedMeal.Item { .init(foodId: foodID, name: name, grams: grams, nutrients: nutrients) }
+}
+
 extension AppModel {
+    /// Trägt mehrere Lebensmittel auf einmal ein, mit einem gemeinsamen Rückgängig.
+    @discardableResult
+    func add(_ items: [Backup.SavedMeal.Item], as title: String, day: Day, meal: Meal, in context: ModelContext) -> Bool {
+        let start = Date.now
+        let records = items.enumerated().map { i, x in
+            EntryRecord(day: day, meal: meal, foodID: x.foodId, name: x.name, grams: x.grams, nutrients: x.nutrients, createdAt: start.addingTimeInterval(Double(i) / 1000))
+        }
+        let ids = Set(records.map(\.id))
+        let number = day.number
+        guard write(context, { records.forEach(context.insert) }) else { return false }
+        show("\(title) eingetragen") {
+            self.write(context) {
+                for e in try context.fetch(FetchDescriptor<EntryRecord>(predicate: #Predicate { $0.day == number })) where ids.contains(e.id) { context.delete(e) }
+            }
+        }
+        return true
+    }
+
     /// Führt eine Änderung aus und speichert sie. Fehler werden angezeigt statt verschluckt.
     @discardableResult
     func write(_ context: ModelContext, _ change: () throws -> Void) -> Bool {

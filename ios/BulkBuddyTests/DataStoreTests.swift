@@ -40,7 +40,8 @@ import Testing
         "ownFoods":[{"id":"own-1","name":"Whey","per100":{"kcal":380,"p":75,"f":6,"c":7},"barcode":"3017620422003","fromOpenFoodFacts":true}],
         "weights":[{"date":"2026-12-24","kg":62.4}],
         "workouts":[{"id":"w","date":"2026-12-23","name":"Push","finished":true,"exercises":[{"exerciseId":"x","name":"Bankdrücken","kind":"weight","sets":[{"done":true,"kg":40,"reps":10}]}]}],
-        "ownExercises":[{"id":"o","name":"Landmine","muscle":"Schultern","kind":"weight"}],"lastBackup":null}
+        "ownExercises":[{"id":"o","name":"Landmine","muscle":"Schultern","kind":"weight"}],
+        "savedMeals":[{"id":"m","name":"Shake","items":[{"foodId":"M111300","name":"Vollmilch","grams":300,"nutrients":{"kcal":195,"p":10,"f":null,"c":14}}]}],"lastBackup":null}
         """
         let web = try Backup.parse(Data(json.utf8))
         try context.setWeight(99, on: day("2026-01-01")) // wird ersetzt
