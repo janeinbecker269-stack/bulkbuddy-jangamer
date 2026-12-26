@@ -105,7 +105,7 @@ private struct MealSection: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Button { withAnimation(.snappy) { isOpen.toggle() } } label: {
+                Button { if entries.isEmpty { onAdd() } else { withAnimation(.snappy) { isOpen.toggle() } } } label: {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(meal.title).fontWeight(.semibold)
@@ -120,8 +120,7 @@ private struct MealSection: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .disabled(entries.isEmpty)
-                .accessibilityHint(entries.isEmpty ? "" : isOpen ? "Einklappen" : "Einträge zeigen")
+                .accessibilityHint(entries.isEmpty ? "Lebensmittel hinzufügen" : isOpen ? "Einklappen" : "Einträge zeigen")
                 Button(action: onAdd) {
                     Image(systemName: "plus").fontWeight(.semibold).foregroundStyle(Color.brandDark)
                         .frame(width: 44, height: 44).background(Color.tintSoft, in: .circle)

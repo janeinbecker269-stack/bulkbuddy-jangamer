@@ -1,10 +1,31 @@
 #!/bin/bash
 # Ruft xcodebuild auf und zeigt nur Fehler, Warnungen und Testergebnisse.
-# Ausgabe geht in eine Datei: Hintergrundprozesse von Xcode würden eine Pipe sonst offen halten.
+# Bleibt das Bauen hängen (kommt auf den Macs von GitHub vor), wird es einmal neu gestartet.
 cd "$(dirname "$0")/.."
 LOG=$(mktemp)
-xcodebuild "$@" -project BulkBuddy.xcodeproj -scheme BulkBuddy -derivedDataPath build CODE_SIGNING_ALLOWED=NO > "$LOG" 2>&1 < /dev/null
+
+run() { # $1 = Zeitlimit in Sekunden, danach die Argumente
+  local limit=$1; shift
+  xcodebuild "$@" -project BulkBuddy.xcodeproj -scheme BulkBuddy -derivedDataPath build CODE_SIGNING_ALLOWED=NO > "$LOG" 2>&1 < /dev/null &
+  local pid=$! start=$SECONDS
+  while kill -0 $pid 2>/dev/null; do
+    if [ $((SECONDS - start)) -gt "$limit" ]; then
+      echo "Nach $limit s abgebrochen. Letzte Ausgabe:"; tail -5 "$LOG" | cut -c1-300
+      kill $pid; sleep 3; kill -9 $pid 2>/dev/null
+      return 124
+    fi
+    sleep 2
+  done
+  wait $pid
+}
+
+case "$1" in test*) LIMIT=840 ;; *) LIMIT=480 ;; esac
+run $LIMIT "$@"
 STATUS=$?
-grep -E "error:|warning:|Test [Cc]ase.*(passed|failed)|✘|✔ Test|Test run with|\*\* " "$LOG" | sort -u
-if [ $STATUS -ne 0 ]; then tail -15 "$LOG"; fi
+if [ $STATUS -eq 124 ] && [ $LIMIT -eq 480 ]; then
+  run $LIMIT "$@"
+  STATUS=$?
+fi
+grep -E "error:|warning:|Test [Cc]ase.*(passed|failed)|✘|✔ Test|Test run with|\*\* " "$LOG" | grep -vE "CoreData|appintentsmetadata" | sort -u
+if [ $STATUS -ne 0 ]; then tail -15 "$LOG" | cut -c1-300; fi
 exit $STATUS

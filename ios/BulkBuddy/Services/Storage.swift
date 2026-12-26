@@ -24,6 +24,8 @@ enum Storage {
             #if DEBUG
             if let url = TestSupport.storeURL { config = ModelConfiguration(schema: schema, url: url, cloudKitDatabase: .none) }
             #endif
+            // Der Ordner fehlt beim allerersten Start.
+            try FileManager.default.createDirectory(at: config.url.deletingLastPathComponent(), withIntermediateDirectories: true)
             return try ModelContainer(for: schema, migrationPlan: MigrationPlan.self, configurations: config)
         }
     }
