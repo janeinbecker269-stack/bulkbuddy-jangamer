@@ -26,6 +26,13 @@ if [ $STATUS -eq 124 ] && [ $LIMIT -eq 480 ]; then
   run $LIMIT "$@"
   STATUS=$?
 fi
+# Testprogramm ist gar nicht erst gestartet, es gibt also noch kein Testergebnis: einmal neu versuchen.
+if [ $STATUS -ne 0 ] && [ $LIMIT -eq 840 ] && grep -q "never finished bootstrapping" "$LOG"; then
+  echo "Testprogramm startete nicht, zweiter Versuch."
+  rm -rf result.xcresult
+  run $LIMIT "$@"
+  STATUS=$?
+fi
 grep -E "error:|warning:|Test [Cc]ase.*(passed|failed)|✘|✔ Test|Test run with|\*\* " "$LOG" | grep -vE "CoreData|appintentsmetadata" | sort -u
 if [ $STATUS -ne 0 ]; then tail -15 "$LOG" | cut -c1-300; fi
 exit $STATUS

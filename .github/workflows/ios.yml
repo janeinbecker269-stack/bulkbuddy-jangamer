@@ -31,7 +31,7 @@ jobs:
   app:
     name: Simulator ${{ matrix.name }}
     runs-on: macos-26-intel
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -43,15 +43,17 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: tools/xcodegen.sh
-      - name: Simulator vorwärmen
-        run: xcrun simctl boot 'iPhone 17' || true
       - name: Bauen
         timeout-minutes: 18
-        run: tools/xcode.sh build-for-testing -destination 'platform=iOS Simulator,name=iPhone 17'
+        # Ohne laufenden Simulator bauen, der bremst den Rechner stark.
+        run: tools/xcode.sh build-for-testing -destination 'generic/platform=iOS Simulator' ARCHS=x86_64
+      - name: Simulator vollständig starten
+        timeout-minutes: 8
+        run: xcrun simctl bootstatus 'iPhone 17' -b | tail -2
       - name: Testen
         id: tests
-        timeout-minutes: 15
-        run: tools/xcode.sh test-without-building -destination 'platform=iOS Simulator,name=iPhone 17' -resultBundlePath result.xcresult ${{ matrix.tests }}
+        timeout-minutes: 25
+        run: tools/xcode.sh test-without-building -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO -resultBundlePath result.xcresult ${{ matrix.tests }}
       - name: Bildschirmfotos ins Protokoll
         if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         run: python3 tools/shots.py result.xcresult
