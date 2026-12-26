@@ -11,26 +11,19 @@ defaults:
     working-directory: ios
 jobs:
   kern:
-    name: Rechenkern
+    name: Rechenkern und Bau für echtes iPhone
     # Kostenloser Standardrechner für öffentliche Projekte (nicht die kostenpflichtigen „-large“-Varianten)
     runs-on: macos-26-intel
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - run: swift test --package-path BulkBuddyCore
-
-  geraet:
-    name: Für echtes iPhone bauen
-    runs-on: macos-26-intel
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
       - run: tools/xcodegen.sh
       - run: tools/xcode.sh build -configuration Release -destination generic/platform=iOS
 
   app:
     name: Simulator ${{ matrix.name }}
-    runs-on: macos-26-intel
+    runs-on: ${{ matrix.os || 'macos-26-intel' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -38,15 +31,20 @@ jobs:
         include:
           - name: Datenbank und Tagebuch
             tests: -only-testing:BulkBuddyTests -only-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch
-          - name: Start, Vorschläge, Gewicht
-            tests: -skip-testing:BulkBuddyTests -skip-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch
+          - name: Start und Vorschläge
+            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testOnboardingRejectsMinorsAndCalculates -only-testing:BulkBuddyUITests/WalkthroughTests/testSuggestionAndOwnFood
+          - name: Gewicht und Profil
+            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testWeightAndProfile
+          - name: Barrierefreiheit
+            os: macos-26
+            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testAccessibilityAudit
     steps:
       - uses: actions/checkout@v7
       - run: tools/xcodegen.sh
       - name: Bauen
         timeout-minutes: 18
         # Ohne laufenden Simulator bauen, der bremst den Rechner stark.
-        run: tools/xcode.sh build-for-testing -destination 'generic/platform=iOS Simulator' ARCHS=x86_64
+        run: tools/xcode.sh build-for-testing -destination 'generic/platform=iOS Simulator' ARCHS=$(uname -m)
       - name: Simulator vollständig starten
         timeout-minutes: 8
         run: xcrun simctl bootstatus 'iPhone 17' -b | tail -2
