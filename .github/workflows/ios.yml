@@ -36,7 +36,6 @@ jobs:
           "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate
       - name: Bauen
         run: |
-          set -o pipefail
           xcodebuild build-for-testing -project BulkBuddy.xcodeproj -scheme BulkBuddy -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | grep -E 'error:|warning:|FAILED' | sort -u
           test ${PIPESTATUS[0]} -eq 0
       - name: Testen
