@@ -3,7 +3,7 @@
 | Meilenstein | Inhalt | Fertig, wenn |
 |---|---|---|
 | **1. Grundgerüst** | Ziele, Tagebuch mit vier Mahlzeiten, Suche, eigene Lebensmittel, „Was fehlt mir noch?“, Gewicht mit Diagramm, Profil, Backup | App baut, alle Tests laufen im Simulator |
-| **2. Schneller eintragen** | Barcode-Scanner, eigene Mahlzeiten speichern, Mahlzeit vom Vortag übernehmen | Tests grün, Scanner auf echtem iPhone geprüft |
+| **2. Schneller eintragen** | Barcode-Scanner, eigene Mahlzeiten speichern und Mahlzeit vom Vortag übernehmen (beides schon fertig) | Tests grün, Scanner auf echtem iPhone geprüft |
 | **3. Fortschritt und Training** | Diagramme für Kalorien und Protein, persönliche Empfehlungen aus dem Gewichtsverlauf, Trainingstagebuch | Empfehlungen sind mit Rechentests belegt |
 | **4. Konto (freiwillig)** | Registrierung, Login, Abgleich, Konto löschen | Zugriffstests bestanden. Braucht ein Supabase-Konto |
 | **5. KI-Coach** | Fragen zur Ernährung, Vorschläge aus dem Katalog | Einwilligung, Tageslimit und Kosten pro Nutzer gemessen |

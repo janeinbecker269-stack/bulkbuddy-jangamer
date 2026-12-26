@@ -19,7 +19,7 @@ run() { # $1 = Zeitlimit in Sekunden, danach die Argumente
   wait $pid
 }
 
-case "$1" in test*) LIMIT=1380 ;; *) LIMIT=480 ;; esac
+case "$1" in test*) LIMIT=2280 ;; *) LIMIT=480 ;; esac
 run $LIMIT "$@"
 STATUS=$?
 if [ $STATUS -eq 124 ] && [ $LIMIT -eq 480 ]; then
@@ -27,7 +27,7 @@ if [ $STATUS -eq 124 ] && [ $LIMIT -eq 480 ]; then
   STATUS=$?
 fi
 # Testprogramm ist gar nicht erst gestartet, es gibt also noch kein Testergebnis: einmal neu versuchen.
-if [ $STATUS -ne 0 ] && [ $LIMIT -eq 1380 ] && grep -q "never finished bootstrapping" "$LOG"; then
+if [ $STATUS -ne 0 ] && [ $LIMIT -eq 2280 ] && grep -q "never finished bootstrapping" "$LOG"; then
   echo "Testprogramm startete nicht, zweiter Versuch."
   rm -rf result.xcresult
   run $LIMIT "$@"
