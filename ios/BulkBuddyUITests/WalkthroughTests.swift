@@ -63,6 +63,7 @@ final class WalkthroughTests: XCTestCase {
         app.buttons["Als Mahlzeit speichern"].tap()
         let name = app.alerts.textFields.firstMatch
         waitFor(name)
+        name.tap()
         name.typeText("Bananensnack")
         app.alerts.buttons["Speichern"].tap()
         waitFor(app.staticTexts["Bananensnack gespeichert"])
@@ -121,10 +122,10 @@ final class WalkthroughTests: XCTestCase {
         app.buttons["Fortschritt"].firstMatch.tap()
         waitFor(app.navigationBars["Gewicht"])
         shot("09-verlauf")
-        type("71,2", into: "Gewicht")
+        type("73,4", into: "Gewicht")
         dismissKeyboard()
         app.buttons["Speichern"].tap()
-        waitFor(app.staticTexts["71,2 kg"].firstMatch)
+        waitFor(app.staticTexts["73,4 kg"].firstMatch)
         shot("09-gewicht")
     }
 

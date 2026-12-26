@@ -30,8 +30,9 @@ struct SuggestionsSheet: View {
                     case .open(let kcal, let protein, let meals, let proteinOnly):
                         rest(kcal: kcal, protein: protein, meals: meals, proteinOnly: proteinOnly)
                         ChipRow(options: [IdeaTag?.none] + IdeaTag.allCases.map { $0 }, selection: tag, title: { $0?.title ?? "Alles" }) { tag = $0 }
-                        Picker("Eintragen bei", selection: $meal) { ForEach(Meal.allCases, id: \.self) { Text($0.title) } }
-                            .pickerStyle(.menu)
+                        LabeledContent("Eintragen bei") {
+                            Picker("Eintragen bei", selection: $meal) { ForEach(Meal.allCases, id: \.self) { Text($0.title) } }.pickerStyle(.menu)
+                        }
                         if let ideas {
                             if ideas.isEmpty { Text("Mit diesem Filter passt gerade nichts zu deinem Rest. Probier einen anderen.").foregroundStyle(Color.muted) }
                             ForEach(ideas) { IdeaCard(suggestion: $0, onAdd: add) }

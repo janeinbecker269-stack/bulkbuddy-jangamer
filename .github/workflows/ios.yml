@@ -22,19 +22,29 @@ jobs:
       - run: tools/xcode.sh build -configuration Release -destination generic/platform=iOS
 
   app:
-    name: Simulator ${{ matrix.name }}
-    runs-on: macos-26-intel
-    timeout-minutes: 45
+    name: ${{ matrix.ios }} · ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
     strategy:
       fail-fast: false
       matrix:
+        name: [Datenbank und Tagebuch, 'Start, Vorschläge, Gewicht, Profil']
+        ios: [iOS 26, iOS 18]
         include:
+          - ios: iOS 26
+            os: macos-26-intel
+            xcode: /Applications/Xcode_26.6.app
+            device: iPhone 17
+          - ios: iOS 18
+            os: macos-15-intel
+            xcode: /Applications/Xcode_26.3.app
+            device: iPhone 16
           - name: Datenbank und Tagebuch
             tests: -only-testing:BulkBuddyTests -only-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch
-          - name: Start und Vorschläge
-            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testOnboarding -only-testing:BulkBuddyUITests/WalkthroughTests/testSuggestionAndOwnFood
-          - name: Gewicht, Profil, Barrierefreiheit
-            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testWeight -only-testing:BulkBuddyUITests/WalkthroughTests/testProfile -only-testing:BulkBuddyUITests/WalkthroughTests/testAccessibilityAudit
+          - name: Start, Vorschläge, Gewicht, Profil
+            tests: -only-testing:BulkBuddyUITests -skip-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch
+    env:
+      DEVELOPER_DIR: ${{ matrix.xcode }}/Contents/Developer
     steps:
       - uses: actions/checkout@v7
       - run: tools/xcodegen.sh
@@ -42,13 +52,20 @@ jobs:
         timeout-minutes: 18
         # Ohne laufenden Simulator bauen, der bremst den Rechner stark.
         run: tools/xcode.sh build-for-testing -destination 'generic/platform=iOS Simulator' ARCHS=$(uname -m)
-      - name: Simulator vollständig starten
+      - name: Simulator starten
         timeout-minutes: 8
-        run: xcrun simctl bootstatus 'iPhone 17' -b | tail -2
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          want = '${{ matrix.ios }}'.replace(' ', '-')
+          found = [d['udid'] for r, ds in sorted(json.load(sys.stdin)['devices'].items()) if want in r for d in ds if d['name'] == '${{ matrix.device }}']
+          print(found[-1])")
+          echo "SIM=$ID" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$ID" -b | tail -2
       - name: Testen
         id: tests
         timeout-minutes: 25
-        run: tools/xcode.sh test-without-building -destination 'platform=iOS Simulator,name=iPhone 17' -parallel-testing-enabled NO -resultBundlePath result.xcresult ${{ matrix.tests }}
+        run: tools/xcode.sh test-without-building -destination "id=$SIM" -parallel-testing-enabled NO -resultBundlePath result.xcresult ${{ matrix.tests }}
       - name: Bildschirmfotos ins Protokoll
         if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         run: python3 tools/shots.py result.xcresult

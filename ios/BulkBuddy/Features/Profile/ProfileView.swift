@@ -32,7 +32,7 @@ struct ProfileView: View {
                         LabeledContent("Backup") { Text(lastBackup.map { Format.day($0) } ?? "Noch keins").foregroundStyle(isOld ? Color.noteText : Color.muted) }
                     }
                     NavigationLink("Quellen und Datenschutz") { SourcesView() }
-                    Button("Alle Daten löschen", role: .destructive) { asksDelete = true }
+                    Button("Alle Daten löschen", role: .destructive) { asksDelete = true }.foregroundStyle(.red)
                 }
             }
             .scrollContentBackground(.hidden)
