@@ -22,7 +22,7 @@ struct WorkoutHistory: View {
             }
         }
         .overlay { if months.isEmpty { ContentUnavailableView("Noch keine Trainings", systemImage: "dumbbell", description: Text("Abgeschlossene Trainings erscheinen hier.")) } }
-        .scrollContentBackground(.hidden)
+        .listLook()
         .background(Color.background)
         .foregroundStyle(Color.ink)
         .navigationTitle("Alle Trainings").navigationBarTitleDisplayMode(.inline)

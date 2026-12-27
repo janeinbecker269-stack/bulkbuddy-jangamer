@@ -291,3 +291,10 @@ extension View {
         }
     }
 }
+
+extension View {
+    /// Listen ohne grauen Systemhintergrund. iOS 18 schreibt Zwischenüberschriften sonst in Großbuchstaben, iOS 26 nicht.
+    func listLook() -> some View {
+        scrollContentBackground(.hidden).textCase(nil)
+    }
+}

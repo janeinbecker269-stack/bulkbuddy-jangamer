@@ -99,7 +99,7 @@ private struct ExerciseList<Row: View>: View {
             }
             Section { Button("Eigene Übung anlegen", systemImage: "plus") { onCreate(String(text.prefix(80))) } }
         }
-        .scrollContentBackground(.hidden)
+        .listLook()
         .background(Color.background)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Übung suchen")
         .autocorrectionDisabled()
@@ -127,7 +127,7 @@ struct OwnExerciseForm: View {
                     TextField("Beschreibung", text: $info, axis: .vertical).lineLimit(2...6)
                 }
             }
-            .scrollContentBackground(.hidden)
+            .listLook()
             .background(Color.background)
             .navigationTitle("Eigene Übung").navigationBarTitleDisplayMode(.inline)
             .toolbar {

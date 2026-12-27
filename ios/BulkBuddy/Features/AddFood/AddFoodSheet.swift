@@ -51,7 +51,7 @@ struct AddFoodSheet: View {
                     Text("Nichts zu „\(trimmed)“ gefunden. Leg es als eigenes Lebensmittel an.").foregroundStyle(Color.muted)
                 }
             }
-            .scrollContentBackground(.hidden)
+            .listLook()
             .background(Color.background)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Lebensmittel suchen")
             .autocorrectionDisabled()

@@ -36,7 +36,7 @@ struct ProfileView: View {
                     Button("Alle Daten löschen", role: .destructive) { asksDelete = true }.foregroundStyle(.red)
                 }
             }
-            .scrollContentBackground(.hidden)
+            .listLook()
             .background(Color.background)
             .navigationTitle("Profil")
             .confirmationDialog("Wirklich alle Daten auf diesem iPhone löschen?", isPresented: $asksDelete, titleVisibility: .visible) {
@@ -119,7 +119,7 @@ private struct OwnFoodsView: View {
         .overlay {
             if foods.isEmpty { ContentUnavailableView("Noch keine", systemImage: "fork.knife", description: Text("Hier erscheinen Lebensmittel, die du selbst anlegst.")) }
         }
-        .scrollContentBackground(.hidden)
+        .listLook()
         .background(Color.background)
         .navigationTitle("Eigene Lebensmittel").navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $editing) { food in
@@ -153,7 +153,7 @@ private struct SourcesView: View {
                 Text("Das geschätzte Maximum (1RM) rechnet nach der Formel von Epley: Gewicht mal (1 + Wiederholungen durch 30), nur bis 12 Wiederholungen. Vorschläge folgen der doppelten Progression: erst mehr Wiederholungen, dann mehr Gewicht. Beides sind Schätzwerte. Bei Schmerzen hör auf und lass dir die Technik zeigen.")
             }
         }
-        .scrollContentBackground(.hidden)
+        .listLook()
         .background(Color.background)
         .navigationTitle("Quellen und Datenschutz").navigationBarTitleDisplayMode(.inline)
     }

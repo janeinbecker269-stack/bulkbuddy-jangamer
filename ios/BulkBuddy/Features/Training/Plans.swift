@@ -105,7 +105,7 @@ struct PlanEditor: View {
                 }
             }
             .scrollDismissesKeyboard(.immediately)
-            .scrollContentBackground(.hidden)
+            .listLook()
             .background(Color.background)
             .navigationTitle(training.plans.contains { $0.id == plan.id } ? "Plan bearbeiten" : "Neuer Plan").navigationBarTitleDisplayMode(.inline)
             .toolbar {
