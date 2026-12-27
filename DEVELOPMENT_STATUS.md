@@ -89,7 +89,8 @@ App-Stand 0.2.0 nach der Design-Überarbeitung (Commit 584471b), 27.12.2026, [Pr
 | Bedienung im Simulator, iOS 26 (iPhone 17) | 10 von 10 bestanden |
 | Dunkelmodus und große Schrift, iOS 26 (iPhone 17 Pro Max) | 2 von 2 bestanden |
 | Bau für ein echtes iPhone (unsigniert) und Prüfung der Release-Version | Erfolgreich |
-| Neues Design auf dem kleinen iPhone SE, iOS 26 | **Läuft noch**, siehe [Protokoll](https://github.com/janeinbecker269-stack/bulkbuddy-jangamer/actions/runs/52152745014) |
+| Kleines iPhone SE, iOS 26 | Training 4 von 4, Start/Vorschläge/Gewicht/Profil 5 von 5, Dunkelmodus bestanden. Große Schrift: Fehler gefunden und behoben (Hinweis verdeckte „Snacks“), neuer Test läuft |
+| iOS 27.2 (iPhone 17), die Version des Test-iPhones | **Steht noch aus** (Aufgabe `neu`) |
 | Neues Design auf iOS 18 | **Noch nicht geprüft**, GitHub hatte am 27.12.2026 keinen freien Mac. Der Stand vor dem neuen Design (0.1) hatte auf iOS 18.6 alles bestanden |
 | Web-App (unverändert), liest auch Backups mit Trainingsdaten vom iPhone | 87 von 87 bestanden |
 
@@ -111,6 +112,8 @@ Die 12 Abläufe: erster Start mit Altersgrenze, Tagebuch mit Neustart der App, V
 - Mac mit Xcode vorhanden: `ios/tools/xcodegen.sh` ausführen, dann `ios/BulkBuddy.xcodeproj` öffnen.
 - Katalog, Ideen, Übungstexte (`ios/tools/exercise-details.txt`) oder Trainingsvorlagen (`ios/tools/plans.txt`) geändert: im Ordner `app` `node tools/export-ios.mjs` ausführen, dann beide Testreihen.
 - iOS 18 wird erst getestet, wenn iOS 26 auf dem iPhone 17 bestanden ist. Es läuft auf `macos-15` und `macos-15-intel`, weil iOS 18 dort schon installiert ist. Nachladen auf `macos-26-intel` war so langsam, dass Apples Testprogramm nicht startete.
+- Das Test-iPhone hat die neueste iOS-Version. Deshalb gibt es die Aufgabe `neu` auf `xcode-27` (iOS 27.2, kostenloser Standardrechner), und `app-datei.yml` baut mit demselben Xcode. „[nur iOS 27]“ in der Commit-Nachricht startet nur diese Aufgabe. iOS 18 ist für die eigene Installation nicht nötig, aber vor einer Veröffentlichung.
+- Tests prüfen gespeicherte Daten, nicht kurze Hinweise: Ein Hinweis ohne „Rückgängig“ verschwindet nach 2,5 Sekunden, das ist für langsame Test-Macs zu kurz.
 - Das kleine iPhone SE läuft zusätzlich mit iOS 26 (Aufgabe `klein`), damit der kleinste Bildschirm auch ohne freie iOS-18-Macs geprüft ist.
 - Steht „[nur iOS 18]“ in der Commit-Nachricht, wird iOS 26 übersprungen. Nur für Änderungen am Testablauf benutzen.
 - Vor den Tests öffnet `ios/tools/start.sh` die App ohne Testprogramm und fotografiert sie. So lässt sich ein Fehler der App von einem Fehler des Test-Macs unterscheiden.
