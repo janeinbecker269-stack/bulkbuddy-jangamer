@@ -41,7 +41,10 @@ struct ProgressPage: View {
 
     private func entry(last: TrendPoint?) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            DatePicker("Neue Messung", selection: $date, in: ...Date.now, displayedComponents: .date).font(.headline)
+            AdaptiveRow(alignment: .center) {
+                Text("Neue Messung").font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+                DatePicker("Datum der Messung", selection: $date, in: ...Date.now, displayedComponents: .date).labelsHidden()
+            }
             AdaptiveRow(alignment: .bottom) {
                 NumberField(title: "Gewicht", unit: "kg", value: $kg, range: 35...250)
                 Button("Speichern") {

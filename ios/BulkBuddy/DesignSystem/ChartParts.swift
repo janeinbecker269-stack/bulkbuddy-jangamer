@@ -93,7 +93,7 @@ struct BarChart: View {
         .chartXSelection(value: $selected)
         .chartXAxis {
             AxisMarks(values: ticks) {
-                AxisValueLabel(format: unit == .month ? .dateTime.month(.abbreviated).locale(Format.german) : .dateTime.day().month(.abbreviated).locale(Format.german))
+                AxisValueLabel(format: unit == .month ? .dateTime.month(.abbreviated).locale(Format.german) : .dateTime.day().month(.abbreviated).locale(Format.german), centered: bars.count < 6)
             }
         }
         .chartYAxis { valueAxis() }
