@@ -95,7 +95,7 @@ private struct WorkoutEditor: View {
                         Divider()
                         DatePicker("Beginn", selection: Binding(get: { workout.startDate ?? workout.date.date() }, set: { workout.move(to: $0) }), in: ...Date.now)
                     }
-                    .card(padding: 14)
+                    .card()
                 }
                 ForEach(rows) { row in
                     ExerciseCard(
@@ -154,8 +154,8 @@ private struct WorkoutEditor: View {
                     .overlay(alignment: .leading) { Capsule().fill(Color.brand).frame(width: geo.size.width * (total > 0 ? Double(workout.setCount) / Double(total) : 0)) }
             }
             .frame(height: 6).accessibilityHidden(true)
+            .animation(.snappy, value: workout.setCount)
         }
-        .animation(.snappy, value: workout.setCount)
         .padding(.horizontal, Space.page).padding(.top, 4).padding(.bottom, 10)
         .background(Color.background)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -250,7 +250,7 @@ private struct ExerciseCard: View {
                 .buttonStyle(.textLink)
                 .accessibilityLabel("Satz hinzufügen, \(exercise.name)")
         }
-        .card(padding: 14)
+        .card()
     }
 
     private var title: some View {

@@ -19,7 +19,7 @@ struct TrainingHome: View {
                     records
                     NutritionToday()
                     NavigationLink { ExerciseLibrary() } label: { LinkRow(title: "Übungen", detail: "Nachschlagen oder eigene anlegen", symbol: "book") }
-                        .buttonStyle(.row).card(padding: 14)
+                        .buttonStyle(.row).card()
                     history
                 }
                 .padding(Space.page)
@@ -62,7 +62,7 @@ struct TrainingHome: View {
             Button("Plan erstellen", systemImage: "plus") { newPlan = TrainingPlan(id: UUID().uuidString, name: "", exercises: []) }
                 .buttonStyle(.textLinkLeading)
         }
-        .card(padding: 14)
+        .card()
     }
 
     /// Die zuletzt aufgestellten Bestwerte, ohne Umweg über die Statistik.
@@ -73,10 +73,10 @@ struct TrainingHome: View {
                 SectionTitle("Deine Bestwerte")
                 ForEach(latest) { r in
                     RecordRow(record: r)
-                    if r.id != latest.last?.id { Divider().padding(.leading, 52) }
+                    if r.id != latest.last?.id { RowDivider() }
                 }
             }
-            .card(padding: 14)
+            .card()
         }
     }
 
@@ -91,7 +91,7 @@ struct TrainingHome: View {
                 }
                 NavigationLink("Alle Trainings") { WorkoutHistory() }.buttonStyle(.textLinkLeading)
             }
-            .card(padding: 14)
+            .card()
         }
     }
 }
@@ -137,7 +137,7 @@ private struct NutritionToday: View {
                 }
             }
             .multilineTextAlignment(.leading)
-            .card(padding: 16)
+            .card()
         }
         .buttonStyle(.row)
         .accessibilityHint("Öffnet das Tagebuch")

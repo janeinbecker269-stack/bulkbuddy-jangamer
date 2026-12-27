@@ -67,21 +67,24 @@ private struct DayContent: View {
         let goal = Goal.valid(on: day, in: goals.map(\.value))?.targets ?? .zero
         let eaten = Targets.sum(entries.map(\.nutrients))
         VStack(spacing: Space.cards) {
-            CalorieCard(eaten: eaten.kcal, goal: goal.kcal)
-            AdaptiveRow(spacing: 16) {
-                ForEach(Macro.allCases, id: \.self) { MacroMeter(macro: $0, value: eaten.grams($0), goal: goal.grams($0)) }
+            VStack(spacing: 20) {
+                CalorieSummary(eaten: eaten.kcal, goal: goal.kcal)
+                AdaptiveRow(spacing: 16) {
+                    ForEach(Macro.allCases, id: \.self) { MacroMeter(macro: $0, value: eaten.grams($0), goal: goal.grams($0)) }
+                }
             }
-            .card(padding: 16)
+            .padding(.vertical, 4)
+            .card()
             if isToday { Button("Was fehlt mir noch?", systemImage: "lightbulb") { showsIdeas = true }.buttonStyle(.soft) }
 
             VStack(spacing: 0) {
                 ForEach(Meal.allCases, id: \.self) { meal in
                     MealSection(meal: meal, entries: entries.filter { $0.mealValue == meal }, onAdd: { adding = meal }, onEdit: { editing = $0 }, onDelete: remove)
-                    if meal != Meal.allCases.last { Divider().padding(.leading, 52) }
+                    if meal != Meal.allCases.last { RowDivider() }
                 }
             }
-            .padding(.vertical, 4)
-            .card(padding: 14)
+            .padding(.vertical, -6)
+            .card()
 
             TrainingOfDay(day: day, isToday: isToday)
         }
@@ -99,7 +102,7 @@ private struct DayContent: View {
 }
 
 /// Die wichtigste Zahl des Tages: wie viel noch fehlt.
-private struct CalorieCard: View {
+private struct CalorieSummary: View {
     let eaten: Double
     let goal: Double
     @ScaledMetric(relativeTo: .largeTitle) private var numberSize = 54.0
@@ -130,7 +133,6 @@ private struct CalorieCard: View {
                 .accessibilityHidden(true)
         }
         .animation(.snappy, value: eaten)
-        .card(padding: 20)
     }
 }
 
@@ -208,7 +210,7 @@ private struct TrainingOfDay: View {
                     Button { app.tab = .training } label: { LinkRow(title: "Training", detail: "Heute noch nicht trainiert", symbol: "dumbbell") }.buttonStyle(.row)
                 }
             }
-            .card(padding: 14)
+            .card()
         }
     }
 

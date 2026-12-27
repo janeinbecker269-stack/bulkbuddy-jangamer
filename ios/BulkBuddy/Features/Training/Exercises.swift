@@ -46,7 +46,7 @@ struct ExercisePicker: View {
                         onAdd(picked)
                         dismiss()
                     }
-                    .buttonStyle(.big).padding(.horizontal, Space.page).padding(.vertical, 10).background(.bar)
+                    .buttonStyle(.big).padding(.horizontal, Space.page).padding(.vertical, 10).background(Color.background)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }

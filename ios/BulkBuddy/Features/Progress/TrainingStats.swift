@@ -127,10 +127,10 @@ private struct Records: View {
             SectionTitle("Persönliche Rekorde")
             ForEach(all.prefix(showsAll ? .max : 3)) { r in
                 RecordRow(record: r)
-                if r.id != all.last?.id { Divider().padding(.leading, 52) }
+                if r.id != all.last?.id { RowDivider() }
             }
             if all.count > 3 { Button(showsAll ? "Weniger zeigen" : "Alle \(all.count) zeigen") { withAnimation { showsAll.toggle() } }.buttonStyle(.textLink) }
         }
-        .card(padding: 14)
+        .card()
     }
 }

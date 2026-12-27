@@ -29,6 +29,12 @@ struct IconBadge: View {
     }
 }
 
+/// Trennlinie, die beim Text beginnt und nicht unter dem Symbol.
+struct RowDivider: View {
+    @Environment(\.dynamicTypeSize) private var size
+    var body: some View { Divider().padding(.leading, size.isAccessibilitySize ? 0 : 52) }
+}
+
 /// Runder Knopf mit Symbol, z. B. das Plus an jeder Mahlzeit.
 struct CircleIcon: View {
     let symbol: String
@@ -283,19 +289,19 @@ private struct NoticeOverlay: ViewModifier {
     func body(content: Content) -> some View {
         content.overlay(alignment: .bottom) {
             if isEnabled, let notice = app.notice {
-                HStack(spacing: 16) {
+                AdaptiveRow(alignment: .center, spacing: 16) {
                     Text(notice.text)
                     if let undo = notice.undo {
                         Button("Rückgängig") {
                             undo()
                             app.notice = nil
                         }
-                        .fontWeight(.semibold).tint(Color(red: 0.65, green: 0.86, blue: 0.75))
+                        .fontWeight(.semibold).tint(Color(red: 0.65, green: 0.86, blue: 0.75)).fixedSize()
                     }
                 }
                 .font(.subheadline)
                 .foregroundStyle(.white)
-                .padding(.horizontal, 18).frame(minHeight: 48)
+                .padding(.horizontal, 18).padding(.vertical, 6).frame(minHeight: 48)
                 .background(Color.toast, in: .rect(cornerRadius: 16))
                 .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
                 .padding(.horizontal, 16).padding(.bottom, 72)

@@ -46,7 +46,7 @@ private struct PlanDetail: View {
                     }
                     if plan.exercises.isEmpty { Text("Noch keine Übungen").foregroundStyle(Color.muted).frame(minHeight: 48) }
                 }
-                .card(padding: 14)
+                .card()
                 Button(isTemplate ? "Kopieren und anpassen" : "Bearbeiten") {
                     editing = isTemplate ? TrainingPlan(id: UUID().uuidString, name: plan.name, exercises: plan.exercises) : plan
                 }

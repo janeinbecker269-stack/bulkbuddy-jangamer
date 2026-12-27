@@ -76,7 +76,7 @@ struct WorkoutDetail: View {
             .padding(Space.page)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if isSummary { Button("Fertig") { training.showsActive = false }.buttonStyle(.big).padding(.horizontal, Space.page).padding(.vertical, 10).background(.bar) }
+            if isSummary { Button("Fertig") { training.showsActive = false }.buttonStyle(.big).padding(.horizontal, Space.page).padding(.vertical, 10).background(Color.background) }
         }
         .foregroundStyle(Color.ink)
         .background(Color.background)

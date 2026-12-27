@@ -43,8 +43,8 @@ enum Space {
 }
 
 extension View {
-    func card(padding: CGFloat = 18) -> some View {
-        self.padding(padding)
+    func card() -> some View {
+        self.padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.surface, in: .rect(cornerRadius: 22))
     }
@@ -61,7 +61,7 @@ extension View {
     /// Hauptknopf fest am unteren Rand: immer mit dem Daumen erreichbar, auch bei offener Tastatur.
     func bottomAction(@ViewBuilder _ action: () -> some View) -> some View {
         safeAreaInset(edge: .bottom, spacing: 0) {
-            action().padding(.horizontal, Space.page).padding(.vertical, 10).background(.bar)
+            action().padding(.horizontal, Space.page).padding(.vertical, 10).background(Color.background)
         }
     }
 }
