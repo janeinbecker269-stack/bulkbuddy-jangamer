@@ -82,7 +82,8 @@ struct BarChart: View {
         let top = max(1, bars.map(\.value).max() ?? 1)
         Chart {
             ForEach(bars) { b in
-                BarMark(x: .value("Zeit", b.start.date(), unit: unit, calendar: Format.calendar), y: .value(label, b.value), width: .ratio(0.7))
+                // Wenige Säulen würden sonst unförmig breit.
+                BarMark(x: .value("Zeit", b.start.date(), unit: unit, calendar: Format.calendar), y: .value(label, b.value), width: bars.count < 6 ? .fixed(28) : .ratio(0.7))
                     .foregroundStyle(Color.brand.opacity(picked == nil || picked == b.start ? 1 : 0.35))
                     .cornerRadius(5)
             }

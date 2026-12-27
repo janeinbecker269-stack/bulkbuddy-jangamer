@@ -43,6 +43,11 @@ enum Space {
 }
 
 extension View {
+    /// Deckende Kopfzeile. Über dunklen Diagrammsäulen färbt iOS sie sonst grau und die Schrift weiß.
+    func solidBar() -> some View {
+        toolbarBackground(Color.background, for: .navigationBar).toolbarBackgroundVisibility(.visible, for: .navigationBar)
+    }
+
     func card() -> some View {
         self.padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)

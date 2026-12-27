@@ -31,6 +31,7 @@ struct ExerciseDetail: View {
         .foregroundStyle(Color.ink)
         .background(Color.background)
         .navigationTitle(info?.name ?? name).navigationBarTitleDisplayMode(.inline)
+        .solidBar()
         .toolbar {
             if let info, info.isOwn {
                 ToolbarItem(placement: .primaryAction) {

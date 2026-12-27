@@ -154,8 +154,8 @@ private struct WeekCard: View {
         let week = training.log.weeks(1, until: .today).last
         let spoken = zip(0..<7, Format.weekdays).filter { trained.contains(monday.adding($0.0)) }.map(\.1)
         VStack(alignment: .leading, spacing: 12) {
-            AdaptiveRow(alignment: .firstTextBaseline, spacing: 4) {
-                Text("Diese Woche").font(.headline).frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Diese Woche").font(.headline)
                 Text(week.map { $0.days == 0 ? "Noch kein Training" : "\(Format.count($0.days, "Trainingstag", "Trainingstage"))\($0.volume > 0 ? " · \(Format.whole($0.volume)) kg" : "")" } ?? "Noch kein Training")
                     .font(.subheadline).foregroundStyle(Color.muted)
             }
