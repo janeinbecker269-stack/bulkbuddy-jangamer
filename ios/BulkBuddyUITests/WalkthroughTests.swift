@@ -383,7 +383,8 @@ final class WalkthroughTests: XCTestCase {
         scrollTo(app.buttons["Push starten"]).tap()
         waitFor(app.textFields["Bankdrücken Satz 1 Gewicht"])
         shot("\(name)-07-laufend")
-        scrollTo(app.buttons["Bankdrücken Satz 1 abhaken"]).tap()
+        scrollGently(to: app.buttons["Bankdrücken Satz 1 abhaken"]).tap()
+        waitFor(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH '1 von 15 Sätzen'")).firstMatch)
         shot("\(name)-08-abgehakt")
         app.buttons["Beenden"].firstMatch.tap()
         let confirm = app.buttons.matching(NSPredicate(format: "label == 'Beenden'"))
@@ -532,6 +533,19 @@ final class WalkthroughTests: XCTestCase {
         var tries = 0
         while !element.isHittable && tries < 6 {
             app.swipeUp()
+            tries += 1
+        }
+        return element
+    }
+
+    /// In kleinen Schritten ohne Schwung. Ein Wischen schiebt bei großer Schrift das Ziel sonst bis hinter die Kopfzeile.
+    @MainActor
+    private func scrollGently(to element: XCUIElement) -> XCUIElement {
+        waitFor(element)
+        var tries = 0
+        while !element.isHittable && tries < 12 {
+            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.75))
+            start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.03, dy: 0.45)), withVelocity: .slow, thenHoldForDuration: 0.2)
             tries += 1
         }
         return element

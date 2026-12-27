@@ -11,8 +11,8 @@ defaults:
     working-directory: ios
 jobs:
   kern:
-    # „[nur iOS 27]“ in der Commit-Nachricht testet nur iOS 27.
-    if: ${{ !contains(github.event.head_commit.message, '[nur iOS 27]') }}
+    # „[nur iOS 27]“ in der Commit-Nachricht testet nur iOS 27, „[nur klein und neu]“ nur das iPhone SE und iOS 27.
+    if: ${{ !contains(github.event.head_commit.message, '[nur iOS 27]') && !contains(github.event.head_commit.message, '[nur klein und neu]') }}
     name: Rechenkern und Bau für echtes iPhone
     # Kostenloser Standardrechner für öffentliche Projekte (nicht die kostenpflichtigen „-large“-Varianten)
     runs-on: macos-26-intel
@@ -26,7 +26,7 @@ jobs:
 
   app:
     # „[nur iOS 18]“ in der Commit-Nachricht überspringt diese Aufgaben, wenn sie für denselben App-Stand schon bestanden sind.
-    if: ${{ !contains(github.event.head_commit.message, '[nur iOS 18]') && !contains(github.event.head_commit.message, '[nur iOS 27]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[nur iOS 18]') && !contains(github.event.head_commit.message, '[nur iOS 27]') && !contains(github.event.head_commit.message, '[nur klein und neu]') }}
     name: ${{ matrix.name }}
     runs-on: macos-26-intel
     timeout-minutes: 180
@@ -98,7 +98,7 @@ jobs:
         run: python3 tools/shots.py result.xcresult
 
   neu:
-    # Aktuelles iOS, wie auf dem iPhone, auf dem die App installiert wird. Mit demselben Xcode entsteht auch die App-Datei.
+    # Aktuelles iOS, wie auf dem iPhone, auf dem die App installiert wird.
     name: ${{ matrix.name }}
     # Kostenloser Standardrechner (nicht „xcode-27-xlarge“)
     runs-on: xcode-27
@@ -149,7 +149,7 @@ jobs:
     # Erst wenn iOS 26 bestanden ist, denn es gibt nur wenige Macs gleichzeitig.
     needs: app
     # Bei „übersprungen“ hat die Commit-Nachricht iOS 26 abgewählt. Abgebrochen zählt nicht als bestanden.
-    if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[nur iOS 27]') && (needs.app.result == 'success' || needs.app.result == 'skipped') }}
+    if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[nur iOS 27]') && !contains(github.event.head_commit.message, '[nur klein und neu]') && (needs.app.result == 'success' || needs.app.result == 'skipped') }}
     name: ${{ matrix.name }}
     # Kostenlose Standardrechner, zwei Arten, weil oft eine davon nicht frei ist. iOS 18 ist hier schon installiert, auf macos-26 nicht.
     runs-on: ${{ matrix.mac }}
