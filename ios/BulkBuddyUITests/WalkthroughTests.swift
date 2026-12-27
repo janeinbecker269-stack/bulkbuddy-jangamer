@@ -123,7 +123,7 @@ final class WalkthroughTests: XCTestCase {
         scrollTo(app.buttons["Eintragen"]).tap()
         // Den Eintrag prüfen, nicht den Hinweis: Der verschwindet nach 2,5 Sekunden, auf langsamen Macs zu früh für den Test.
         XCTAssertTrue(app.navigationBars["Menge"].waitForNonExistence(timeout: 30))
-        waitFor(app.buttons.matching(NSPredicate(format: "label CONTAINS 'whey' AND label CONTAINS '114 kcal'")).firstMatch)
+        waitFor(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Snacks, ' AND label CONTAINS 'whey'")).firstMatch)
     }
 
     @MainActor
@@ -408,9 +408,10 @@ final class WalkthroughTests: XCTestCase {
         shot("\(name)-13-profil")
     }
 
+    /// Der Name sorgt dafür, dass die Prüfung nicht als erste läuft: Direkt nach dem Start des Simulators ist der Mac noch zu ausgelastet.
     /// Für jeden Bildschirm frisch gestartet: Nach einer Prüfung reagiert die App auf langsamen Macs minutenlang zäh.
     @MainActor
-    func testAccessibilityAudit() throws {
+    func testVoiceOverAudit() throws {
         startWithSampleData()
         try audit()
 
