@@ -78,7 +78,7 @@ jobs:
     if: ${{ !failure() && !cancelled() }}
     name: ${{ matrix.name }}
     # Kostenloser Standardrechner. iOS 18 ist hier schon installiert, auf macos-26 nicht.
-    runs-on: macos-15
+    runs-on: macos-15-intel
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app
     timeout-minutes: 180
