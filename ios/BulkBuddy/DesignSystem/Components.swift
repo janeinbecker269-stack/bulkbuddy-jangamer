@@ -290,7 +290,7 @@ private struct NoticeOverlay: ViewModifier {
         content.overlay(alignment: .bottom) {
             if isEnabled, let notice = app.notice {
                 AdaptiveRow(alignment: .center, spacing: 16) {
-                    Text(notice.text).lineLimit(2)
+                    Text(notice.text).lineLimit(notice.undo == nil ? nil : 2)
                     if let undo = notice.undo {
                         Button("Rückgängig") {
                             undo()
