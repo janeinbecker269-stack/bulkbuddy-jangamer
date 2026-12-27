@@ -44,8 +44,11 @@ enum Space {
 
 extension View {
     /// Deckende Kopfzeile. Über dunklen Diagrammsäulen färbt iOS sie sonst grau und die Schrift weiß.
-    func solidBar() -> some View {
-        toolbarBackground(Color.background, for: .navigationBar).toolbarBackgroundVisibility(.visible, for: .navigationBar)
+    /// Bei großer Überschrift nur beim Scrollen, sonst verdeckt der Hintergrund die Überschrift.
+    @ViewBuilder
+    func solidBar(largeTitle: Bool = false) -> some View {
+        let bar = toolbarBackground(Color.background, for: .navigationBar).toolbarBackgroundVisibility(largeTitle ? .automatic : .visible, for: .navigationBar)
+        if #available(iOS 26, *) { bar.scrollEdgeEffectStyle(.hard, for: .top) } else { bar }
     }
 
     func card() -> some View {

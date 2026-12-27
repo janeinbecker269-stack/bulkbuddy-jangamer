@@ -2,9 +2,10 @@
 
 So lassen sie sich auch dort ansehen, wo der Download von Build-Dateien gesperrt ist.
 """
-import base64, json, pathlib, subprocess, sys
+import base64, json, pathlib, subprocess, sys, tempfile
 
-out = pathlib.Path("shots")
+# Jedes Mal ein neuer Ordner, denn ein Lauf kann mehrere Testergebnisse haben.
+out = pathlib.Path(tempfile.mkdtemp())
 subprocess.run(["xcrun", "xcresulttool", "export", "attachments", "--path", sys.argv[1], "--output-path", str(out)], check=True, stdout=subprocess.DEVNULL)
 seen = set()
 for test in json.loads((out / "manifest.json").read_text()):

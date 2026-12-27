@@ -33,7 +33,7 @@ struct ProgressPage: View {
             .scrollDismissesKeyboard(.interactively)
             .background(Color.background)
             .navigationTitle("Fortschritt")
-            .solidBar()
+            .solidBar(largeTitle: true)
             .keyboardDone()
         }
         .foregroundStyle(Color.ink)
