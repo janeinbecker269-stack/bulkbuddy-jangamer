@@ -121,7 +121,9 @@ final class WalkthroughTests: XCTestCase {
         replace("Menge", with: "30")
         dismissKeyboard()
         scrollTo(app.buttons["Eintragen"]).tap()
-        waitFor(app.staticTexts["whey eingetragen"])
+        // Den Eintrag prüfen, nicht den Hinweis: Der verschwindet nach 2,5 Sekunden, auf langsamen Macs zu früh für den Test.
+        XCTAssertTrue(app.navigationBars["Menge"].waitForNonExistence(timeout: 30))
+        waitFor(app.buttons.matching(NSPredicate(format: "label CONTAINS 'whey' AND label CONTAINS '114 kcal'")).firstMatch)
     }
 
     @MainActor
