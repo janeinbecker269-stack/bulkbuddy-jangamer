@@ -93,7 +93,8 @@ jobs:
   aelter:
     # Erst wenn iOS 26 bestanden ist, denn es gibt nur wenige Macs gleichzeitig.
     needs: app
-    if: ${{ !failure() && !cancelled() }}
+    # Bei „übersprungen“ hat die Commit-Nachricht iOS 26 abgewählt. Abgebrochen zählt nicht als bestanden.
+    if: ${{ !cancelled() && (needs.app.result == 'success' || needs.app.result == 'skipped') }}
     name: ${{ matrix.name }}
     # Kostenloser Standardrechner. iOS 18 ist hier schon installiert, auf macos-26 nicht.
     runs-on: macos-15-intel
