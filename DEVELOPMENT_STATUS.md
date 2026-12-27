@@ -80,7 +80,7 @@ Keine bekannten Fehler in den getesteten Abläufen. Grenzen:
 
 ## Testergebnisse
 
-App-Stand 0.2.0 nach der Design-Überarbeitung (Commit 584471b), 27.12.2026, [Protokoll](https://github.com/janeinbecker269-stack/bulkbuddy-jangamer/actions/runs/52131930731)
+App-Stand 0.2.0 nach der Design-Überarbeitung (Commit 8f26d26, App-Code seitdem unverändert), 27.12.2026, [Protokoll](https://github.com/janeinbecker269-stack/bulkbuddy-jangamer/actions/runs/52163683994)
 
 | Prüfung | Ergebnis |
 |---|---|
@@ -89,12 +89,12 @@ App-Stand 0.2.0 nach der Design-Überarbeitung (Commit 584471b), 27.12.2026, [Pr
 | Bedienung im Simulator, iOS 26 (iPhone 17) | 10 von 10 bestanden |
 | Dunkelmodus und große Schrift, iOS 26 (iPhone 17 Pro Max) | 2 von 2 bestanden |
 | Bau für ein echtes iPhone (unsigniert) und Prüfung der Release-Version | Erfolgreich |
-| Kleines iPhone SE, iOS 26 | Training 4 von 4, Start/Vorschläge/Gewicht/Profil 5 von 5, Dunkelmodus bestanden. Große Schrift: Fehler gefunden und behoben (Hinweis verdeckte „Snacks“), neuer Test läuft |
+| Kleines iPhone SE, iOS 26 | Training 4 von 4, Start/Vorschläge/Gewicht/Profil 5 von 5, Dunkelmodus bestanden. Große Schrift: Test wird wiederholt, siehe unten |
 | iOS 27.2 (iPhone 17) | **Steht noch aus** (Aufgabe `neu`) |
 | Neues Design auf iOS 18 | **Noch nicht geprüft**, GitHub hatte am 27.12.2026 keinen freien Mac. Der Stand vor dem neuen Design (0.1) hatte auf iOS 18.6 alles bestanden |
 | Web-App (unverändert), liest auch Backups mit Trainingsdaten vom iPhone | 87 von 87 bestanden |
 
-Der Ablauf „Übungen verschieben, ersetzen und Training verwerfen“ brach im ersten Versuch beim Öffnen der App mit einer Zeitüberschreitung ab und bestand in der Wiederholung ohne Änderung an der App.
+Zwei Abläufe auf dem iPhone SE (eigenes Lebensmittel, Barrierefreiheit) scheiterten im ersten Versuch am langsamen Test-Mac und bestanden in der Wiederholung ohne Änderung an der App. Bei großer Schrift verdeckte der Hinweis „… eingetragen“ den Knopf „Snacks“, das ist behoben. Danach scrollte der Test selbst zu weit, er scrollt jetzt in kleinen Schritten.
 
 Die 12 Abläufe: erster Start mit Altersgrenze, Tagebuch mit Neustart der App, Vorschlag und eigenes Lebensmittel, Gewicht, Profil mit Löschen, Barrierefreiheit (Heute, Training, laufendes Training), Training von der Vorlage bis zur Statistik mit Neustart, eigene Übung und eigener Plan, vergangenes Training ändern, löschen und zurückholen, Übungen verschieben, ersetzen und entfernen und ein Training verwerfen, alle Hauptbildschirme im Dunkelmodus, alle Hauptbildschirme mit großer Schrift.
 
