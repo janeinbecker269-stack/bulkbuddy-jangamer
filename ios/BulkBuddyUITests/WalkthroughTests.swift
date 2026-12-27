@@ -401,20 +401,33 @@ final class WalkthroughTests: XCTestCase {
         shot("\(name)-13-profil")
     }
 
+    /// Für jeden Bildschirm frisch gestartet: Nach einer Prüfung reagiert die App auf langsamen Macs minutenlang zäh.
     @MainActor
     func testAccessibilityAudit() throws {
         startWithSampleData()
         try audit()
+
+        app.terminate()
+        startWithSampleData()
         app.buttons["Training"].firstMatch.tap()
         waitFor(app.navigationBars["Training"])
         try audit()
-        app.buttons["Push starten"].tap()
+
+        app.terminate()
+        startWithSampleData()
+        app.buttons["Training"].firstMatch.tap()
+        scrollTo(app.buttons["Push starten"]).tap()
         waitFor(app.textFields["Bankdrücken Satz 1 Gewicht"])
         try audit()
-        app.buttons["Einklappen"].tap()
+
+        app.terminate()
+        startWithSampleData()
         app.buttons["Fortschritt"].firstMatch.tap()
         waitFor(app.navigationBars["Fortschritt"])
         try audit()
+
+        app.terminate()
+        startWithSampleData()
         app.buttons["Profil"].firstMatch.tap()
         waitFor(app.staticTexts["2.980 kcal"])
         try audit()
@@ -437,7 +450,7 @@ final class WalkthroughTests: XCTestCase {
     /// Beginnt mit fertigem Ziel und Gewichtsverlauf. Den echten ersten Start prüft testOnboarding.
     @MainActor
     private func startWithSampleData() {
-        app.launchArguments.append("-seed")
+        if !app.launchArguments.contains("-seed") { app.launchArguments.append("-seed") }
         app.launch()
         waitFor(app.staticTexts["0 von 2.980 kcal gegessen"], seconds: 120)
     }
