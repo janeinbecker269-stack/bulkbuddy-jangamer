@@ -322,24 +322,36 @@ final class WalkthroughTests: XCTestCase {
     /// Alle wichtigen Bildschirme im Dunkelmodus
     @MainActor
     func testDarkMode() throws {
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
-        try tour("dunkel")
+        startWithSampleData()
+        // Am Bild messen: Ohne diese Prüfung wäre der Test auch im hellen Design grün.
+        let light = try brightness()
+        XCTAssertLessThan(light, 0.25, "Der Simulator ist nicht im Dunkelmodus. Vorher: xcrun simctl ui <Simulator> appearance dark")
+        tour("dunkel")
+    }
+
+    /// Helligkeit des Hintergrunds am linken Rand, 0 schwarz bis 1 weiß
+    @MainActor
+    private func brightness() throws -> Double {
+        let image = try XCTUnwrap(app.screenshot().image.cgImage)
+        let spot = try XCTUnwrap(image.cropping(to: CGRect(x: 2, y: image.height / 2, width: 4, height: 4)))
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = try XCTUnwrap(CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        context.draw(spot, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return Double(Int(pixel[0]) + Int(pixel[1]) + Int(pixel[2])) / 765
     }
 
     /// Dieselben Bildschirme mit sehr großer Schrift
     @MainActor
-    func testLargeText() throws {
+    func testLargeText() {
         app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]
-        try tour("gross")
+        startWithSampleData()
+        tour("gross")
     }
 
     /// Einmal durch die App: eintragen, trainieren, auswerten. Jeder Bildschirm wird fotografiert.
     @MainActor
-    private func tour(_ name: String) throws {
-        startWithSampleData()
+    private func tour(_ name: String) {
         shot("\(name)-01-heute")
-        try report(name)
         scrollTo(app.buttons["Was fehlt mir noch?"]).tap()
         let add = app.buttons.matching(NSPredicate(format: "label ENDSWITH ' eintragen'")).firstMatch
         waitFor(add)
@@ -357,17 +369,14 @@ final class WalkthroughTests: XCTestCase {
         scrollTo(food).tap()
         waitFor(app.navigationBars["Menge"])
         shot("\(name)-05-menge")
-        try report(name)
         scrollTo(app.buttons["Eintragen"]).tap()
 
         app.buttons["Training"].firstMatch.tap()
         waitFor(app.navigationBars["Training"])
         shot("\(name)-06-training")
-        try report(name)
         scrollTo(app.buttons["Push starten"]).tap()
         waitFor(app.textFields["Bankdrücken Satz 1 Gewicht"])
         shot("\(name)-07-laufend")
-        try report(name)
         scrollTo(app.buttons["Bankdrücken Satz 1 abhaken"]).tap()
         shot("\(name)-08-abgehakt")
         app.buttons["Beenden"].firstMatch.tap()
@@ -380,7 +389,6 @@ final class WalkthroughTests: XCTestCase {
         app.buttons["Fortschritt"].firstMatch.tap()
         waitFor(app.navigationBars["Fortschritt"])
         shot("\(name)-10-gewicht")
-        try report(name)
         app.segmentedControls.buttons["Training"].firstMatch.tap()
         waitFor(app.staticTexts["Volumen pro Woche"])
         shot("\(name)-11-statistik")
@@ -391,18 +399,6 @@ final class WalkthroughTests: XCTestCase {
         app.buttons["Profil"].firstMatch.tap()
         waitFor(app.staticTexts["2.980 kcal"])
         shot("\(name)-13-profil")
-        try report(name)
-    }
-
-    /// Schreibt abgeschnittene Texte und schwache Kontraste ins Protokoll, ohne den Test zu beenden: Die Prüfung meldet auch Inhalte hinter der Tab-Leiste.
-    @MainActor
-    private func report(_ name: String) throws {
-        do {
-            try app.performAccessibilityAudit(for: [.textClipped, .contrast]) { issue in
-                print("BARRIERE \(name): \(issue.compactDescription) | \(issue.element?.label.prefix(80) ?? "ohne Element")")
-                return true
-            }
-        } catch let error as NSError where error.code == -56 { print("BARRIERE \(name): Prüfung zu langsam") }
     }
 
     @MainActor

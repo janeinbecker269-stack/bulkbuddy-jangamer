@@ -47,7 +47,8 @@ jobs:
           - name: iOS 26, großes iPhone · Dunkel und große Schrift
             device: iPhone 17 Pro Max
             runtime: iOS-26
-            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testDarkMode -only-testing:BulkBuddyUITests/WalkthroughTests/testLargeText
+            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testLargeText
+            dunkel: true
     steps: &schritte
       - uses: actions/checkout@v7
       - run: tools/xcodegen.sh
@@ -69,8 +70,20 @@ jobs:
         timeout-minutes: 10
         continue-on-error: true
         run: tools/start.sh "$SIM"
+      - name: Dunkelmodus testen
+        if: matrix.dunkel
+        timeout-minutes: 60
+        run: |
+          xcrun simctl ui "$SIM" appearance dark
+          STATUS=0
+          tools/xcode.sh test-without-building -destination "id=$SIM" -parallel-testing-enabled NO -resultBundlePath result.xcresult -only-testing:BulkBuddyUITests/WalkthroughTests/testDarkMode || STATUS=$?
+          python3 tools/shots.py result.xcresult || true
+          rm -rf result.xcresult
+          xcrun simctl ui "$SIM" appearance light
+          exit $STATUS
       - name: Testen
         id: tests
+        if: ${{ !cancelled() && env.SIM != '' }}
         timeout-minutes: ${{ matrix.runtime == 'iOS-18' && 95 || 40 }}
         run: tools/xcode.sh test-without-building -destination "id=$SIM" -parallel-testing-enabled NO -resultBundlePath result.xcresult ${{ matrix.tests }}
       - name: Bildschirmfotos ins Protokoll
@@ -110,5 +123,6 @@ jobs:
           - name: iOS 18, kleines iPhone · Dunkel und große Schrift
             device: iPhone SE (3rd generation)
             runtime: iOS-18
-            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testDarkMode -only-testing:BulkBuddyUITests/WalkthroughTests/testLargeText
+            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testLargeText
+            dunkel: true
     steps: *schritte
