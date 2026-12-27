@@ -33,6 +33,29 @@ Plan und Rechenregeln: [docs/08-Training.md](docs/08-Training.md)
 | Vergangene Trainings ansehen, bearbeiten, wiederholen, löschen, als Plan speichern | Fertig |
 | Training auf „Heute“, Kalorien und Makros auf „Training“, Backup mit allen Trainingsdaten | Fertig |
 
+### Design-Überarbeitung (Version 0.2.0)
+
+Berechnungen, Datenbank und Trainingsregeln sind unverändert. Geändert wurden nur Oberfläche und Bedienung.
+
+| Bereich | Änderung |
+|---|---|
+| Grundlage | Alle Farben mit heller und dunkler Fassung in `Assets.xcassets`, Schriften, Abstände, Karten und Knöpfe zentral in `DesignSystem/Theme.swift` und `Components.swift` |
+| Dunkelmodus | Folgt der Einstellung des iPhones |
+| Große Schrift | Zeilen brechen ab den Bedienungshilfen-Größen untereinander um (`AdaptiveRow`), Zierelemente fallen weg |
+| Heute | Wochenleiste mit direktem Sprung auf den Tag, große Restkalorien mit Ring, Makros in festen Farben, alles in einer Karte |
+| Eintragen | Zuletzt gegessene Lebensmittel mit einem Tippen auf Plus, mit „Rückgängig“. Der Knopf „Eintragen“ bleibt unten stehen |
+| Training | Eigene Pläne zuerst, Vorlagen einklappbar, Bestwerte direkt sichtbar |
+| Laufendes Training | Zeit, Sätze, Volumen und Fortschrittsbalken bleiben oben stehen, der nächste offene Satz ist hervorgehoben |
+| Fortschritt | Rekorde vor den Diagrammen, Gewicht in einer kompakten Karte eintragen |
+
+## Sicherheit und Installation auf dem iPhone
+
+- Gesamter Git-Verlauf geprüft (27.12.2026): keine Schlüssel, keine Passwörter, keine Backups oder Datenbanken. Eine private Mailadresse steht nur in den Metadaten des ersten Commits.
+- Die App baut keine Internetverbindung auf und schreibt keine Protokolle. Beispieldaten für Tests stehen nur in `#if DEBUG` und fehlen in der Release-Version. Das prüft `ios/tools/release-check.sh` bei jedem Lauf.
+- Die App-Datei baut `.github/workflows/app-datei.yml`, ausgelöst durch eine Markierung `iphone-…` und **nur in einem privaten Projekt**.
+- Anleitung für Windows und Sideloadly: [docs/09-Installation-iPhone.md](docs/09-Installation-iPhone.md)
+- **Offen:** Das Projekt ist noch öffentlich. Beim Umstellen geht die Web-App auf einem kostenlosen GitHub-Konto offline, und die Mac-Testzeit wird knapp. Deshalb zuerst alle Tests, dann umstellen, dann die Datei bauen.
+
 ## Offene Aufgaben
 
 | Nr. im Auftrag | Funktion | Was fehlt |
@@ -49,8 +72,8 @@ Keine bekannten Fehler in den getesteten Abläufen. Grenzen:
 
 - **Noch nie auf einem echten iPhone gelaufen**, nur im Simulator.
 - Nicht automatisch getestet: Backup über die Dateiauswahl sichern und einspielen. Das Umwandeln der Daten selbst ist getestet.
-- Nicht geprüft: große Schrift, VoiceOver von Hand. Die automatische Prüfung der Barrierefreiheit deckt Heute, Training und das laufende Training ab.
-- Nur helles Design und nur Deutsch.
+- Nicht geprüft: VoiceOver von Hand und die iPhone-Einstellung „Größerer Text“ bei der Anzeigegröße (Zoom). Die automatische Prüfung der Barrierefreiheit deckt Heute, Training und das laufende Training ab.
+- Nur Deutsch.
 - Training: Das Antippen der Diagramme und der Vergleich frei gewählter Trainings sind gebaut, aber nicht automatisch getestet. Einen Pausentimer gibt es nicht.
 - Das Laden von 450 Trainings (rund 3 Jahre) dauert auf den langsamen Test-Macs etwa 2 bis 7 Sekunden. Auf einem echten iPhone ist es noch nicht gemessen.
 - Die Test-Macs von GitHub schwanken stark im Tempo. Meldet ein Lauf „Nach … s abgebrochen“ oder „Runner“, zuerst neu starten und dann erst in der App suchen.
