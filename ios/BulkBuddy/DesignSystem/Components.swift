@@ -290,7 +290,7 @@ private struct NoticeOverlay: ViewModifier {
         content.overlay(alignment: .bottom) {
             if isEnabled, let notice = app.notice {
                 AdaptiveRow(alignment: .center, spacing: 16) {
-                    Text(notice.text)
+                    Text(notice.text).lineLimit(2)
                     if let undo = notice.undo {
                         Button("Rückgängig") {
                             undo()
@@ -300,6 +300,8 @@ private struct NoticeOverlay: ViewModifier {
                     }
                 }
                 .font(.subheadline)
+                // Größer würde der Hinweis auf kleinen iPhones die Mahlzeiten darunter verdecken.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .foregroundStyle(.white)
                 .padding(.horizontal, 18).padding(.vertical, 6).frame(minHeight: 48)
                 .background(Color.toast, in: .rect(cornerRadius: 16))

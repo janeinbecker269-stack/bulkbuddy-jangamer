@@ -360,7 +360,11 @@ final class WalkthroughTests: XCTestCase {
         waitFor(app.buttons["Was fehlt mir noch?"])
         app.swipeUp()
         shot("\(name)-03-mahlzeiten")
-        scrollTo(app.buttons["Snacks: Lebensmittel hinzufügen"]).tap()
+        let snacks = scrollTo(app.buttons["Snacks: Lebensmittel hinzufügen"])
+        // Der Hinweis mit „Rückgängig“ bleibt im Test lange stehen. Weiterscrollen, bis der Knopf darüber liegt.
+        let notice = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' eingetragen'")).firstMatch
+        for _ in 0..<3 where notice.exists && snacks.frame.maxY > notice.frame.minY - 8 { app.swipeUp() }
+        snacks.tap()
         waitFor(app.staticTexts["Zuletzt gegessen"])
         shot("\(name)-04-eintragen")
         let quick = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sofort eintragen: '")).firstMatch

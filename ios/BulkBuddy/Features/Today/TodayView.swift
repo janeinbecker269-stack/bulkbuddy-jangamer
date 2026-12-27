@@ -22,6 +22,7 @@ struct TodayView: View {
             .background(Color.background)
             .navigationTitle(Format.day(day, today: today))
             .navigationBarTitleDisplayMode(.inline)
+            .solidBar()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Tag zurück", systemImage: "chevron.left") { day = day.adding(-1) }
