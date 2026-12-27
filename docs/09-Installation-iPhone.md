@@ -31,7 +31,7 @@ Dauer: beim ersten Mal etwa 30 Minuten, danach wenige Minuten.
 
 ## Schritt 3: BulkBuddy installieren
 
-1. `BulkBuddy.ipa` auf den PC laden. Kommt eine ZIP-Datei an: Rechtsklick → „Alle extrahieren“.
+1. `BulkBuddy.ipa` auf den PC laden: auf GitHub anmelden → Projekt `bulkbuddy-jangamer` → **Actions** → links **App-Datei** → oberster Lauf → ganz unten bei „Artifacts“ auf **BulkBuddy-iPhone** klicken. Es kommt eine ZIP-Datei an: Rechtsklick → „Alle extrahieren“. Die Datei liegt dort 14 Tage, hebe sie deshalb auf dem PC auf.
 2. **Sideloadly** öffnen. Unter „iDevice“ steht dein iPhone.
 3. `BulkBuddy.ipa` in das Feld links ziehen.
 4. Unter „Apple ID“ deine Apple-ID eintragen und auf **Start** klicken.

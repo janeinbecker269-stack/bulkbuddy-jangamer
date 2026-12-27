@@ -89,7 +89,7 @@ App-Stand 0.2.0 nach der Design-Überarbeitung (Commit 8f26d26, App-Code seitdem
 | Bedienung im Simulator, iOS 26 (iPhone 17) | 10 von 10 bestanden |
 | Dunkelmodus und große Schrift, iOS 26 (iPhone 17 Pro Max) | 2 von 2 bestanden |
 | Bau für ein echtes iPhone (unsigniert) und Prüfung der Release-Version | Erfolgreich |
-| Kleines iPhone SE, iOS 26 | Training 4 von 4, Dunkelmodus und große Schrift 2 von 2, Start/Vorschläge/Gewicht/Profil 5 von 5 (zuletzt 3 von 5 wegen zweier Fehler im Test, siehe unten, Wiederholung läuft) |
+| Kleines iPhone SE, iOS 26: alle Abläufe außer Tagebuch und Datenbank, dazu Dunkelmodus und große Schrift | 11 von 11 bestanden, [Protokoll](https://github.com/janeinbecker269-stack/bulkbuddy-jangamer/actions/runs/52185182319) |
 | iOS 27.2 (iPhone 17) | **Noch nicht geprüft**, GitHub hatte am 27.12.2026 trotz mehrerer Versuche keinen freien Mac dafür (Aufgabe `neu`) |
 | Neues Design auf iOS 18 | **Noch nicht geprüft**, GitHub hatte am 27.12.2026 keinen freien Mac. Der Stand vor dem neuen Design (0.1) hatte auf iOS 18.6 alles bestanden |
 | Web-App (unverändert), liest auch Backups mit Trainingsdaten vom iPhone | 87 von 87 bestanden |
