@@ -12,7 +12,10 @@ jobs:
   ipa:
     name: BulkBuddy.ipa
     if: github.event.repository.private
-    runs-on: macos-26-intel
+    # Dasselbe Xcode wie in den Tests mit iOS 27. Kostenpflichtig wären nur die „-large“- und „-xlarge“-Varianten.
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7

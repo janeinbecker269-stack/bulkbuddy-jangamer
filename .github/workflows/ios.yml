@@ -11,6 +11,8 @@ defaults:
     working-directory: ios
 jobs:
   kern:
+    # „[nur iOS 27]“ in der Commit-Nachricht testet nur iOS 27.
+    if: ${{ !contains(github.event.head_commit.message, '[nur iOS 27]') }}
     name: Rechenkern und Bau für echtes iPhone
     # Kostenloser Standardrechner für öffentliche Projekte (nicht die kostenpflichtigen „-large“-Varianten)
     runs-on: macos-26-intel
@@ -24,7 +26,7 @@ jobs:
 
   app:
     # „[nur iOS 18]“ in der Commit-Nachricht überspringt diese Aufgaben, wenn sie für denselben App-Stand schon bestanden sind.
-    if: ${{ !contains(github.event.head_commit.message, '[nur iOS 18]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[nur iOS 18]') && !contains(github.event.head_commit.message, '[nur iOS 27]') }}
     name: ${{ matrix.name }}
     runs-on: macos-26-intel
     timeout-minutes: 180
@@ -95,8 +97,32 @@ jobs:
         if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         run: python3 tools/shots.py result.xcresult
 
+  neu:
+    # Aktuelles iOS, wie auf dem iPhone, auf dem die App installiert wird. Mit demselben Xcode entsteht auch die App-Datei.
+    name: ${{ matrix.name }}
+    # Kostenloser Standardrechner (nicht „xcode-27-xlarge“)
+    runs-on: xcode-27
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: iOS 27 · Alle Abläufe und Datenbank
+            device: iPhone 17
+            runtime: iOS-27
+            tests: -skip-testing:BulkBuddyUITests/WalkthroughTests/testDarkMode -skip-testing:BulkBuddyUITests/WalkthroughTests/testLargeText
+          - name: iOS 27 · Dunkel und große Schrift
+            device: iPhone 17
+            runtime: iOS-27
+            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testLargeText
+            dunkel: true
+    steps: *schritte
+
   klein:
     # Kleinster unterstützter Bildschirm. Eigene Aufgabe, damit er auch ohne freie iOS-18-Macs geprüft ist.
+    if: ${{ !contains(github.event.head_commit.message, '[nur iOS 27]') }}
     name: ${{ matrix.name }}
     runs-on: macos-26-intel
     timeout-minutes: 180
@@ -123,7 +149,7 @@ jobs:
     # Erst wenn iOS 26 bestanden ist, denn es gibt nur wenige Macs gleichzeitig.
     needs: app
     # Bei „übersprungen“ hat die Commit-Nachricht iOS 26 abgewählt. Abgebrochen zählt nicht als bestanden.
-    if: ${{ !cancelled() && (needs.app.result == 'success' || needs.app.result == 'skipped') }}
+    if: ${{ !cancelled() && !contains(github.event.head_commit.message, '[nur iOS 27]') && (needs.app.result == 'success' || needs.app.result == 'skipped') }}
     name: ${{ matrix.name }}
     # Kostenlose Standardrechner, zwei Arten, weil oft eine davon nicht frei ist. iOS 18 ist hier schon installiert, auf macos-26 nicht.
     runs-on: ${{ matrix.mac }}
