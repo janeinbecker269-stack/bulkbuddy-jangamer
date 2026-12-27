@@ -43,7 +43,7 @@ struct AddFoodSheet: View {
                     if recent.isEmpty {
                         Text("Such zum Beispiel nach „Haferflocken“ oder „Magerquark“. Was du einträgst, erscheint künftig hier.").foregroundStyle(Color.muted)
                     } else {
-                        Section("Zuletzt gegessen") { ForEach(recent.map(\.food)) { row($0) } }
+                        TitledSection("Zuletzt gegessen") { ForEach(recent.map(\.food)) { row($0) } }
                     }
                 } else if !results.isEmpty {
                     Section { ForEach(results) { row($0) } }
@@ -51,7 +51,7 @@ struct AddFoodSheet: View {
                     Text("Nichts zu „\(trimmed)“ gefunden. Leg es als eigenes Lebensmittel an.").foregroundStyle(Color.muted)
                 }
             }
-            .listLook()
+            .scrollContentBackground(.hidden)
             .background(Color.background)
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Lebensmittel suchen")
             .autocorrectionDisabled()
@@ -77,7 +77,7 @@ struct AddFoodSheet: View {
     /// Ganze Mahlzeiten mit einem Tippen: gespeicherte und die vom Vortag.
     @ViewBuilder private var quickMeals: some View {
         if !matchingMeals.isEmpty || (trimmed.isEmpty && !dayBefore.isEmpty) {
-            Section("Ganze Mahlzeit") {
+            TitledSection("Ganze Mahlzeit") {
                 if trimmed.isEmpty && !dayBefore.isEmpty {
                     mealRow("\(meal.title) vom Vortag", dayBefore.map(\.asItem))
                 }

@@ -95,7 +95,7 @@ struct PlanEditor: View {
                         .onMove { plan.exercises.move(fromOffsets: $0, toOffset: $1) }
                         .onDelete { plan.exercises.remove(atOffsets: $0) }
                     Button("Übung hinzufügen", systemImage: "plus") { isPicking = true }
-                } header: { Text("Übungen") } footer: {
+                } header: { Text("Übungen").textCase(nil) } footer: {
                     if plan.exercises.count > 1 { Text("Halte eine Übung gedrückt, um sie zu verschieben. Nach links wischen entfernt sie.") }
                 }
                 if plan.exercises.count > 1 {
@@ -105,7 +105,7 @@ struct PlanEditor: View {
                 }
             }
             .scrollDismissesKeyboard(.immediately)
-            .listLook()
+            .scrollContentBackground(.hidden)
             .background(Color.background)
             .navigationTitle(training.plans.contains { $0.id == plan.id } ? "Plan bearbeiten" : "Neuer Plan").navigationBarTitleDisplayMode(.inline)
             .toolbar {

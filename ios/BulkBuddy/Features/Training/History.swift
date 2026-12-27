@@ -9,7 +9,7 @@ struct WorkoutHistory: View {
         let months = Dictionary(grouping: training.log.workouts.reversed(), by: \.date.monthStart).sorted { $0.key > $1.key }
         List {
             ForEach(months, id: \.key) { month, list in
-                Section(Format.month(month)) {
+                TitledSection(Format.month(month)) {
                     ForEach(list) { w in
                         NavigationLink { WorkoutDetail(id: w.id) } label: {
                             VStack(alignment: .leading, spacing: 2) {
@@ -22,7 +22,7 @@ struct WorkoutHistory: View {
             }
         }
         .overlay { if months.isEmpty { ContentUnavailableView("Noch keine Trainings", systemImage: "dumbbell", description: Text("Abgeschlossene Trainings erscheinen hier.")) } }
-        .listLook()
+        .scrollContentBackground(.hidden)
         .background(Color.background)
         .foregroundStyle(Color.ink)
         .navigationTitle("Alle Trainings").navigationBarTitleDisplayMode(.inline)

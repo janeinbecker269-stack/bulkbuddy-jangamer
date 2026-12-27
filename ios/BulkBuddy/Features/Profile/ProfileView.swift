@@ -17,7 +17,7 @@ struct ProfileView: View {
         let isOld = lastBackup.map { Day.today.number - $0.number > 14 } ?? true
         NavigationStack {
             List {
-                Section("Dein Tagesziel") {
+                TitledSection("Dein Tagesziel") {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(Format.whole(goal.kcal)) kcal").font(.title2.bold())
                         Text("\(Format.whole(goal.p)) g Protein · \(Format.whole(goal.c)) g Kohlenhydrate · \(Format.whole(goal.f)) g Fett").font(.subheadline).foregroundStyle(Color.muted)
@@ -28,7 +28,7 @@ struct ProfileView: View {
                 Section {
                     NavigationLink { OwnFoodsView() } label: { LabeledContent("Eigene Lebensmittel", value: "\(ownFoods.count)") }
                 }
-                Section("Deine Daten") {
+                TitledSection("Deine Daten") {
                     NavigationLink { BackupView() } label: {
                         LabeledContent("Backup") { Text(lastBackup.map { Format.day($0) } ?? "Noch keins").foregroundStyle(isOld ? Color.noteText : Color.muted) }
                     }
@@ -36,7 +36,7 @@ struct ProfileView: View {
                     Button("Alle Daten löschen", role: .destructive) { asksDelete = true }.foregroundStyle(.red)
                 }
             }
-            .listLook()
+            .scrollContentBackground(.hidden)
             .background(Color.background)
             .navigationTitle("Profil")
             .confirmationDialog("Wirklich alle Daten auf diesem iPhone löschen?", isPresented: $asksDelete, titleVisibility: .visible) {
@@ -119,7 +119,7 @@ private struct OwnFoodsView: View {
         .overlay {
             if foods.isEmpty { ContentUnavailableView("Noch keine", systemImage: "fork.knife", description: Text("Hier erscheinen Lebensmittel, die du selbst anlegst.")) }
         }
-        .listLook()
+        .scrollContentBackground(.hidden)
         .background(Color.background)
         .navigationTitle("Eigene Lebensmittel").navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $editing) { food in
@@ -137,23 +137,23 @@ private struct OwnFoodsView: View {
 private struct SourcesView: View {
     var body: some View {
         List {
-            Section("Datenschutz") {
+            TitledSection("Datenschutz") {
                 Text("Alles, was du einträgst, bleibt auf diesem iPhone. Es gibt kein Konto, keine Werbung und keine Auswertung. Diese Version stellt keine Verbindung ins Internet her.")
             }
-            Section("Nährwerte") {
+            TitledSection("Nährwerte") {
                 Text("Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0. Karlsruhe. DOI 10.25826/Data20251217-134202-0. Änderungen: auf vier Nährwerte gekürzt, gerundet, Spuren als 0 gewertet, häufige Lebensmittel umbenannt.")
                 Link("Zur Quelle", destination: URL(string: "https://doi.org/10.25826/Data20251217-134202-0")!)
                 Link("Lizenz CC BY 4.0", destination: URL(string: "https://creativecommons.org/licenses/by/4.0/deed.de")!)
                 Text("Portionsgewichte wie „1 Scheibe“ sind eigene, gerundete Richtwerte. Wiegen ist genauer.")
             }
-            Section("Kalorienziel") {
+            TitledSection("Kalorienziel") {
                 Text("Grundumsatz nach Mifflin-St Jeor mal Aktivitätsfaktor, plus 10 oder 15 % zum Zunehmen. Protein: 1,8 g pro kg Körpergewicht, Fett: 0,9 g pro kg, der Rest sind Kohlenhydrate. Das sind Schätzwerte für gesunde Erwachsene und kein ärztlicher Rat.")
             }
-            Section("Training") {
+            TitledSection("Training") {
                 Text("Das geschätzte Maximum (1RM) rechnet nach der Formel von Epley: Gewicht mal (1 + Wiederholungen durch 30), nur bis 12 Wiederholungen. Vorschläge folgen der doppelten Progression: erst mehr Wiederholungen, dann mehr Gewicht. Beides sind Schätzwerte. Bei Schmerzen hör auf und lass dir die Technik zeigen.")
             }
         }
-        .listLook()
+        .scrollContentBackground(.hidden)
         .background(Color.background)
         .navigationTitle("Quellen und Datenschutz").navigationBarTitleDisplayMode(.inline)
     }

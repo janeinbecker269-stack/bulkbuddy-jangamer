@@ -90,7 +90,7 @@ private struct ExerciseList<Row: View>: View {
             if text.isEmpty {
                 ForEach(Muscle.allCases) { m in
                     let group = found.filter { $0.muscle == m }
-                    if !group.isEmpty { Section(m.rawValue) { ForEach(group) { row($0) } } }
+                    if !group.isEmpty { TitledSection(m.rawValue) { ForEach(group) { row($0) } } }
                 }
             } else if !found.isEmpty {
                 Section { ForEach(found) { row($0) } }
@@ -99,7 +99,7 @@ private struct ExerciseList<Row: View>: View {
             }
             Section { Button("Eigene Übung anlegen", systemImage: "plus") { onCreate(String(text.prefix(80))) } }
         }
-        .listLook()
+        .scrollContentBackground(.hidden)
         .background(Color.background)
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Übung suchen")
         .autocorrectionDisabled()
@@ -122,12 +122,12 @@ struct OwnExerciseForm: View {
                     Picker("Muskelgruppe", selection: $exercise.muscle) { ForEach(Muscle.allCases) { Text($0.rawValue).tag($0) } }
                     Picker("Eintragen", selection: $exercise.kind) { ForEach(ExerciseKind.allCases, id: \.self) { Text($0.title).tag($0) } }
                 }
-                Section("Optional") {
+                TitledSection("Optional") {
                     TextField("Gerät, z. B. Kabelzug", text: $equipment)
                     TextField("Beschreibung", text: $info, axis: .vertical).lineLimit(2...6)
                 }
             }
-            .listLook()
+            .scrollContentBackground(.hidden)
             .background(Color.background)
             .navigationTitle("Eigene Übung").navigationBarTitleDisplayMode(.inline)
             .toolbar {

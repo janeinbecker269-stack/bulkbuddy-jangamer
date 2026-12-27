@@ -292,9 +292,17 @@ extension View {
     }
 }
 
-extension View {
-    /// Listen ohne grauen Systemhintergrund. iOS 18 schreibt Zwischenüberschriften sonst in Großbuchstaben, iOS 26 nicht.
-    func listLook() -> some View {
-        scrollContentBackground(.hidden).textCase(nil)
+/// Abschnitt einer Liste mit Überschrift. iOS 18 schreibt sie sonst in Großbuchstaben, iOS 26 nicht.
+struct TitledSection<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+
+    init(_ title: String, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        Section { content } header: { Text(title).textCase(nil) }
     }
 }
