@@ -52,12 +52,12 @@ Keine bekannten Fehler in den getesteten Abläufen. Grenzen:
 - Nicht geprüft: große Schrift, VoiceOver von Hand. Die automatische Prüfung der Barrierefreiheit deckt Heute, Training und das laufende Training ab.
 - Nur helles Design und nur Deutsch.
 - Training: Das Antippen der Diagramme und der Vergleich frei gewählter Trainings sind gebaut, aber nicht automatisch getestet. Einen Pausentimer gibt es nicht.
-- Das Laden von 450 Trainings (rund 3 Jahre) dauert auf den langsamen Test-Macs etwa 4 bis 5 Sekunden. Auf einem echten iPhone ist es noch nicht gemessen.
+- Das Laden von 450 Trainings (rund 3 Jahre) dauert auf den langsamen Test-Macs etwa 2 bis 7 Sekunden. Auf einem echten iPhone ist es noch nicht gemessen.
 - Die Test-Macs von GitHub schwanken stark im Tempo. Meldet ein Lauf „Nach … s abgebrochen“ oder „Runner“, zuerst neu starten und dann erst in der App suchen.
 
 ## Testergebnisse
 
-Letzter vollständiger Lauf: 27.12.2026, [Protokoll](https://github.com/janeinbecker269-stack/bulkbuddy-jangamer/actions/runs/52043235491)
+Letzter vollständiger Lauf: 27.12.2026, [Protokoll](https://github.com/janeinbecker269-stack/bulkbuddy-jangamer/actions/runs/52049237723)
 
 | Prüfung | Ergebnis |
 |---|---|
@@ -65,7 +65,7 @@ Letzter vollständiger Lauf: 27.12.2026, [Protokoll](https://github.com/janeinbe
 | Datenbank: speichern, ändern, Umzug aus der Web-App, Training über einen Neustart hinweg, alles löschen | 8 von 8 bestanden |
 | Bedienung im Simulator, iOS 26 (iPhone 17) | 10 von 10 bestanden |
 | Bau für ein echtes iPhone (unsigniert) | Erfolgreich |
-| Bedienung und Datenbank im Simulator, iOS 18.6 (iPhone 16 und kleines iPhone SE) | Wiederholung läuft. Davor 9 von 10 Abläufen und 8 von 8 Datenbanktests bestanden, der zehnte ist angepasst |
+| Bedienung und Datenbank im Simulator, iOS 18.6 (iPhone 16 und kleines iPhone SE) | 10 von 10 und 8 von 8 bestanden |
 | Web-App (unverändert), liest auch Backups mit Trainingsdaten vom iPhone | 87 von 87 bestanden |
 
 Die 10 Abläufe: erster Start mit Altersgrenze, Tagebuch mit Neustart der App, Vorschlag und eigenes Lebensmittel, Gewicht, Profil mit Löschen, Barrierefreiheit (Heute, Training, laufendes Training), Training von der Vorlage bis zur Statistik mit Neustart, eigene Übung und eigener Plan, vergangenes Training ändern, löschen und zurückholen, Übungen verschieben, ersetzen und entfernen und ein Training verwerfen.
