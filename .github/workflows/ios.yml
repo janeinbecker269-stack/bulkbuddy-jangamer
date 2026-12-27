@@ -23,7 +23,7 @@ jobs:
       - run: tools/release-check.sh build/Build/Products/Release-iphoneos/BulkBuddy.app
 
   app:
-    # Nur Änderungen am Testablauf für iOS 18: „[nur iOS 18]“ in der Commit-Nachricht überspringt iOS 26.
+    # „[nur iOS 18]“ in der Commit-Nachricht überspringt diese Aufgaben, wenn sie für denselben App-Stand schon bestanden sind.
     if: ${{ !contains(github.event.head_commit.message, '[nur iOS 18]') }}
     name: ${{ matrix.name }}
     runs-on: macos-26-intel
@@ -63,7 +63,12 @@ jobs:
           import json, sys
           want = '${{ matrix.runtime }}'
           found = [d['udid'] for r, ds in sorted(json.load(sys.stdin)['devices'].items()) if want in r for d in ds if d['name'] == '${{ matrix.device }}']
-          print(found[-1])")
+          print(found[-1] if found else '')")
+          # Das iPhone SE ist auf macos-26 nicht angelegt, der Simulator kennt es aber.
+          if [ -z "$ID" ]; then
+            RT=$(xcrun simctl list runtimes available | grep -o "com.apple.CoreSimulator.SimRuntime.${{ matrix.runtime }}[0-9-]*" | sort -V | tail -1)
+            ID=$(xcrun simctl create "${{ matrix.device }}" "${{ matrix.device }}" "$RT")
+          fi
           echo "SIM=$ID" >> "$GITHUB_ENV"
           xcrun simctl bootstatus "$ID" -b | tail -2
       - name: App ohne Testprogramm öffnen
@@ -90,14 +95,38 @@ jobs:
         if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
         run: python3 tools/shots.py result.xcresult
 
+  klein:
+    # Kleinster unterstützter Bildschirm. Eigene Aufgabe, damit er auch ohne freie iOS-18-Macs geprüft ist.
+    name: ${{ matrix.name }}
+    runs-on: macos-26-intel
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: iOS 26, kleines iPhone · Training
+            device: iPhone SE (3rd generation)
+            runtime: iOS-26
+            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testTrainingFromStartToStatistics -only-testing:BulkBuddyUITests/WalkthroughTests/testOwnExerciseAndPlan -only-testing:BulkBuddyUITests/WalkthroughTests/testRearrangeAndDiscardWorkout -only-testing:BulkBuddyUITests/WalkthroughTests/testEditAndDeletePastWorkout
+          - name: iOS 26, kleines iPhone · Start, Vorschläge, Gewicht, Profil
+            device: iPhone SE (3rd generation)
+            runtime: iOS-26
+            tests: -only-testing:BulkBuddyUITests -skip-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch -skip-testing:BulkBuddyUITests/WalkthroughTests/testTrainingFromStartToStatistics -skip-testing:BulkBuddyUITests/WalkthroughTests/testOwnExerciseAndPlan -skip-testing:BulkBuddyUITests/WalkthroughTests/testRearrangeAndDiscardWorkout -skip-testing:BulkBuddyUITests/WalkthroughTests/testEditAndDeletePastWorkout -skip-testing:BulkBuddyUITests/WalkthroughTests/testDarkMode -skip-testing:BulkBuddyUITests/WalkthroughTests/testLargeText
+          - name: iOS 26, kleines iPhone · Dunkel und große Schrift
+            device: iPhone SE (3rd generation)
+            runtime: iOS-26
+            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testLargeText
+            dunkel: true
+    steps: *schritte
+
   aelter:
     # Erst wenn iOS 26 bestanden ist, denn es gibt nur wenige Macs gleichzeitig.
     needs: app
     # Bei „übersprungen“ hat die Commit-Nachricht iOS 26 abgewählt. Abgebrochen zählt nicht als bestanden.
     if: ${{ !cancelled() && (needs.app.result == 'success' || needs.app.result == 'skipped') }}
     name: ${{ matrix.name }}
-    # Kostenloser Standardrechner. iOS 18 ist hier schon installiert, auf macos-26 nicht.
-    runs-on: macos-15-intel
+    # Kostenlose Standardrechner, zwei Arten, weil oft eine davon nicht frei ist. iOS 18 ist hier schon installiert, auf macos-26 nicht.
+    runs-on: ${{ matrix.mac }}
     env:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app
     timeout-minutes: 180
@@ -107,22 +136,27 @@ jobs:
         include:
           - name: iOS 18 · Datenbank und Tagebuch
             device: iPhone 16
+            mac: macos-15
             runtime: iOS-18
             tests: -only-testing:BulkBuddyTests -only-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch
           - name: iOS 18 · Training
             device: iPhone 16
+            mac: macos-15
             runtime: iOS-18
             tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testTrainingFromStartToStatistics -only-testing:BulkBuddyUITests/WalkthroughTests/testOwnExerciseAndPlan -only-testing:BulkBuddyUITests/WalkthroughTests/testRearrangeAndDiscardWorkout -only-testing:BulkBuddyUITests/WalkthroughTests/testEditAndDeletePastWorkout
           - name: iOS 18, kleines iPhone · Training
             device: iPhone SE (3rd generation)
+            mac: macos-15-intel
             runtime: iOS-18
             tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testTrainingFromStartToStatistics -only-testing:BulkBuddyUITests/WalkthroughTests/testOwnExerciseAndPlan -only-testing:BulkBuddyUITests/WalkthroughTests/testRearrangeAndDiscardWorkout -only-testing:BulkBuddyUITests/WalkthroughTests/testEditAndDeletePastWorkout
           - name: iOS 18, kleines iPhone · Start, Vorschläge, Gewicht, Profil
             device: iPhone SE (3rd generation)
+            mac: macos-15-intel
             runtime: iOS-18
             tests: -only-testing:BulkBuddyUITests -skip-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch -skip-testing:BulkBuddyUITests/WalkthroughTests/testTrainingFromStartToStatistics -skip-testing:BulkBuddyUITests/WalkthroughTests/testOwnExerciseAndPlan -skip-testing:BulkBuddyUITests/WalkthroughTests/testRearrangeAndDiscardWorkout -skip-testing:BulkBuddyUITests/WalkthroughTests/testEditAndDeletePastWorkout -skip-testing:BulkBuddyUITests/WalkthroughTests/testDarkMode -skip-testing:BulkBuddyUITests/WalkthroughTests/testLargeText
           - name: iOS 18, kleines iPhone · Dunkel und große Schrift
             device: iPhone SE (3rd generation)
+            mac: macos-15-intel
             runtime: iOS-18
             tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testLargeText
             dunkel: true
