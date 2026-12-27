@@ -50,12 +50,6 @@ jobs:
         timeout-minutes: 18
         # Ohne laufenden Simulator bauen, der bremst den Rechner stark.
         run: tools/xcode.sh build-for-testing -destination 'generic/platform=iOS Simulator' ARCHS=$(uname -m)
-      - name: Älteres iOS nachladen
-        if: matrix.runtime == 'iOS-18'
-        timeout-minutes: 25
-        run: |
-          xcodebuild -downloadPlatform iOS -buildVersion 18.4 | tail -2
-          xcrun simctl create 'iPhone 16' 'iPhone 16' "$(xcrun simctl list runtimes | grep -oE 'com.apple.CoreSimulator.SimRuntime.iOS-18-[0-9]+' | tail -1)"
       - name: Simulator starten
         timeout-minutes: 25
         run: |
@@ -79,11 +73,14 @@ jobs:
         run: python3 tools/shots.py result.xcresult
 
   aelter:
-    # Erst wenn iOS 26 bestanden ist: Laden und Starten von iOS 18 dauert lange, und es gibt nur wenige Macs gleichzeitig.
+    # Erst wenn iOS 26 bestanden ist, denn es gibt nur wenige Macs gleichzeitig.
     needs: app
     if: ${{ !failure() && !cancelled() }}
     name: ${{ matrix.name }}
-    runs-on: macos-26-intel
+    # Kostenloser Standardrechner. iOS 18 ist hier schon installiert, auf macos-26 nicht.
+    runs-on: macos-15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app
     timeout-minutes: 180
     strategy:
       fail-fast: false
@@ -97,8 +94,8 @@ jobs:
             device: iPhone 16
             runtime: iOS-18
             tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testTrainingFromStartToStatistics -only-testing:BulkBuddyUITests/WalkthroughTests/testOwnExerciseAndPlan -only-testing:BulkBuddyUITests/WalkthroughTests/testRearrangeAndDiscardWorkout -only-testing:BulkBuddyUITests/WalkthroughTests/testEditAndDeletePastWorkout
-          - name: iOS 18 · Start, Vorschläge, Gewicht, Profil
-            device: iPhone 16
+          - name: iOS 18, kleines iPhone · Start, Vorschläge, Gewicht, Profil
+            device: iPhone SE (3rd generation)
             runtime: iOS-18
             tests: -only-testing:BulkBuddyUITests -skip-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch -skip-testing:BulkBuddyUITests/WalkthroughTests/testTrainingFromStartToStatistics -skip-testing:BulkBuddyUITests/WalkthroughTests/testOwnExerciseAndPlan -skip-testing:BulkBuddyUITests/WalkthroughTests/testRearrangeAndDiscardWorkout -skip-testing:BulkBuddyUITests/WalkthroughTests/testEditAndDeletePastWorkout
     steps: *schritte
