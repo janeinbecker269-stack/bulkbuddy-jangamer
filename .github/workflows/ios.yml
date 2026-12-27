@@ -20,6 +20,7 @@ jobs:
       - run: swift test --package-path BulkBuddyCore
       - run: tools/xcodegen.sh
       - run: tools/xcode.sh build -configuration Release -destination generic/platform=iOS
+      - run: tools/release-check.sh build/Build/Products/Release-iphoneos/BulkBuddy.app
 
   app:
     # Nur Änderungen am Testablauf für iOS 18: „[nur iOS 18]“ in der Commit-Nachricht überspringt iOS 26.

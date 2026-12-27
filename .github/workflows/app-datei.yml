@@ -1,0 +1,32 @@
+name: App-Datei
+# Baut die Datei für die Installation auf dem eigenen iPhone. Startet nur durch eine Markierung „iphone-…“ und nur in einem privaten Projekt.
+on:
+  push:
+    tags: ['iphone-*']
+permissions:
+  contents: read
+defaults:
+  run:
+    working-directory: ios
+jobs:
+  ipa:
+    name: BulkBuddy.ipa
+    if: github.event.repository.private
+    runs-on: macos-26-intel
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - run: tools/xcodegen.sh
+      - run: tools/xcode.sh build -configuration Release -destination generic/platform=iOS
+      - run: tools/release-check.sh build/Build/Products/Release-iphoneos/BulkBuddy.app
+      - name: Packen
+        run: |
+          mkdir Payload && cp -R build/Build/Products/Release-iphoneos/BulkBuddy.app Payload/
+          ditto -c -k --sequesterRsrc --keepParent Payload BulkBuddy.ipa
+          unzip -tq BulkBuddy.ipa && shasum -a 256 BulkBuddy.ipa
+      - uses: actions/upload-artifact@v7
+        with:
+          name: BulkBuddy-iPhone
+          path: ios/BulkBuddy.ipa
+          retention-days: 14
+          if-no-files-found: error
