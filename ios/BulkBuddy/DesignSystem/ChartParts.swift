@@ -13,6 +13,9 @@ struct ChartPoint: Identifiable, Equatable {
     let value: Double
 }
 
+/// Zarter Verlauf unter der Linie
+var areaFill: LinearGradient { LinearGradient(colors: [Color.brand.opacity(0.22), Color.brand.opacity(0.02)], startPoint: .top, endPoint: .bottom) }
+
 /// Verlauf einer einzelnen Messgröße. Tippen oder Wischen zeigt den genauen Wert.
 struct ValueChart: View {
     let points: [ChartPoint]
@@ -34,10 +37,14 @@ struct ValueChart: View {
                     Text(format(picked.value))
                 } else { Text(caption) }
             }
-            .font(.footnote).foregroundStyle(Color.muted).lineLimit(1).frame(height: 18)
+            .font(.footnote).foregroundStyle(Color.muted).lineLimit(1).minimumScaleFactor(0.7).frame(minHeight: 18)
+            let bottom = max(0, low - space)
             Chart {
                 ForEach(points) { p in
-                    LineMark(x: .value("Tag", p.date.date()), y: .value(caption, p.value)).foregroundStyle(Color.brand).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    AreaMark(x: .value("Tag", p.date.date()), yStart: .value("Unten", bottom), yEnd: .value(caption, p.value)).foregroundStyle(areaFill)
+                }
+                ForEach(points) { p in
+                    LineMark(x: .value("Tag", p.date.date()), y: .value(caption, p.value)).foregroundStyle(Color.brand).lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                 }
                 if points.count <= 30 {
                     ForEach(points) { p in PointMark(x: .value("Tag", p.date.date()), y: .value(caption, p.value)).foregroundStyle(Color.brand).symbolSize(40) }
@@ -45,12 +52,13 @@ struct ValueChart: View {
                 if let picked { RuleMark(x: .value("Tag", picked.date.date())).foregroundStyle(Color.dot).lineStyle(StrokeStyle(lineWidth: 1)) }
                 if let end = picked ?? points.last { PointMark(x: .value("Tag", end.date.date()), y: .value(caption, end.value)).foregroundStyle(Color.brand).symbolSize(90) }
             }
-            .chartYScale(domain: max(0, low - space)...(high + space))
+            .chartYScale(domain: bottom...(high + space))
             .chartXScale(range: .plotDimension(startPadding: 8, endPadding: 20))
             .chartXSelection(value: $selected)
             .chartXAxis { dayAxis(from: points.first?.date, to: points.last?.date) }
             .chartYAxis { valueAxis() }
             .frame(height: 200)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         }
     }
 }
@@ -76,7 +84,7 @@ struct BarChart: View {
             ForEach(bars) { b in
                 BarMark(x: .value("Zeit", b.start.date(), unit: unit, calendar: Format.calendar), y: .value(label, b.value), width: .ratio(0.7))
                     .foregroundStyle(Color.brand.opacity(picked == nil || picked == b.start ? 1 : 0.35))
-                    .cornerRadius(4)
+                    .cornerRadius(5)
             }
         }
         .chartYScale(domain: 0...(top * 1.08))
@@ -89,6 +97,7 @@ struct BarChart: View {
         }
         .chartYAxis { valueAxis() }
         .frame(height: height)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
     /// Nur Säulen beschriften, neben denen genug Platz für den Text ist.

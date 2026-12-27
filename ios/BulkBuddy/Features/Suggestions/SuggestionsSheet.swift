@@ -30,7 +30,9 @@ struct SuggestionsSheet: View {
                     case .open(let kcal, let protein, let meals, let proteinOnly):
                         rest(kcal: kcal, protein: protein, meals: meals, proteinOnly: proteinOnly)
                         ChipRow(options: [IdeaTag?.none] + IdeaTag.allCases.map { $0 }, selection: tag, title: { $0?.title ?? "Alles" }) { tag = $0 }
-                        LabeledContent("Eintragen bei") {
+                        HStack {
+                            Text("Eintragen bei").accessibilityHidden(true)
+                            Spacer()
                             Picker("Eintragen bei", selection: $meal) { ForEach(Meal.allCases, id: \.self) { Text($0.title) } }.pickerStyle(.menu)
                         }
                         if let ideas {
@@ -39,7 +41,7 @@ struct SuggestionsSheet: View {
                         }
                     }
                 }
-                .padding(16)
+                .padding(Space.page)
             }
             .background(Color.background)
             .navigationTitle("Was fehlt mir noch?")
@@ -85,15 +87,11 @@ private struct IdeaCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(suggestion.idea.name).font(.headline)
-                Text("\(Format.whole(suggestion.total.kcal)) kcal · \(Format.whole(suggestion.total.p)) g Protein").font(.subheadline).foregroundStyle(Color.muted)
-            }
-            Divider()
+            Text(suggestion.idea.name).font(.title3.bold())
+            Text("\(Format.whole(suggestion.total.kcal)) kcal · \(Format.whole(suggestion.total.p)) g Protein").font(.subheadline.weight(.semibold)).foregroundStyle(Color.brandText)
             ForEach(suggestion.items) { item in
                 HStack { Text(item.food.name); Spacer(); Text("\(Format.whole(item.grams)) g").monospacedDigit() }.accessibilityElement(children: .combine)
             }
-            Divider()
             Text(suggestion.idea.hint).font(.subheadline).foregroundStyle(Color.muted)
             Button("Eintragen") { onAdd(suggestion) }.buttonStyle(.soft).accessibilityLabel("\(suggestion.idea.name) eintragen")
         }

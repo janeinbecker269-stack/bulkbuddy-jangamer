@@ -15,7 +15,7 @@ struct ExerciseDetail: View {
         let info = training.exercise(id)
         let sessions = training.log.sessions(of: id)
         ScrollView {
-            VStack(spacing: 14) {
+            VStack(spacing: Space.cards) {
                 if let best = training.log.bestSets.first(where: { $0.exerciseID == id }) {
                     BestCard(best: best, sessions: sessions)
                     ProgressCard(sessions: sessions)
@@ -26,7 +26,7 @@ struct ExerciseDetail: View {
                 if let info { about(info) }
                 if !sessions.isEmpty { SessionList(sessions: sessions) }
             }
-            .padding(16)
+            .padding(Space.page)
         }
         .foregroundStyle(Color.ink)
         .background(Color.background)
@@ -60,12 +60,12 @@ struct ExerciseDetail: View {
                 Divider()
                 NavigationLink { ExerciseDetail(id: other.id, name: other.name, kind: other.kind) } label: {
                     HStack {
-                        Text("Alternative: \(other.name)").fontWeight(.medium).foregroundStyle(Color.brand).multilineTextAlignment(.leading)
+                        Text("Alternative: \(other.name)").fontWeight(.semibold).foregroundStyle(Color.brandText).multilineTextAlignment(.leading)
                         Spacer(minLength: 0)
                     }
-                    .frame(minHeight: 44).contentShape(.rect)
+                    .frame(minHeight: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.row)
             }
         }
         .card()
@@ -78,7 +78,7 @@ private struct BestCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top) {
+            AdaptiveRow {
                 Stat(title: "Bester Satz", value: best.set.text(best.kind))
                 if let max = sessions.compactMap(\.estimatedMax).max() { Stat(title: "1RM geschätzt", value: "\(Format.whole(max)) kg") }
             }
@@ -207,8 +207,8 @@ private struct CompareCard: View {
                 Text(Format.day(current.date)).lineLimit(1).minimumScaleFactor(0.8)
                 Image(systemName: "chevron.up.chevron.down").font(.caption2)
             }
-            .font(.subheadline.weight(.medium)).foregroundStyle(Color.brandDark)
-            .frame(maxWidth: .infinity, minHeight: 44).background(Color.tintSoft, in: .rect(cornerRadius: 12))
+            .font(.subheadline.weight(.medium)).foregroundStyle(Color.brandText)
+            .frame(maxWidth: .infinity, minHeight: 44).background(Color.tintSoft, in: .rect(cornerRadius: 14))
         }
         .accessibilityLabel(title).accessibilityValue(Format.day(current.date))
     }
@@ -231,7 +231,7 @@ private struct SessionList: View {
                 Divider()
             }
             if sessions.count > 5 {
-                Button(showsAll ? "Weniger zeigen" : "Alle \(sessions.count) zeigen") { withAnimation { showsAll.toggle() } }.frame(maxWidth: .infinity, minHeight: 48)
+                Button(showsAll ? "Weniger zeigen" : "Alle \(sessions.count) zeigen") { withAnimation { showsAll.toggle() } }.buttonStyle(.textLink)
             }
         }
         .card()

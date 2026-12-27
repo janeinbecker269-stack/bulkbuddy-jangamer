@@ -9,7 +9,7 @@ struct WorkoutHistory: View {
         let months = Dictionary(grouping: training.log.workouts.reversed(), by: \.date.monthStart).sorted { $0.key > $1.key }
         List {
             ForEach(months, id: \.key) { month, list in
-                TitledSection(Format.month(month)) {
+                ListSection(Format.month(month)) {
                     ForEach(list) { w in
                         NavigationLink { WorkoutDetail(id: w.id) } label: {
                             VStack(alignment: .leading, spacing: 2) {
@@ -22,8 +22,7 @@ struct WorkoutHistory: View {
             }
         }
         .overlay { if months.isEmpty { ContentUnavailableView("Noch keine Trainings", systemImage: "dumbbell", description: Text("Abgeschlossene Trainings erscheinen hier.")) } }
-        .scrollContentBackground(.hidden)
-        .background(Color.background)
+        .pageList()
         .foregroundStyle(Color.ink)
         .navigationTitle("Alle Trainings").navigationBarTitleDisplayMode(.inline)
     }
@@ -52,23 +51,32 @@ struct WorkoutDetail: View {
         let records = training.log.records(in: w)
         let recordCount = records.values.reduce(0) { $0 + $1.count }
         return ScrollView {
-            VStack(spacing: 14) {
+            VStack(spacing: Space.cards) {
+                if isSummary {
+                    VStack(spacing: 8) {
+                        Image(systemName: recordCount > 0 ? "trophy.fill" : "checkmark.circle.fill").font(.system(size: 56)).foregroundStyle(Color.brand).accessibilityHidden(true)
+                        Text("Stark, \(w.name) ist geschafft!").font(.title2.bold()).multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity).padding(.vertical, 12)
+                }
                 VStack(alignment: .leading, spacing: 14) {
                     Text("\(Format.day(w.date))\(w.startDate.map { ", \(Format.time($0))" } ?? "")\(w.endDate.map { " bis \(Format.time($0))" } ?? "")").font(.subheadline).foregroundStyle(Color.muted)
-                    HStack(alignment: .top) {
+                    AdaptiveRow {
                         if let m = w.minutes { Stat(title: "Dauer", value: "\(m) Min.") }
                         Stat(title: "Sätze", value: "\(w.setCount)")
                         if w.volume > 0 { Stat(title: "Volumen", value: "\(Format.whole(w.volume)) kg") }
                     }
                     if recordCount > 0 {
-                        Label(Format.count(recordCount, "neuer Rekord", "neue Rekorde"), systemImage: "trophy.fill").fontWeight(.semibold).foregroundStyle(Color.brandDark)
+                        Label(Format.count(recordCount, "neuer Rekord", "neue Rekorde"), systemImage: "trophy.fill").fontWeight(.semibold).foregroundStyle(Color.brandText)
                     }
                 }
                 .card()
                 ForEach(Array(w.exercises.enumerated()), id: \.offset) { i, e in exercise(e, records: records[i] ?? [:], in: w) }
-                if isSummary { Button("Fertig") { training.showsActive = false }.buttonStyle(.big) }
             }
-            .padding(16)
+            .padding(Space.page)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if isSummary { Button("Fertig") { training.showsActive = false }.buttonStyle(.big).padding(.horizontal, Space.page).padding(.vertical, 10).background(.bar) }
         }
         .foregroundStyle(Color.ink)
         .background(Color.background)
@@ -102,12 +110,12 @@ struct WorkoutDetail: View {
                     Image(systemName: "chevron.right").font(.footnote.bold()).foregroundStyle(Color.dot).accessibilityHidden(true)
                 }
                 ForEach(Array(e.sets.enumerated()), id: \.offset) { j, s in
-                    HStack {
-                        Text("\(j + 1)").foregroundStyle(Color.muted).frame(width: 24, alignment: .leading)
+                    AdaptiveRow(alignment: .firstTextBaseline, spacing: 6) {
+                        Text("\(j + 1)").foregroundStyle(Color.muted).frame(minWidth: 24, alignment: .leading)
                         Text(s.text(e.kind)).fontWeight(.medium).monospacedDigit()
                         if let rir = s.rir { Text("RIR \(rir)").font(.subheadline).foregroundStyle(Color.muted) }
                         Spacer(minLength: 0)
-                        if let r = records[j] { Label(r.title, systemImage: "trophy.fill").font(.footnote.weight(.semibold)).foregroundStyle(Color.brandDark) }
+                        if let r = records[j] { Label(r.title, systemImage: "trophy.fill").font(.footnote.weight(.semibold)).foregroundStyle(Color.brandText) }
                     }
                 }
                 if let now, let before { ComparisonLine(comparison: TrainingLog.compare(now, with: before), kind: e.kind) }
@@ -116,7 +124,7 @@ struct WorkoutDetail: View {
             .contentShape(.rect)
             .card()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.row)
     }
 }
 
@@ -128,6 +136,6 @@ struct ComparisonLine: View {
     var body: some View {
         Label { Text(Format.comparison(comparison, kind)) } icon: { Image(systemName: comparison.verdict.symbol).accessibilityHidden(true) }
             .font(.subheadline.weight(.medium))
-            .foregroundStyle(comparison.verdict == .better ? Color.brandDark : Color.muted)
+            .foregroundStyle(comparison.verdict == .better ? Color.brandText : Color.muted)
     }
 }

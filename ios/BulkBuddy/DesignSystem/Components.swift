@@ -1,72 +1,96 @@
 import BulkBuddyCore
 import SwiftUI
 
-struct CalorieRing: View {
-    let eaten: Double
-    let goal: Double
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+/// Nebeneinander, bei sehr großer Schrift untereinander. So wird nichts abgeschnitten.
+struct AdaptiveRow<Content: View>: View {
+    var alignment = VerticalAlignment.top
+    var spacing: CGFloat = 12
+    @ViewBuilder let content: Content
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
-        let left = goal - eaten
-        ZStack {
-            Circle().stroke(Color.tintSoft, lineWidth: 12)
-            Circle()
-                .trim(from: 0, to: goal > 0 ? min(1, max(0, eaten / goal)) : 0)
-                .stroke(Color.brand, style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                .rotationEffect(.degrees(-90))
-                .opacity(eaten > 0 ? 1 : 0)
-            VStack(spacing: 2) {
-                Text(Format.whole(abs(left)))
-                    .font(.title.bold())
-                    .contentTransition(.numericText(value: left))
-                Text(left >= 0 ? "kcal übrig" : "kcal drüber").font(.footnote).foregroundStyle(Color.muted)
-            }
-            .lineLimit(1).minimumScaleFactor(0.6).padding(16)
-        }
-        .aspectRatio(1, contentMode: .fit)
-        .animation(reduceMotion ? nil : .smooth(duration: 0.6), value: eaten)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(Format.whole(abs(left))) \(left >= 0 ? "Kilokalorien übrig" : "Kilokalorien über dem Ziel")")
+        let layout = size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing)) : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
+        layout { content }
     }
 }
 
-struct MacroBar: View {
-    let title: String
-    let value: Double
-    let goal: Double
-    /// Immer zweizeilig, damit mehrere Balken nebeneinander gleich aussehen
-    var isStacked = false
+/// Symbol in einem zarten Kreis. Alle Zeilen der App benutzen dieselbe Form.
+struct IconBadge: View {
+    let symbol: String
+    @Environment(\.dynamicTypeSize) private var size
+
+    var body: some View {
+        // Bei sehr großer Schrift braucht der Text den Platz.
+        if !size.isAccessibilitySize {
+            Image(systemName: symbol).font(.body.weight(.medium)).foregroundStyle(Color.brandText)
+                .frame(width: 40, height: 40).background(Color.tintSoft, in: .circle)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// Runder Knopf mit Symbol, z. B. das Plus an jeder Mahlzeit.
+struct CircleIcon: View {
+    let symbol: String
+    var body: some View {
+        Image(systemName: symbol).font(.body.weight(.semibold)).foregroundStyle(Color.brandText)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .frame(width: 44, height: 44).background(Color.tintSoft, in: .circle).contentShape(.circle)
+    }
+}
+
+/// Kreis, der sich mit dem Anteil am Ziel füllt.
+struct GoalRing: View {
+    let share: Double
+    var width: CGFloat = 12
+    var track = Color.tintSoft
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            Group {
-                if isStacked { stacked } else {
-                    ViewThatFits(in: .horizontal) {
-                        HStack { label; Spacer(minLength: 8); amount }
-                        stacked
-                    }
-                }
-            }
-            .font(.subheadline)
-            GeometryReader { geo in
-                Capsule().fill(Color.tintSoft)
-                    .overlay(alignment: .leading) {
-                        Capsule().fill(Color.brand).frame(width: geo.size.width * (goal > 0 ? min(1, max(0, value / goal)) : 0))
-                    }
-            }
-            .frame(height: 8)
-            .animation(reduceMotion ? nil : .smooth(duration: 0.6), value: value)
+        ZStack {
+            Circle().inset(by: width / 2).stroke(track, lineWidth: width)
+            Circle().inset(by: width / 2).trim(from: 0, to: min(1, max(0, share)))
+                .stroke(Color.brand, style: StrokeStyle(lineWidth: width, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+                .opacity(share > 0 ? 1 : 0)
         }
+        .animation(reduceMotion ? nil : .smooth(duration: 0.6), value: share)
+    }
+}
+
+/// Ein Makronährstoff: gegessene Menge, Ziel und Balken in der festen Farbe.
+struct MacroMeter: View {
+    let macro: Macro
+    let value: Double
+    let goal: Double
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(macro.title).font(.footnote).foregroundStyle(Color.muted)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) { amount; target }
+                VStack(alignment: .leading, spacing: 0) { amount; target }
+            }
+            GeometryReader { geo in
+                Capsule().fill(macro.color.opacity(0.18))
+                    .overlay(alignment: .leading) { Capsule().fill(macro.color).frame(width: geo.size.width * (goal > 0 ? min(1, max(0, value / goal)) : 0)) }
+            }
+            .frame(height: 6)
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .animation(reduceMotion ? nil : .smooth(duration: 0.6), value: value)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title): \(Format.whole(value)) von \(Format.whole(goal)) Gramm")
+        .accessibilityLabel("\(macro.title): \(Format.whole(value)) von \(Format.whole(goal)) Gramm")
     }
 
-    private var stacked: some View { VStack(alignment: .leading, spacing: 0) { label; amount.minimumScaleFactor(0.8) } }
-    private var label: some View { Text(title).lineLimit(1) }
-    private var amount: some View {
-        (Text(Format.whole(value)).bold() + Text(" / \(Format.whole(goal)) g").foregroundStyle(Color.muted)).lineLimit(1)
-    }
+    private var amount: some View { Text(Format.whole(value)).font(.metricSmall).contentTransition(.numericText(value: value)) }
+    private var target: some View { Text("/ \(Format.whole(goal)) g").font(.footnote).foregroundStyle(Color.muted) }
+}
+
+extension Targets {
+    func grams(_ m: Macro) -> Double { switch m { case .protein: p; case .carbs: c; case .fat: f } }
 }
 
 /// Reines Zahlenfeld mit deutschem Komma. Der Wert ist nil, solange die Eingabe leer oder ungültig ist.
@@ -112,7 +136,7 @@ struct NumberField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8).accessibilityHidden(true)
+            Text(title).font(.subheadline.weight(.medium)).lineLimit(1).minimumScaleFactor(0.6).accessibilityHidden(true)
             HStack(spacing: 4) {
                 DecimalField(label: title, value: $value, range: range, showsError: $showsError, focused: $focused)
                 if !unit.isEmpty { Text(unit).font(.subheadline).foregroundStyle(Color.muted).accessibilityHidden(true) }
@@ -140,18 +164,19 @@ struct SetField: View {
 
     var body: some View {
         DecimalField(label: label, value: $value, range: range, showsError: $showsError, focused: $focused)
-            .font(.title3.weight(.semibold).monospacedDigit())
+            .font(.metricSmall.monospacedDigit())
+            .minimumScaleFactor(0.6)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, minHeight: 52)
-            .fieldFrame(focused: focused, error: showsError, fill: isDone ? .tintSoft : .white)
+            .fieldFrame(focused: focused, error: showsError, fill: isDone ? .tintSoft : .field)
             .onTapGesture { focused = true }
     }
 }
 
 extension View {
-    fileprivate func fieldFrame(focused: Bool, error: Bool, fill: Color = .white) -> some View {
-        background(fill, in: .rect(cornerRadius: 12))
-            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(error ? .red : focused ? Color.brand : Color(white: 0.78), lineWidth: focused ? 2 : 1) }
+    fileprivate func fieldFrame(focused: Bool, error: Bool, fill: Color = .field) -> some View {
+        background(fill, in: .rect(cornerRadius: 14))
+            .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(error ? .red : focused ? Color.brand : Color.outline, lineWidth: focused ? 2 : 1) }
             .contentShape(.rect)
     }
 }
@@ -164,7 +189,7 @@ struct Stat: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.subheadline).foregroundStyle(Color.muted)
-            Text(value).font(.title2.bold()).lineLimit(1).minimumScaleFactor(0.6)
+            Text(value).font(.metric).lineLimit(1).minimumScaleFactor(0.6)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -176,33 +201,39 @@ struct ChoiceCards<T: Hashable>: View {
     let title: String
     let options: [T]
     @Binding var selection: T
+    /// Kurze Möglichkeiten passen nebeneinander und sparen Platz.
+    var isSideBySide = false
     let label: (T) -> (title: String, detail: String?)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.subheadline.weight(.medium)).accessibilityAddTraits(.isHeader)
-            ForEach(options, id: \.self) { option in
-                let text = label(option)
-                let isOn = option == selection
-                Button { selection = option } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: isOn ? "checkmark.circle.fill" : "circle").foregroundStyle(isOn ? Color.brand : Color.dot).font(.title3)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(text.title).fontWeight(.medium)
-                            if let detail = text.detail { Text(detail).font(.subheadline).foregroundStyle(Color.muted) }
-                        }
-                        Spacer(minLength: 0)
+            if isSideBySide { AdaptiveRow(spacing: 8) { cards } } else { cards }
+        }
+    }
+
+    private var cards: some View {
+        ForEach(options, id: \.self) { option in
+            let text = label(option)
+            let isOn = option == selection
+            Button { withAnimation(.snappy) { selection = option } } label: {
+                HStack(spacing: 12) {
+                    Image(systemName: isOn ? "checkmark.circle.fill" : "circle").foregroundStyle(isOn ? Color.brand : Color.dot).font(.title3)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(text.title).fontWeight(.medium)
+                        if let detail = text.detail { Text(detail).font(.subheadline).foregroundStyle(Color.muted) }
                     }
-                    .multilineTextAlignment(.leading)
-                    .padding(.horizontal, 14).padding(.vertical, 10)
-                    .frame(minHeight: 48)
-                    .background(isOn ? Color.tintSoft : .white, in: .rect(cornerRadius: 14))
-                    .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(isOn ? Color.brand : Color.hairline) }
-                    .contentShape(.rect)
+                    Spacer(minLength: 0)
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(isOn ? .isSelected : [])
+                .multilineTextAlignment(.leading)
+                .padding(.horizontal, 14).padding(.vertical, 10)
+                .frame(minHeight: 48)
+                .background(isOn ? Color.tintSoft : Color.field, in: .rect(cornerRadius: 14))
+                .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(isOn ? Color.brand : Color.outline, lineWidth: isOn ? 1.5 : 1) }
+                .contentShape(.rect)
             }
+            .buttonStyle(.row)
+            .accessibilityAddTraits(isOn ? .isSelected : [])
         }
     }
 }
@@ -219,13 +250,14 @@ struct ChipRow<T: Hashable>: View {
             HStack(spacing: 8) {
                 ForEach(options, id: \.self) { o in
                     let isOn = o == selection
-                    Button(title(o)) { pick(o) }
-                        .font(.subheadline)
-                        .padding(.horizontal, 14).frame(minHeight: 44)
-                        .foregroundStyle(isOn ? .white : Color.ink)
-                        .background(isOn ? Color.brand : .white, in: .capsule)
-                        .overlay { Capsule().strokeBorder(isOn ? Color.brand : Color(white: 0.78)) }
-                        .buttonStyle(.plain)
+                    Button { withAnimation(.snappy) { pick(o) } } label: {
+                        Text(title(o)).font(.subheadline.weight(isOn ? .semibold : .regular))
+                            .padding(.horizontal, 16).frame(minHeight: 44)
+                            .foregroundStyle(isOn ? Color.onBrand : Color.ink)
+                            .background(isOn ? Color.brand : Color.surface, in: .capsule)
+                            .overlay { Capsule().strokeBorder(isOn ? Color.brand : Color.hairline) }
+                    }
+                        .buttonStyle(.row)
                         .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
             }
@@ -264,7 +296,8 @@ private struct NoticeOverlay: ViewModifier {
                 .font(.subheadline)
                 .foregroundStyle(.white)
                 .padding(.horizontal, 18).frame(minHeight: 48)
-                .background(Color.ink, in: .rect(cornerRadius: 14))
+                .background(Color.toast, in: .rect(cornerRadius: 16))
+                .shadow(color: .black.opacity(0.12), radius: 12, y: 4)
                 .padding(.horizontal, 16).padding(.bottom, 72)
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .task(id: notice.id) {
@@ -292,17 +325,28 @@ extension View {
     }
 }
 
-/// Abschnitt einer Liste mit Überschrift. iOS 18 schreibt sie sonst in Großbuchstaben, iOS 26 nicht.
-struct TitledSection<Content: View>: View {
-    let title: String
+/// Abschnitt einer Liste im Stil der Karten. Die Überschrift bleibt auf iOS 18 wie auf iOS 26 in normaler Schreibweise.
+struct ListSection<Content: View>: View {
+    var title: String?
+    var footer: String?
     @ViewBuilder let content: Content
 
-    init(_ title: String, @ViewBuilder content: () -> Content) {
-        self.title = title
+    init(_ title: String? = nil, footer: String? = nil, @ViewBuilder content: () -> Content) {
+        (self.title, self.footer) = (title, footer)
         self.content = content()
     }
 
     var body: some View {
-        Section { content } header: { Text(title).textCase(nil) }
+        Section { content } header: {
+            if let title { Text(title).font(.headline).foregroundStyle(Color.ink).textCase(nil) }
+        } footer: {
+            if let footer { Text(footer).foregroundStyle(Color.muted) }
+        }
+        .listRowBackground(Color.surface)
     }
+}
+
+extension View {
+    /// Weißer Seitenhintergrund für Listen und Formulare.
+    func pageList() -> some View { scrollContentBackground(.hidden).background(Color.background) }
 }

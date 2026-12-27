@@ -32,14 +32,17 @@ struct WeightChart: View {
                     Label { Text("Messung") } icon: { Circle().fill(Color.dot).frame(width: 7, height: 7) }
                 }
             }
-            .font(.footnote).foregroundStyle(Color.muted).lineLimit(1).minimumScaleFactor(0.8).frame(height: 18)
+            .font(.footnote).foregroundStyle(Color.muted).lineLimit(1).minimumScaleFactor(0.6).frame(minHeight: 18)
 
             Chart {
+                ForEach(shown) { p in
+                    AreaMark(x: .value("Tag", p.date.date()), yStart: .value("Unten", low), yEnd: .value("7-Tage-Schnitt", p.average)).foregroundStyle(areaFill)
+                }
                 ForEach(shown) { p in
                     PointMark(x: .value("Tag", p.date.date()), y: .value("Messung", p.kg)).foregroundStyle(Color.dot).symbolSize(28)
                 }
                 ForEach(shown) { p in
-                    LineMark(x: .value("Tag", p.date.date()), y: .value("7-Tage-Schnitt", p.average)).foregroundStyle(Color.brand).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    LineMark(x: .value("Tag", p.date.date()), y: .value("7-Tage-Schnitt", p.average)).foregroundStyle(Color.brand).lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                 }
                 if let picked { RuleMark(x: .value("Tag", picked.date.date())).foregroundStyle(Color.dot).lineStyle(StrokeStyle(lineWidth: 1)) }
                 if let end = picked ?? shown.last {
@@ -52,6 +55,7 @@ struct WeightChart: View {
             .chartXAxis { dayAxis(from: shown.first?.date, to: shown.last?.date) }
             .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: 5)) { AxisGridLine().foregroundStyle(Color.hairline); AxisValueLabel() } }
             .frame(height: 200)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         }
     }
 }

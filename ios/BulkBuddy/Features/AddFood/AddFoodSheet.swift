@@ -34,25 +34,24 @@ struct AddFoodSheet: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
-                Section {
-                    Button("Eigenes Lebensmittel anlegen", systemImage: "plus") { path = [.ownFood(name: trimmed)] }
-                }
                 quickMeals
                 if trimmed.isEmpty {
                     let recent = recentFoods
                     if recent.isEmpty {
-                        Text("Such zum Beispiel nach „Haferflocken“ oder „Magerquark“. Was du einträgst, erscheint künftig hier.").foregroundStyle(Color.muted)
+                        ListSection { Text("Such zum Beispiel nach „Haferflocken“ oder „Magerquark“. Was du einträgst, erscheint künftig hier.").foregroundStyle(Color.muted) }
                     } else {
-                        TitledSection("Zuletzt gegessen") { ForEach(recent.map(\.food)) { row($0) } }
+                        ListSection("Zuletzt gegessen") { ForEach(recent) { recentRow($0.food, $0.grams) } }
                     }
                 } else if !results.isEmpty {
-                    Section { ForEach(results) { row($0) } }
+                    ListSection { ForEach(results) { row($0) } }
                 } else if searchedFor == trimmed && matchingMeals.isEmpty {
-                    Text("Nichts zu „\(trimmed)“ gefunden. Leg es als eigenes Lebensmittel an.").foregroundStyle(Color.muted)
+                    ListSection { Text("Nichts zu „\(trimmed)“ gefunden. Leg es als eigenes Lebensmittel an.").foregroundStyle(Color.muted) }
+                }
+                ListSection {
+                    Button("Eigenes Lebensmittel anlegen", systemImage: "plus") { path = [.ownFood(name: trimmed)] }
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(Color.background)
+            .pageList()
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Lebensmittel suchen")
             .autocorrectionDisabled()
             .navigationTitle(meal.title)
@@ -77,7 +76,7 @@ struct AddFoodSheet: View {
     /// Ganze Mahlzeiten mit einem Tippen: gespeicherte und die vom Vortag.
     @ViewBuilder private var quickMeals: some View {
         if !matchingMeals.isEmpty || (trimmed.isEmpty && !dayBefore.isEmpty) {
-            TitledSection("Ganze Mahlzeit") {
+            ListSection("Ganze Mahlzeit") {
                 if trimmed.isEmpty && !dayBefore.isEmpty {
                     mealRow("\(meal.title) vom Vortag", dayBefore.map(\.asItem))
                 }
@@ -105,7 +104,7 @@ struct AddFoodSheet: View {
                         .font(.subheadline).foregroundStyle(Color.muted).lineLimit(1)
                 }
                 Spacer(minLength: 8)
-                Image(systemName: "plus.circle.fill").font(.title3).foregroundStyle(Color.brand).accessibilityHidden(true)
+                CircleIcon(symbol: "plus").accessibilityHidden(true)
             }
         }
     }
@@ -121,6 +120,24 @@ struct AddFoodSheet: View {
         }
     }
 
+    /// Das Plus trägt dieselbe Menge wie beim letzten Mal sofort ein, die Zeile selbst öffnet die Mengenwahl.
+    private func recentRow(_ food: Food, _ grams: Double) -> some View {
+        HStack(spacing: 8) {
+            Button { path = [.amount(food)] } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(food.name)
+                    Text("\(Format.whole(grams)) g · \(Format.summary(food.per100.scaled(toGrams: grams)))").font(.subheadline).foregroundStyle(Color.muted)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.row)
+            Button { add(food, grams, meal, food.per100.scaled(toGrams: grams), canUndo: true) } label: { CircleIcon(symbol: "plus") }
+                .buttonStyle(.row)
+                .accessibilityLabel("Sofort eintragen: \(Format.whole(grams)) g \(food.name)")
+        }
+    }
+
     /// Sucht abseits des Haupt-Threads. Ein neuer Buchstabe bricht die alte Suche ab.
     private func search() async {
         let text = trimmed
@@ -133,20 +150,26 @@ struct AddFoodSheet: View {
         (results, searchedFor) = (found, text)
     }
 
+    private struct Recent: Identifiable {
+        let food: Food
+        let grams: Double
+        var id: String { food.id }
+    }
+
     /// Jedes zuletzt gegessene Lebensmittel einmal, mit der letzten Menge.
-    private var recentFoods: [(food: Food, grams: Double)] {
+    private var recentFoods: [Recent] {
         var seen = Set<String>()
         let own = Dictionary(ownFoods.map { ($0.id, $0.food) }, uniquingKeysWith: { a, _ in a })
         return latest.compactMap { e in
             guard seen.count < 15, let food = app.catalog?.foodByID[e.foodID] ?? own[e.foodID], seen.insert(e.foodID).inserted else { return nil }
-            return (food, e.grams)
+            return Recent(food: food, grams: e.grams)
         }
     }
 
-    private func add(_ food: Food, _ grams: Double, _ meal: Meal, _ nutrients: Nutrients) {
-        let saved = app.write(context) { context.insert(EntryRecord(day: day, meal: meal, foodID: food.id, name: food.name, grams: grams, nutrients: nutrients)) }
-        guard saved else { return }
+    private func add(_ food: Food, _ grams: Double, _ meal: Meal, _ nutrients: Nutrients, canUndo: Bool = false) {
+        let entry = EntryRecord(day: day, meal: meal, foodID: food.id, name: food.name, grams: grams, nutrients: nutrients)
+        guard app.write(context, { context.insert(entry) }) else { return }
         dismiss()
-        app.show("\(food.name) eingetragen")
+        app.show("\(food.name) eingetragen", undo: canUndo ? { app.write(context) { context.delete(entry) } } : nil)
     }
 }

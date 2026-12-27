@@ -38,11 +38,15 @@ jobs:
           - name: iOS 26 · Start, Vorschläge, Gewicht, Profil
             device: iPhone 17
             runtime: iOS-26
-            tests: -only-testing:BulkBuddyUITests -skip-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch -skip-testing:BulkBuddyUITests/WalkthroughTests/testTrainingFromStartToStatistics -skip-testing:BulkBuddyUITests/WalkthroughTests/testOwnExerciseAndPlan -skip-testing:BulkBuddyUITests/WalkthroughTests/testRearrangeAndDiscardWorkout -skip-testing:BulkBuddyUITests/WalkthroughTests/testEditAndDeletePastWorkout
+            tests: -only-testing:BulkBuddyUITests -skip-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch -skip-testing:BulkBuddyUITests/WalkthroughTests/testTrainingFromStartToStatistics -skip-testing:BulkBuddyUITests/WalkthroughTests/testOwnExerciseAndPlan -skip-testing:BulkBuddyUITests/WalkthroughTests/testRearrangeAndDiscardWorkout -skip-testing:BulkBuddyUITests/WalkthroughTests/testEditAndDeletePastWorkout -skip-testing:BulkBuddyUITests/WalkthroughTests/testDarkMode -skip-testing:BulkBuddyUITests/WalkthroughTests/testLargeText
           - name: iOS 26 · Datenbank und Tagebuch
             device: iPhone 17
             runtime: iOS-26
             tests: -only-testing:BulkBuddyTests -only-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch
+          - name: iOS 26, großes iPhone · Dunkel und große Schrift
+            device: iPhone 17 Pro Max
+            runtime: iOS-26
+            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testDarkMode -only-testing:BulkBuddyUITests/WalkthroughTests/testLargeText
     steps: &schritte
       - uses: actions/checkout@v7
       - run: tools/xcodegen.sh
@@ -101,5 +105,9 @@ jobs:
           - name: iOS 18, kleines iPhone · Start, Vorschläge, Gewicht, Profil
             device: iPhone SE (3rd generation)
             runtime: iOS-18
-            tests: -only-testing:BulkBuddyUITests -skip-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch -skip-testing:BulkBuddyUITests/WalkthroughTests/testTrainingFromStartToStatistics -skip-testing:BulkBuddyUITests/WalkthroughTests/testOwnExerciseAndPlan -skip-testing:BulkBuddyUITests/WalkthroughTests/testRearrangeAndDiscardWorkout -skip-testing:BulkBuddyUITests/WalkthroughTests/testEditAndDeletePastWorkout
+            tests: -only-testing:BulkBuddyUITests -skip-testing:BulkBuddyUITests/WalkthroughTests/testDiaryFromSearchToUndoAndRelaunch -skip-testing:BulkBuddyUITests/WalkthroughTests/testTrainingFromStartToStatistics -skip-testing:BulkBuddyUITests/WalkthroughTests/testOwnExerciseAndPlan -skip-testing:BulkBuddyUITests/WalkthroughTests/testRearrangeAndDiscardWorkout -skip-testing:BulkBuddyUITests/WalkthroughTests/testEditAndDeletePastWorkout -skip-testing:BulkBuddyUITests/WalkthroughTests/testDarkMode -skip-testing:BulkBuddyUITests/WalkthroughTests/testLargeText
+          - name: iOS 18, kleines iPhone · Dunkel und große Schrift
+            device: iPhone SE (3rd generation)
+            runtime: iOS-18
+            tests: -only-testing:BulkBuddyUITests/WalkthroughTests/testDarkMode -only-testing:BulkBuddyUITests/WalkthroughTests/testLargeText
     steps: *schritte

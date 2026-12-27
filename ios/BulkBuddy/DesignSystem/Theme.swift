@@ -1,23 +1,52 @@
 import SwiftUI
 
+/// Alle Farben liegen im Asset-Katalog, jeweils für Hell und Dunkel.
 extension Color {
-    static let brand = Color(red: 0x16 / 255, green: 0x79 / 255, blue: 0x4C / 255)
-    static let brandDark = Color(red: 0x10 / 255, green: 0x61 / 255, blue: 0x3C / 255)
-    static let tintSoft = Color(red: 0xE2 / 255, green: 0xF1 / 255, blue: 0xE9 / 255)
-    static let background = Color(red: 0xF4 / 255, green: 0xF6 / 255, blue: 0xF4 / 255)
-    static let ink = Color(red: 0x12 / 255, green: 0x18 / 255, blue: 0x15 / 255)
-    static let muted = Color(red: 0x59 / 255, green: 0x64 / 255, blue: 0x5E / 255)
-    static let hairline = Color(red: 0xE4 / 255, green: 0xE9 / 255, blue: 0xE6 / 255)
-    static let noteBackground = Color(red: 0xFD / 255, green: 0xF3 / 255, blue: 0xDC / 255)
-    static let noteText = Color(red: 0x6A / 255, green: 0x4A / 255, blue: 0)
-    static let dot = Color(red: 0x93 / 255, green: 0xA0 / 255, blue: 0x9A / 255)
+    static let brand = Color("Brand")
+    /// Grüner Text und grüne Symbole, kräftiger als `brand`
+    static let brandText = Color("BrandText")
+    /// Text auf grünen Flächen
+    static let onBrand = Color("OnBrand")
+    static let tintSoft = Color("TintSoft")
+    static let background = Color("Background")
+    /// Karten und Listenzeilen
+    static let surface = Color("Surface")
+    /// Eingabefelder und Knöpfe auf Karten
+    static let field = Color("Field")
+    static let outline = Color("Outline")
+    static let ink = Color("Ink")
+    static let muted = Color("Muted")
+    static let hairline = Color("Hairline")
+    static let dot = Color("Dot")
+    static let noteBackground = Color("NoteBackground")
+    static let noteText = Color("NoteText")
+    static let toast = Color("Toast")
+}
+
+/// Jeder Makronährstoff hat überall dieselbe Farbe. Der Name steht immer daneben.
+enum Macro: CaseIterable {
+    case protein, carbs, fat
+
+    var title: String { switch self { case .protein: "Protein"; case .carbs: "Kohlenhydrate"; case .fat: "Fett" } }
+    var color: Color { switch self { case .protein: Color("Protein"); case .carbs: Color("Carbs"); case .fat: Color("Fat") } }
+}
+
+/// Zahlen in runder, kräftiger Schrift. Alle wachsen mit der eingestellten Textgröße.
+extension Font {
+    static let metric = Font.system(.title2, design: .rounded, weight: .bold)
+    static let metricSmall = Font.system(.title3, design: .rounded, weight: .bold)
+}
+
+enum Space {
+    static let page: CGFloat = 16
+    static let cards: CGFloat = 12
 }
 
 extension View {
     func card(padding: CGFloat = 18) -> some View {
         self.padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.white, in: .rect(cornerRadius: 20))
+            .background(Color.surface, in: .rect(cornerRadius: 22))
     }
 
     /// Gelber Hinweis, kein Alarm.
@@ -26,7 +55,14 @@ extension View {
             .foregroundStyle(Color.noteText)
             .padding(.horizontal, 14).padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.noteBackground, in: .rect(cornerRadius: 12))
+            .background(Color.noteBackground, in: .rect(cornerRadius: 14))
+    }
+
+    /// Hauptknopf fest am unteren Rand: immer mit dem Daumen erreichbar, auch bei offener Tastatur.
+    func bottomAction(@ViewBuilder _ action: () -> some View) -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            action().padding(.horizontal, Space.page).padding(.vertical, 10).background(.bar)
+        }
     }
 }
 
@@ -38,17 +74,66 @@ struct BigButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.semibold))
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .foregroundStyle(filled ? .white : Color.brandDark)
-            .background(filled ? Color.brand : Color.tintSoft, in: .rect(cornerRadius: 14))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.snappy(duration: 0.15), value: configuration.isPressed)
-            .contentShape(.rect(cornerRadius: 14))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .foregroundStyle(filled ? Color.onBrand : Color.brandText)
+            .background(filled ? Color.brand : Color.tintSoft, in: .rect(cornerRadius: 16))
+            .opacity(isEnabled ? 1 : 0.4)
+            .modifier(Pressed(isPressed: configuration.isPressed))
+            .contentShape(.rect(cornerRadius: 16))
+    }
+}
+
+/// Zeilen und Karten, die beim Antippen leicht nachgeben.
+struct RowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.contentShape(.rect).modifier(Pressed(isPressed: configuration.isPressed))
+    }
+}
+
+/// Textknopf in voller Breite. Die ganze Zeile reagiert, nicht nur der Text.
+struct LinkButtonStyle: ButtonStyle {
+    var alignment = Alignment.center
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold)).foregroundStyle(configuration.role == .destructive ? Color.red : Color.brandText)
+            .frame(maxWidth: .infinity, minHeight: 48, alignment: alignment).contentShape(.rect)
+            .modifier(Pressed(isPressed: configuration.isPressed))
+    }
+}
+
+/// Kleiner gefüllter Knopf in einer Karte.
+struct PillButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold)).foregroundStyle(Color.onBrand).lineLimit(1)
+            .padding(.horizontal, 16).frame(minHeight: 44).background(Color.brand, in: .capsule).contentShape(.capsule)
+            .modifier(Pressed(isPressed: configuration.isPressed))
+    }
+}
+
+private struct Pressed: ViewModifier {
+    let isPressed: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content.opacity(isPressed ? 0.75 : 1).scaleEffect(isPressed && !reduceMotion ? 0.98 : 1).animation(.snappy(duration: 0.15), value: isPressed)
     }
 }
 
 extension ButtonStyle where Self == BigButtonStyle {
     static var big: BigButtonStyle { BigButtonStyle() }
     static var soft: BigButtonStyle { BigButtonStyle(filled: false) }
+}
+extension ButtonStyle where Self == LinkButtonStyle {
+    static var textLink: LinkButtonStyle { LinkButtonStyle() }
+    static var textLinkLeading: LinkButtonStyle { LinkButtonStyle(alignment: .leading) }
+}
+extension ButtonStyle where Self == PillButtonStyle {
+    static var pill: PillButtonStyle { PillButtonStyle() }
+}
+extension ButtonStyle where Self == RowButtonStyle {
+    static var row: RowButtonStyle { RowButtonStyle() }
 }

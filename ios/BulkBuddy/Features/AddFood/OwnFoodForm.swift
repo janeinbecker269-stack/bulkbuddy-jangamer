@@ -34,15 +34,15 @@ struct OwnFoodForm: View {
                     TextField("z. B. Whey Schoko", text: $name)
                         .accessibilityLabel("Name")
                         .padding(.horizontal, 12).frame(minHeight: 48)
-                        .background(.white, in: .rect(cornerRadius: 12))
-                        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color(white: 0.78)) }
+                        .background(Color.field, in: .rect(cornerRadius: 14))
+                        .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Color.outline) }
                 }
                 Text("Werte **pro 100 g**, wie sie auf der Packung stehen.").font(.subheadline).foregroundStyle(Color.muted)
-                HStack(alignment: .top, spacing: 12) {
+                AdaptiveRow {
                     NumberField(title: "Kalorien", unit: "kcal", value: $kcal, range: 0...1000)
                     NumberField(title: "Protein", unit: "g", value: $p, range: 0...100)
                 }
-                HStack(alignment: .top, spacing: 12) {
+                AdaptiveRow {
                     NumberField(title: "Kohlenhydrate", unit: "g", value: $c, range: 0...100)
                     NumberField(title: "Fett", unit: "g", value: $f, range: 0...100)
                 }
@@ -51,7 +51,7 @@ struct OwnFoodForm: View {
                     .buttonStyle(.big)
                     .disabled(title.isEmpty || nutrients == nil)
             }
-            .padding(16)
+            .padding(Space.page)
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Color.background)

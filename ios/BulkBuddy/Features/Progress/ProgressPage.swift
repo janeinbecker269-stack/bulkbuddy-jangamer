@@ -16,7 +16,7 @@ struct ProgressPage: View {
         let points = WeightTrend.points(values)
         NavigationStack {
             ScrollView {
-                VStack(spacing: 14) {
+                VStack(spacing: Space.cards) {
                     Picker("Bereich", selection: $showsTraining) { Text("Gewicht").tag(false); Text("Training").tag(true) }.pickerStyle(.segmented)
                     if showsTraining {
                         TrainingStats(weights: points)
@@ -28,7 +28,7 @@ struct ProgressPage: View {
                         }
                     }
                 }
-                .padding(16)
+                .padding(Space.page)
             }
             .scrollDismissesKeyboard(.interactively)
             .background(Color.background)
@@ -39,18 +39,20 @@ struct ProgressPage: View {
     }
 
     private func entry(last: TrendPoint?) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
-            NumberField(title: "Gewicht", unit: "kg", value: $kg, range: 35...250)
-            DatePicker("Tag", selection: $date, in: ...Date.now, displayedComponents: .date)
-            Button("Speichern") {
-                guard let kg else { return }
-                if app.write(context, { try context.setWeight(kg, on: Day(date)) }) {
-                    app.show("\(Format.kg(kg)) kg gespeichert")
-                    self.kg = nil
-                    date = .now
+        VStack(alignment: .leading, spacing: 12) {
+            DatePicker("Neue Messung", selection: $date, in: ...Date.now, displayedComponents: .date).font(.headline)
+            AdaptiveRow(alignment: .bottom) {
+                NumberField(title: "Gewicht", unit: "kg", value: $kg, range: 35...250)
+                Button("Speichern") {
+                    guard let kg else { return }
+                    if app.write(context, { try context.setWeight(kg, on: Day(date)) }) {
+                        app.show("\(Format.kg(kg)) kg gespeichert")
+                        self.kg = nil
+                        date = .now
+                    }
                 }
+                .buttonStyle(.big).disabled(kg == nil)
             }
-            .buttonStyle(.big).disabled(kg == nil)
         }
         .card()
     }
@@ -58,7 +60,7 @@ struct ProgressPage: View {
     private func trend(_ points: [TrendPoint], last: TrendPoint, rate: Double?) -> some View {
         let gain = WeightTrend.sensibleGain(kg: last.average)
         return VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top) {
+            AdaptiveRow {
                 Stat(title: "7-Tage-Schnitt", value: "\(Format.kg(last.average)) kg")
                 Stat(title: "Tempo pro Woche", value: rate.map { "\(Format.signed($0)) kg" } ?? "–")
             }
@@ -81,12 +83,12 @@ struct ProgressPage: View {
             ForEach(points.reversed().prefix(showsAll ? .max : 7)) { p in
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(Format.kg(p.kg)) kg")
+                        Text("\(Format.kg(p.kg)) kg").fontWeight(.semibold).monospacedDigit()
                         Text(Format.day(p.date)).font(.subheadline).foregroundStyle(Color.muted)
                     }
                     Spacer()
-                    Button("Löschen", role: .destructive) { remove(p) }
-                        .font(.subheadline).frame(minHeight: 44)
+                    Button { remove(p) } label: { Image(systemName: "trash").foregroundStyle(Color.muted).frame(width: 44, height: 44) }
+                        .buttonStyle(.row)
                         .accessibilityLabel("Eintrag vom \(Format.day(p.date)) löschen")
                 }
                 .padding(.vertical, 4)
@@ -94,7 +96,7 @@ struct ProgressPage: View {
             }
             if points.count > 7 {
                 Button(showsAll ? "Weniger zeigen" : "Alle \(points.count) zeigen") { withAnimation { showsAll.toggle() } }
-                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .buttonStyle(.textLink)
             }
         }
         .card()

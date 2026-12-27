@@ -17,27 +17,40 @@ struct ProfileView: View {
         let isOld = lastBackup.map { Day.today.number - $0.number > 14 } ?? true
         NavigationStack {
             List {
-                TitledSection("Dein Tagesziel") {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("\(Format.whole(goal.kcal)) kcal").font(.title2.bold())
-                        Text("\(Format.whole(goal.p)) g Protein · \(Format.whole(goal.c)) g Kohlenhydrate · \(Format.whole(goal.f)) g Fett").font(.subheadline).foregroundStyle(Color.muted)
+                ListSection("Dein Tagesziel") {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("\(Format.whole(goal.kcal)) kcal").font(.system(.largeTitle, design: .rounded, weight: .bold))
+                        AdaptiveRow {
+                            ForEach(Macro.allCases, id: \.self) { m in
+                                VStack(alignment: .leading, spacing: 2) {
+                                    HStack(spacing: 6) {
+                                        Circle().fill(m.color).frame(width: 8, height: 8)
+                                        Text(m.title).font(.footnote).foregroundStyle(Color.muted)
+                                    }
+                                    Text("\(Format.whole(goal.grams(m))) g").font(.metricSmall)
+                                }
+                                .lineLimit(1).minimumScaleFactor(0.7)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .accessibilityElement(children: .combine)
+                            }
+                        }
                     }
-                    NavigationLink("Neu berechnen") { RecalculateView() }
-                    NavigationLink("Selbst festlegen") { ManualGoalView(goal: goal) }
+                    .padding(.vertical, 6)
+                    NavigationLink { RecalculateView() } label: { Label("Neu berechnen", systemImage: "function") }
+                    NavigationLink { ManualGoalView(goal: goal) } label: { Label("Selbst festlegen", systemImage: "slider.horizontal.3") }
                 }
-                Section {
-                    NavigationLink { OwnFoodsView() } label: { LabeledContent("Eigene Lebensmittel", value: "\(ownFoods.count)") }
-                }
-                TitledSection("Deine Daten") {
+                ListSection("Deine Daten") {
+                    NavigationLink { OwnFoodsView() } label: { LabeledContent { Text("\(ownFoods.count)") } label: { Label("Eigene Lebensmittel", systemImage: "fork.knife") } }
                     NavigationLink { BackupView() } label: {
-                        LabeledContent("Backup") { Text(lastBackup.map { Format.day($0) } ?? "Noch keins").foregroundStyle(isOld ? Color.noteText : Color.muted) }
+                        LabeledContent { Text(lastBackup.map { Format.day($0) } ?? "Noch keins").foregroundStyle(isOld ? Color.noteText : Color.muted) } label: { Label("Backup", systemImage: "externaldrive") }
                     }
-                    NavigationLink("Quellen und Datenschutz") { SourcesView() }
-                    Button("Alle Daten löschen", role: .destructive) { asksDelete = true }.foregroundStyle(.red)
+                    NavigationLink { SourcesView() } label: { Label("Quellen und Datenschutz", systemImage: "hand.raised") }
+                }
+                ListSection {
+                    Button("Alle Daten löschen", systemImage: "trash", role: .destructive) { asksDelete = true }.foregroundStyle(.red)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(Color.background)
+            .pageList()
             .navigationTitle("Profil")
             .confirmationDialog("Wirklich alle Daten auf diesem iPhone löschen?", isPresented: $asksDelete, titleVisibility: .visible) {
                 Button("Alles löschen", role: .destructive) { if app.write(context, { try context.deleteEverything() }) { training.reload() } }
@@ -65,7 +78,7 @@ private struct RecalculateView: View {
                 }
                 if saved { app.show("Neues Ziel: \(Format.whole(targets.kcal)) kcal"); dismiss() }
             }
-            .padding(16)
+            .padding(Space.page)
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Color.background)
@@ -88,7 +101,7 @@ private struct ManualGoalView: View {
                 }
                 .card()
             }
-            .padding(16)
+            .padding(Space.page)
         }
         .background(Color.background)
         .navigationTitle("Ziel festlegen").navigationBarTitleDisplayMode(.inline)
@@ -103,24 +116,27 @@ private struct OwnFoodsView: View {
 
     var body: some View {
         List {
-            ForEach(foods) { food in
-                Button { editing = food } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(food.name)
-                        Text("\(Format.summary(food.per100)) pro 100 g").font(.subheadline).foregroundStyle(Color.muted)
+            if !foods.isEmpty {
+                ListSection {
+                    ForEach(foods) { food in
+                        Button { editing = food } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(food.name)
+                                Text("\(Format.summary(food.per100)) pro 100 g").font(.subheadline).foregroundStyle(Color.muted)
+                            }
+                        }
+                    }
+                    .onDelete { offsets in
+                        let victims = offsets.map { foods[$0] }
+                        app.write(context) { victims.forEach(context.delete) }
                     }
                 }
-            }
-            .onDelete { offsets in
-                let victims = offsets.map { foods[$0] }
-                app.write(context) { victims.forEach(context.delete) }
             }
         }
         .overlay {
             if foods.isEmpty { ContentUnavailableView("Noch keine", systemImage: "fork.knife", description: Text("Hier erscheinen Lebensmittel, die du selbst anlegst.")) }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.background)
+        .pageList()
         .navigationTitle("Eigene Lebensmittel").navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $editing) { food in
             OwnFoodForm(name: food.name, per100: food.per100, submit: "Speichern") { name, per100 in
@@ -137,24 +153,23 @@ private struct OwnFoodsView: View {
 private struct SourcesView: View {
     var body: some View {
         List {
-            TitledSection("Datenschutz") {
+            ListSection("Datenschutz") {
                 Text("Alles, was du einträgst, bleibt auf diesem iPhone. Es gibt kein Konto, keine Werbung und keine Auswertung. Diese Version stellt keine Verbindung ins Internet her.")
             }
-            TitledSection("Nährwerte") {
+            ListSection("Nährwerte") {
                 Text("Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0. Karlsruhe. DOI 10.25826/Data20251217-134202-0. Änderungen: auf vier Nährwerte gekürzt, gerundet, Spuren als 0 gewertet, häufige Lebensmittel umbenannt.")
                 Link("Zur Quelle", destination: URL(string: "https://doi.org/10.25826/Data20251217-134202-0")!)
                 Link("Lizenz CC BY 4.0", destination: URL(string: "https://creativecommons.org/licenses/by/4.0/deed.de")!)
                 Text("Portionsgewichte wie „1 Scheibe“ sind eigene, gerundete Richtwerte. Wiegen ist genauer.")
             }
-            TitledSection("Kalorienziel") {
+            ListSection("Kalorienziel") {
                 Text("Grundumsatz nach Mifflin-St Jeor mal Aktivitätsfaktor, plus 10 oder 15 % zum Zunehmen. Protein: 1,8 g pro kg Körpergewicht, Fett: 0,9 g pro kg, der Rest sind Kohlenhydrate. Das sind Schätzwerte für gesunde Erwachsene und kein ärztlicher Rat.")
             }
-            TitledSection("Training") {
+            ListSection("Training") {
                 Text("Das geschätzte Maximum (1RM) rechnet nach der Formel von Epley: Gewicht mal (1 + Wiederholungen durch 30), nur bis 12 Wiederholungen. Vorschläge folgen der doppelten Progression: erst mehr Wiederholungen, dann mehr Gewicht. Beides sind Schätzwerte. Bei Schmerzen hör auf und lass dir die Technik zeigen.")
             }
         }
-        .scrollContentBackground(.hidden)
-        .background(Color.background)
+        .pageList()
         .navigationTitle("Quellen und Datenschutz").navigationBarTitleDisplayMode(.inline)
     }
 }

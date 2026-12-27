@@ -31,10 +31,10 @@ struct BodyForm: View {
     }
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: Space.cards) {
             VStack(alignment: .leading, spacing: 16) {
-                ChoiceCards(title: "Geschlecht (für die Formel)", options: Sex.allCases, selection: $sex) { ($0.title, nil) }
-                HStack(alignment: .top, spacing: 10) {
+                ChoiceCards(title: "Geschlecht (für die Formel)", options: Sex.allCases, selection: $sex, isSideBySide: true) { ($0.title, nil) }
+                AdaptiveRow(spacing: 10) {
                     NumberField(title: "Geburtsjahr", value: $birthYear, range: Double(year - 90)...Double(year - GoalCalculator.minimumAge))
                     NumberField(title: "Größe", unit: "cm", value: $height, range: 120...230)
                     NumberField(title: "Gewicht", unit: "kg", value: $kg, range: 35...250)
@@ -80,7 +80,7 @@ struct GoalForm: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             NumberField(title: "Kalorien", unit: "kcal", value: $kcal, range: 1200...8000)
-            HStack(alignment: .top, spacing: 10) {
+            AdaptiveRow(spacing: 10) {
                 NumberField(title: "Protein", unit: "g", value: $p, range: 20...400)
                 NumberField(title: "Kohlenh.", unit: "g", value: $c, range: 0...1500)
                 NumberField(title: "Fett", unit: "g", value: $f, range: 20...400)

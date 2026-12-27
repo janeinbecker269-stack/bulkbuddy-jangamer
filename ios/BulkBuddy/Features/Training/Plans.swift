@@ -12,12 +12,10 @@ struct PlanRow: View {
             NavigationLink { PlanDetail(plan: plan, isTemplate: isTemplate) } label: {
                 LinkRow(title: plan.name, detail: plan.hint ?? Format.count(plan.exercises.count, "Übung", "Übungen"))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.row)
             if training.active == nil {
-                Button { training.start(plan) } label: {
-                    Image(systemName: "play.fill").font(.footnote).foregroundStyle(Color.brandDark)
-                        .frame(width: 44, height: 44).background(Color.tintSoft, in: .circle)
-                }
+                Button { training.start(plan) } label: { CircleIcon(symbol: "play") }
+                    .buttonStyle(.row)
                 .accessibilityLabel("\(plan.name) starten")
             }
         }
@@ -36,28 +34,28 @@ private struct PlanDetail: View {
         // Nach dem Bearbeiten den gespeicherten Stand zeigen.
         let plan = isTemplate ? plan : training.plans.first { $0.id == self.plan.id } ?? self.plan
         ScrollView {
-            VStack(spacing: 14) {
-                Button("Training starten") { training.start(plan) }.buttonStyle(.big).disabled(training.active != nil || plan.exercises.isEmpty)
+            VStack(spacing: Space.cards) {
                 if training.active != nil { Text("Beende zuerst dein laufendes Training.").note() }
                 VStack(spacing: 0) {
                     ForEach(Array(plan.exercises.enumerated()), id: \.offset) { i, x in
                         NavigationLink { ExerciseDetail(id: x.exerciseId, name: x.name, kind: x.kind) } label: {
                             LinkRow(title: x.name, detail: (training.exercise(x.exerciseId).map { "\($0.muscle.rawValue) · " } ?? "") + x.target)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.row)
                         if i < plan.exercises.count - 1 { Divider() }
                     }
                     if plan.exercises.isEmpty { Text("Noch keine Übungen").foregroundStyle(Color.muted).frame(minHeight: 48) }
                 }
-                .card(padding: 10)
+                .card(padding: 14)
                 Button(isTemplate ? "Kopieren und anpassen" : "Bearbeiten") {
                     editing = isTemplate ? TrainingPlan(id: UUID().uuidString, name: plan.name, exercises: plan.exercises) : plan
                 }
                 .buttonStyle(.soft)
-                if !isTemplate { Button("Plan löschen", role: .destructive) { asksDelete = true }.foregroundStyle(.red).frame(minHeight: 44) }
+                if !isTemplate { Button("Plan löschen", role: .destructive) { asksDelete = true }.buttonStyle(.textLink) }
             }
-            .padding(16)
+            .padding(Space.page)
         }
+        .bottomAction { Button("Training starten") { training.start(plan) }.buttonStyle(.big).disabled(training.active != nil || plan.exercises.isEmpty) }
         .foregroundStyle(Color.ink)
         .background(Color.background)
         .navigationTitle(plan.name).navigationBarTitleDisplayMode(.inline)
@@ -89,24 +87,23 @@ struct PlanEditor: View {
     var body: some View {
         NavigationStack {
             List {
-                Section { TextField("Name, z. B. Push", text: $plan.name).accessibilityLabel("Name des Plans").submitLabel(.done) }
-                Section {
+                ListSection { TextField("Name, z. B. Push", text: $plan.name).accessibilityLabel("Name des Plans").submitLabel(.done) }
+                ListSection("Übungen", footer: plan.exercises.count > 1 ? "Halte eine Übung gedrückt, um sie zu verschieben. Nach links wischen entfernt sie." : nil) {
                     ForEach($plan.exercises, id: \.exerciseId) { $item in PlanItemRow(item: $item) }
                         .onMove { plan.exercises.move(fromOffsets: $0, toOffset: $1) }
                         .onDelete { plan.exercises.remove(atOffsets: $0) }
                     Button("Übung hinzufügen", systemImage: "plus") { isPicking = true }
-                } header: { Text("Übungen").textCase(nil) } footer: {
-                    if plan.exercises.count > 1 { Text("Halte eine Übung gedrückt, um sie zu verschieben. Nach links wischen entfernt sie.") }
                 }
                 if plan.exercises.count > 1 {
-                    Button("Nach Muskelgruppe sortieren", systemImage: "arrow.up.arrow.down") {
-                        withAnimation { plan.sortByMuscle { training.exercise($0)?.muscle } }
+                    ListSection {
+                        Button("Nach Muskelgruppe sortieren", systemImage: "arrow.up.arrow.down") {
+                            withAnimation { plan.sortByMuscle { training.exercise($0)?.muscle } }
+                        }
                     }
                 }
             }
             .scrollDismissesKeyboard(.immediately)
-            .scrollContentBackground(.hidden)
-            .background(Color.background)
+            .pageList()
             .navigationTitle(training.plans.contains { $0.id == plan.id } ? "Plan bearbeiten" : "Neuer Plan").navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } }

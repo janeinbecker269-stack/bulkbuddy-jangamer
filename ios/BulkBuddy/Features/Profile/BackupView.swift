@@ -32,7 +32,7 @@ struct BackupView: View {
                 .buttonStyle(.big)
                 BackupImportButton(title: "Backup einspielen")
             }
-            .padding(16)
+            .padding(Space.page)
         }
         .background(Color.background)
         .navigationTitle("Backup").navigationBarTitleDisplayMode(.inline)

@@ -11,23 +11,23 @@ struct TrainingStats: View {
     var body: some View {
         let log = training.log
         if log.workouts.isEmpty {
-            VStack(spacing: 14) {
+            VStack(spacing: Space.cards) {
                 ContentUnavailableView("Noch keine Trainings", systemImage: "dumbbell", description: Text("Nach deinem ersten Training siehst du hier Volumen, Trainingstage und Rekorde."))
                 Button("Zum Training") { app.tab = .training }.buttonStyle(.big)
             }
             .card()
         } else {
-            VStack(spacing: 14) {
-                HStack(alignment: .top) {
+            VStack(spacing: Space.cards) {
+                AdaptiveRow {
                     Stat(title: "Pro Woche", value: log.daysPerWeek(until: .today).map { "\(Format.decimal($0)) Tage" } ?? "–")
                     Stat(title: "Dieser Monat", value: Format.count(log.months(1, until: .today).last?.days ?? 0, "Tag", "Tage"))
                     Stat(title: "Gesamt", value: "\(log.workouts.count)")
                 }
                 .card()
+                Records(log: log)
                 WeekVolume(log: log)
                 MonthDays(log: log)
                 if weights.count >= 2 { TrainingAndWeight(log: log, weights: weights) }
-                Records(log: log)
             }
         }
     }
@@ -44,7 +44,7 @@ private struct WeekVolume: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Volumen pro Woche").font(.headline)
             Text(picked.map { "Woche ab \(Format.shortDay($0.start)): \(Format.whole($0.volume)) kg · \(Format.count($0.days, "Trainingstag", "Trainingstage"))" } ?? "Gewicht mal Wiederholungen in kg")
-                .font(.footnote).foregroundStyle(Color.muted).lineLimit(1).minimumScaleFactor(0.8).frame(height: 18)
+                .font(.footnote).foregroundStyle(Color.muted).lineLimit(1).minimumScaleFactor(0.6).frame(minHeight: 18)
             BarChart(bars: weeks.map { .init(start: $0.start, value: $0.volume) }, unit: .weekOfYear, label: "Volumen", selected: $selected)
             Picker("Zeitraum", selection: $count) { Text("12 Wochen").tag(12); Text("6 Monate").tag(26); Text("1 Jahr").tag(52) }.pickerStyle(.segmented)
         }
@@ -61,7 +61,7 @@ private struct MonthDays: View {
         let picked = selected.flatMap { s in months.first { $0.start == Day(s).monthStart } }
         VStack(alignment: .leading, spacing: 10) {
             Text("Trainingstage pro Monat").font(.headline)
-            Text(picked.map { "\(Format.month($0.start)): \(Format.count($0.days, "Tag", "Tage"))" } ?? "Letzte 12 Monate").font(.footnote).foregroundStyle(Color.muted).frame(height: 18)
+            Text(picked.map { "\(Format.month($0.start)): \(Format.count($0.days, "Tag", "Tage"))" } ?? "Letzte 12 Monate").font(.footnote).foregroundStyle(Color.muted).frame(minHeight: 18)
             BarChart(bars: months.map { .init(start: $0.start, value: Double($0.days)) }, unit: .month, label: "Tage", height: 150, selected: $selected)
         }
         .card()
@@ -86,7 +86,7 @@ private struct TrainingAndWeight: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Training und Körpergewicht").font(.headline)
                 Text(week.map { "Woche ab \(Format.shortDay($0)): \(Format.whole(pickedWeek?.volume ?? 0)) kg Volumen\(pickedWeight.map { ", Gewicht \(Format.kg($0.average)) kg" } ?? "")" } ?? "Letzte 12 Wochen")
-                    .font(.footnote).foregroundStyle(Color.muted).lineLimit(1).minimumScaleFactor(0.7).frame(height: 18)
+                    .font(.footnote).foregroundStyle(Color.muted).lineLimit(1).minimumScaleFactor(0.6).frame(minHeight: 18)
                 Text("Volumen pro Woche in kg").font(.subheadline.weight(.medium))
                 BarChart(bars: weeks.map { .init(start: $0.start, value: $0.volume) }, unit: .weekOfYear, label: "Volumen", height: 110, domain: domain, selected: $selected)
                 Text("Körpergewicht in kg, 7-Tage-Schnitt").font(.subheadline.weight(.medium)).padding(.top, 6)
@@ -103,7 +103,7 @@ private struct TrainingAndWeight: View {
         let low = (values.min()! - 0.3).rounded(.down), high = (values.max()! + 0.3).rounded(.up)
         return Chart {
             ForEach(shown) { p in
-                LineMark(x: .value("Tag", p.date.date()), y: .value("Gewicht", p.average)).foregroundStyle(Color.brand).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                LineMark(x: .value("Tag", p.date.date()), y: .value("Gewicht", p.average)).foregroundStyle(Color.brand).lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
             }
             if let selected, domain.contains(selected) { RuleMark(x: .value("Tag", selected)).foregroundStyle(Color.dot).lineStyle(StrokeStyle(lineWidth: 1)) }
         }
@@ -113,6 +113,7 @@ private struct TrainingAndWeight: View {
         .chartXAxis { dayAxis(from: Day(domain.lowerBound), to: Day(domain.upperBound)) }
         .chartYAxis { valueAxis() }
         .frame(height: 110)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }
 
@@ -124,12 +125,12 @@ private struct Records: View {
         let all = log.bestSets
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle("Persönliche Rekorde")
-            ForEach(all.prefix(showsAll ? .max : 5)) { r in
-                NavigationLink { ExerciseDetail(id: r.exerciseID, name: r.name, kind: r.kind) } label: { LinkRow(title: r.name, detail: "\(r.set.text(r.kind)) · \(Format.day(r.date))", symbol: "trophy") }.buttonStyle(.plain)
-                Divider()
+            ForEach(all.prefix(showsAll ? .max : 3)) { r in
+                RecordRow(record: r)
+                if r.id != all.last?.id { Divider().padding(.leading, 52) }
             }
-            if all.count > 5 { Button(showsAll ? "Weniger zeigen" : "Alle \(all.count) zeigen") { withAnimation { showsAll.toggle() } }.frame(maxWidth: .infinity, minHeight: 48) }
+            if all.count > 3 { Button(showsAll ? "Weniger zeigen" : "Alle \(all.count) zeigen") { withAnimation { showsAll.toggle() } }.buttonStyle(.textLink) }
         }
-        .card(padding: 10)
+        .card(padding: 14)
     }
 }

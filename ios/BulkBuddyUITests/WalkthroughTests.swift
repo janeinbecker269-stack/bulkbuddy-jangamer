@@ -76,8 +76,10 @@ final class WalkthroughTests: XCTestCase {
         saved.tap()
         waitFor(app.staticTexts["190 von 2.980 kcal gegessen"])
 
-        // Vortag übernehmen
-        app.buttons["Tag vor"].tap()
+        // Über die Wochenleiste zurück, dann den Vortag übernehmen. Montags liegt gestern in der Vorwoche.
+        let back = app.buttons["Zurück zu heute"]
+        (back.exists ? back : app.buttons.matching(NSPredicate(format: "value == '468 von 2.980 Kilokalorien'")).firstMatch).tap()
+        waitFor(app.staticTexts["468 von 2.980 kcal gegessen"])
         app.buttons["Snacks: Lebensmittel hinzufügen"].tap()
         let dayBefore = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Snacks vom Vortag'")).firstMatch
         waitFor(dayBefore)
@@ -100,6 +102,12 @@ final class WalkthroughTests: XCTestCase {
 
         app.buttons["Snacks: Lebensmittel hinzufügen"].tap()
         waitFor(app.staticTexts["Zuletzt gegessen"])
+        shot("24-zuletzt")
+        // Ein Tippen trägt die Menge vom letzten Mal ein, ein zweites nimmt es zurück.
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sofort eintragen: '")).firstMatch.tap()
+        waitFor(app.buttons["Rückgängig"])
+        app.buttons["Rückgängig"].tap()
+        app.buttons["Snacks: Lebensmittel hinzufügen"].tap()
         search("whey")
         waitFor(app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Nichts zu'")).firstMatch)
         app.buttons["Eigenes Lebensmittel anlegen"].tap()
@@ -177,6 +185,8 @@ final class WalkthroughTests: XCTestCase {
         shot("16-statistik")
         app.swipeUp()
         shot("17-statistik")
+        app.swipeDown()
+        app.swipeDown()
         let press = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Bankdrücken, 72,5'")).firstMatch
         scrollTo(press).tap()
         waitFor(app.staticTexts["Entwicklung"])
@@ -303,9 +313,96 @@ final class WalkthroughTests: XCTestCase {
         dismissKeyboard()
         app.buttons["Speichern"].tap()
         waitFor(app.staticTexts["3.200 kcal"])
+        app.swipeUp()
         app.buttons["Alle Daten löschen"].tap()
         app.buttons["Alles löschen"].tap()
         waitFor(app.staticTexts["Wie viel musst du essen?"])
+    }
+
+    /// Alle wichtigen Bildschirme im Dunkelmodus
+    @MainActor
+    func testDarkMode() throws {
+        XCUIDevice.shared.appearance = .dark
+        defer { XCUIDevice.shared.appearance = .light }
+        try tour("dunkel")
+    }
+
+    /// Dieselben Bildschirme mit sehr großer Schrift
+    @MainActor
+    func testLargeText() throws {
+        app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]
+        try tour("gross")
+    }
+
+    /// Einmal durch die App: eintragen, trainieren, auswerten. Jeder Bildschirm wird fotografiert.
+    @MainActor
+    private func tour(_ name: String) throws {
+        startWithSampleData()
+        shot("\(name)-01-heute")
+        try report(name)
+        scrollTo(app.buttons["Was fehlt mir noch?"]).tap()
+        let add = app.buttons.matching(NSPredicate(format: "label ENDSWITH ' eintragen'")).firstMatch
+        waitFor(add)
+        shot("\(name)-02-vorschlag")
+        scrollTo(add).tap()
+        waitFor(app.buttons["Was fehlt mir noch?"])
+        app.swipeUp()
+        shot("\(name)-03-mahlzeiten")
+        scrollTo(app.buttons["Snacks: Lebensmittel hinzufügen"]).tap()
+        waitFor(app.staticTexts["Zuletzt gegessen"])
+        shot("\(name)-04-eintragen")
+        let quick = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Sofort eintragen: '")).firstMatch
+        waitFor(quick)
+        let food = app.buttons.matching(NSPredicate(format: "label CONTAINS ' g · ' AND label CONTAINS 'Protein'")).firstMatch
+        scrollTo(food).tap()
+        waitFor(app.navigationBars["Menge"])
+        shot("\(name)-05-menge")
+        try report(name)
+        scrollTo(app.buttons["Eintragen"]).tap()
+
+        app.buttons["Training"].firstMatch.tap()
+        waitFor(app.navigationBars["Training"])
+        shot("\(name)-06-training")
+        try report(name)
+        scrollTo(app.buttons["Push starten"]).tap()
+        waitFor(app.textFields["Bankdrücken Satz 1 Gewicht"])
+        shot("\(name)-07-laufend")
+        try report(name)
+        scrollTo(app.buttons["Bankdrücken Satz 1 abhaken"]).tap()
+        shot("\(name)-08-abgehakt")
+        app.buttons["Beenden"].firstMatch.tap()
+        let confirm = app.buttons.matching(NSPredicate(format: "label == 'Beenden'"))
+        if app.staticTexts["Training beenden?"].waitForExistence(timeout: 10) { confirm.element(boundBy: confirm.count - 1).tap() }
+        waitFor(app.navigationBars["Geschafft"])
+        shot("\(name)-09-geschafft")
+        app.buttons["Fertig"].tap()
+
+        app.buttons["Fortschritt"].firstMatch.tap()
+        waitFor(app.navigationBars["Fortschritt"])
+        shot("\(name)-10-gewicht")
+        try report(name)
+        app.segmentedControls.buttons["Training"].firstMatch.tap()
+        waitFor(app.staticTexts["Volumen pro Woche"])
+        shot("\(name)-11-statistik")
+        let press = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Bankdrücken, '")).firstMatch
+        scrollTo(press).tap()
+        waitFor(app.staticTexts["Entwicklung"])
+        shot("\(name)-12-uebung")
+        app.buttons["Profil"].firstMatch.tap()
+        waitFor(app.staticTexts["2.980 kcal"])
+        shot("\(name)-13-profil")
+        try report(name)
+    }
+
+    /// Schreibt abgeschnittene Texte und schwache Kontraste ins Protokoll, ohne den Test zu beenden: Die Prüfung meldet auch Inhalte hinter der Tab-Leiste.
+    @MainActor
+    private func report(_ name: String) throws {
+        do {
+            try app.performAccessibilityAudit(for: [.textClipped, .contrast]) { issue in
+                print("BARRIERE \(name): \(issue.compactDescription) | \(issue.element?.label.prefix(80) ?? "ohne Element")")
+                return true
+            }
+        } catch let error as NSError where error.code == -56 { print("BARRIERE \(name): Prüfung zu langsam") }
     }
 
     @MainActor
@@ -317,6 +414,13 @@ final class WalkthroughTests: XCTestCase {
         try audit()
         app.buttons["Push starten"].tap()
         waitFor(app.textFields["Bankdrücken Satz 1 Gewicht"])
+        try audit()
+        app.buttons["Einklappen"].tap()
+        app.buttons["Fortschritt"].firstMatch.tap()
+        waitFor(app.navigationBars["Fortschritt"])
+        try audit()
+        app.buttons["Profil"].firstMatch.tap()
+        waitFor(app.staticTexts["2.980 kcal"])
         try audit()
     }
 

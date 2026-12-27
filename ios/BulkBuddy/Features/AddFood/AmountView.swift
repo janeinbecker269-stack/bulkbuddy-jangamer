@@ -28,23 +28,21 @@ struct AmountView<Footer: View>: View {
                 if !food.portions.isEmpty {
                     ChipRow(options: food.portions, selection: food.portions.first { $0.grams == grams }, title: { "\($0.label) ≈ \(Format.whole($0.grams)) g" }) { grams = $0.grams }
                 }
-                VStack(spacing: 10) {
-                    row("Kalorien", "\(Format.whole(n.kcal)) kcal").font(.title3.bold())
-                    Divider()
-                    row("Protein", Format.grams(n.p))
-                    Divider()
-                    row("Kohlenhydrate", Format.grams(n.c))
-                    Divider()
-                    row("Fett", Format.grams(n.f))
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("\(Format.whole(n.kcal)) kcal").font(.system(.largeTitle, design: .rounded, weight: .bold)).contentTransition(.numericText(value: n.kcal))
+                    AdaptiveRow {
+                        ForEach(Macro.allCases, id: \.self) { value($0, n) }
+                    }
                 }
+                .animation(.snappy, value: grams)
                 .card()
                 ChipRow(options: Meal.allCases, selection: meal, title: \.title) { meal = $0 }
-                Button(submit) { if let grams { onSubmit(grams, meal, n) } }.buttonStyle(.big).disabled(grams == nil)
                 footer
             }
-            .padding(16)
+            .padding(Space.page)
         }
         .scrollDismissesKeyboard(.interactively)
+        .bottomAction { Button(submit) { if let grams { onSubmit(grams, meal, n) } }.buttonStyle(.big).disabled(grams == nil) }
         .background(Color.background)
         .foregroundStyle(Color.ink)
         .navigationTitle("Menge")
@@ -52,8 +50,16 @@ struct AmountView<Footer: View>: View {
         .keyboardDone()
     }
 
-    private func row(_ title: String, _ value: String) -> some View {
-        HStack { Text(title); Spacer(); Text(value).monospacedDigit().contentTransition(.numericText()) }
-            .accessibilityElement(children: .combine)
+    private func value(_ m: Macro, _ n: Nutrients) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                Circle().fill(m.color).frame(width: 8, height: 8)
+                Text(m.title).font(.footnote).foregroundStyle(Color.muted)
+            }
+            Text(Format.grams(m == .protein ? n.p : m == .carbs ? n.c : n.f)).font(.metricSmall)
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }

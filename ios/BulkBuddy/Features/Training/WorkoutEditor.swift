@@ -88,7 +88,7 @@ private struct WorkoutEditor: View {
     var body: some View {
         let records = training.log.records(in: workout)
         ScrollView {
-            VStack(spacing: 14) {
+            VStack(spacing: Space.cards) {
                 if workout.finished {
                     VStack(spacing: 8) {
                         TextField("Name", text: $workout.name).fontWeight(.semibold).frame(minHeight: 36).accessibilityLabel("Name des Trainings")
@@ -96,8 +96,6 @@ private struct WorkoutEditor: View {
                         DatePicker("Beginn", selection: Binding(get: { workout.startDate ?? workout.date.date() }, set: { workout.move(to: $0) }), in: ...Date.now)
                     }
                     .card(padding: 14)
-                } else {
-                    header
                 }
                 ForEach(rows) { row in
                     ExerciseCard(
@@ -116,9 +114,10 @@ private struct WorkoutEditor: View {
                 }
                 Button("Übung hinzufügen", systemImage: "plus") { isPicking = true }.buttonStyle(.soft)
             }
-            .padding(16)
+            .padding(Space.page)
         }
         .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .top, spacing: 0) { if !workout.finished { header } }
         .background(Color.background)
         .keyboardDone()
         // Antippen markiert die alte Zahl, die neue Eingabe ersetzt sie direkt.
@@ -139,17 +138,27 @@ private struct WorkoutEditor: View {
         }
     }
 
+    /// Bleibt beim Scrollen stehen: Zeit und Fortschritt sind immer im Blick.
     private var header: some View {
-        HStack {
-            Stat(title: "Sätze", value: "\(workout.setCount)")
-            Stat(title: "Volumen", value: "\(Format.whole(workout.volume)) kg")
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Dauer").font(.subheadline).foregroundStyle(Color.muted)
-                Text(workout.startDate ?? .now, style: .timer).font(.title2.bold().monospacedDigit()).lineLimit(1).minimumScaleFactor(0.6)
+        let total = workout.exercises.reduce(0) { $0 + $1.sets.count }
+        return VStack(spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(workout.startDate ?? .now, style: .timer).font(.metricSmall.monospacedDigit()).accessibilityLabel("Dauer")
+                Spacer(minLength: 8)
+                Text("\(workout.setCount) von \(Format.count(total, "Satz", "Sätzen"))\(workout.volume > 0 ? " · \(Format.whole(workout.volume)) kg" : "")")
+                    .font(.subheadline.weight(.medium).monospacedDigit()).foregroundStyle(Color.muted)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .lineLimit(1).minimumScaleFactor(0.6)
+            GeometryReader { geo in
+                Capsule().fill(Color.tintSoft)
+                    .overlay(alignment: .leading) { Capsule().fill(Color.brand).frame(width: geo.size.width * (total > 0 ? Double(workout.setCount) / Double(total) : 0)) }
+            }
+            .frame(height: 6).accessibilityHidden(true)
         }
-        .card()
+        .animation(.snappy, value: workout.setCount)
+        .padding(.horizontal, Space.page).padding(.top, 4).padding(.bottom, 10)
+        .background(Color.background)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private struct Row: Identifiable {
@@ -216,6 +225,7 @@ private struct ExerciseCard: View {
     let onShow: () -> Void
     let onRemove: () -> Void
     @Environment(TrainingStore.self) private var training
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -227,17 +237,17 @@ private struct ExerciseCard: View {
                 Text("Zum ersten Mal. Trag ein, was du schaffst.").font(.subheadline).foregroundStyle(Color.muted)
             }
             if isRunning { suggestion }
+            let next = exercise.sets.firstIndex { !$0.done }
             VStack(spacing: 8) {
-                columns
+                if !size.isAccessibilitySize { columns }
                 ForEach(Array(exercise.sets.indices), id: \.self) { i in
-                    SetRow(exercise: exercise.name, isAssisted: Exercise.isAssisted(exercise.exerciseId), kind: exercise.kind, number: i + 1, set: set(at: i), record: records[i]) {
+                    SetRow(exercise: exercise.name, kind: exercise.kind, number: i + 1, set: set(at: i), record: records[i], isNext: isRunning && i == next) {
                         withAnimation(.snappy) { _ = exercise.sets.remove(at: i) }
                     }
                 }
             }
             Button("Satz hinzufügen", systemImage: "plus") { withAnimation(.snappy) { exercise.addSet() } }
-                .font(.subheadline.weight(.semibold)).foregroundStyle(Color.brandDark)
-                .frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
+                .buttonStyle(.textLink)
                 .accessibilityLabel("Satz hinzufügen, \(exercise.name)")
         }
         .card(padding: 14)
@@ -246,7 +256,7 @@ private struct ExerciseCard: View {
     private var title: some View {
         HStack(spacing: 8) {
             Button(action: onShow) { Text(exercise.name).font(.headline).multilineTextAlignment(.leading).frame(minHeight: 44).contentShape(.rect) }
-                .buttonStyle(.plain).accessibilityHint("Zeigt Verlauf und Beschreibung")
+                .buttonStyle(.row).accessibilityHint("Zeigt Verlauf und Beschreibung")
             Spacer(minLength: 0)
             Menu {
                 Button("Verlauf und Beschreibung", systemImage: "chart.line.uptrend.xyaxis", action: onShow)
@@ -267,16 +277,15 @@ private struct ExerciseCard: View {
             let next = exercise.applying(p)
             if next != exercise || p.kind == .repeatFirst {
                 VStack(alignment: .leading, spacing: 4) {
-                    HStack(spacing: 8) {
+                    AdaptiveRow(alignment: .center, spacing: 8) {
                         VStack(alignment: .leading, spacing: 1) {
-                            Text("Vorschlag").font(.footnote).foregroundStyle(Color.brandDark)
+                            Label("Vorschlag", systemImage: "arrow.up.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.brandText)
                             Text(p.title).fontWeight(.semibold)
                         }
-                        Spacer(minLength: 0)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         if next != exercise {
                             Button("Übernehmen") { withAnimation(.snappy) { exercise = next } }
-                                .font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                                .padding(.horizontal, 14).frame(minHeight: 44).background(Color.brand, in: .capsule)
+                                .buttonStyle(.pill)
                                 .accessibilityLabel("Vorschlag übernehmen, \(exercise.name)")
                         }
                     }
@@ -325,46 +334,75 @@ extension ExerciseKind {
 
 private struct SetRow: View {
     let exercise: String
-    let isAssisted: Bool
     let kind: ExerciseKind
     let number: Int
     @Binding var set: WorkoutSet
     let record: PersonalRecord?
+    /// Der nächste offene Satz ist hervorgehoben.
+    let isNext: Bool
     let onDelete: () -> Void
+    @Environment(\.dynamicTypeSize) private var size
 
     var body: some View {
         let isDone = set.done && set.isComplete(kind)
         VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
-                Menu {
-                    Button("Satz löschen", systemImage: "trash", role: .destructive, action: onDelete)
-                } label: { Text("\(number)").font(.headline).foregroundStyle(Color.muted).frame(width: 40, height: 52).contentShape(.rect) }
-                    .accessibilityLabel("\(exercise) Satz \(number): Optionen")
-                ForEach(kind.columns, id: \.title) { c in
-                    SetField(label: "\(exercise) Satz \(number) \(c.spoken)", value: Binding(get: { set[keyPath: c.path] }, set: { set[keyPath: c.path] = $0 }), range: c.range, isDone: isDone)
+            if size.isAccessibilitySize {
+                // Bei sehr großer Schrift passt nicht alles in eine Zeile.
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack { options; Spacer(); if kind != .cardio { rir }; check(isDone) }
+                    ForEach(kind.columns, id: \.title) { c in
+                        HStack { Text(c.title).font(.subheadline).foregroundStyle(Color.muted).frame(width: 90, alignment: .leading).accessibilityHidden(true); field(c, isDone) }
+                    }
                 }
-                if kind != .cardio { rir }
-                Button {
-                    set.done = !isDone
-                    if set.done { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
-                } label: {
-                    Image(systemName: "checkmark").font(.title3.bold())
-                        .foregroundStyle(isDone ? .white : Color.brandDark)
-                        .frame(width: 52, height: 52)
-                        .background(isDone ? Color.brand : Color.tintSoft, in: .rect(cornerRadius: 12))
+                .padding(.bottom, 10)
+            } else {
+                HStack(spacing: 6) {
+                    options
+                    ForEach(kind.columns, id: \.title) { field($0, isDone) }
+                    if kind != .cardio { rir }
+                    check(isDone)
                 }
-                .buttonStyle(.plain)
-                .disabled(!set.isComplete(kind)).opacity(set.isComplete(kind) ? 1 : 0.45)
-                .accessibilityLabel("\(exercise) Satz \(number) abhaken").accessibilityAddTraits(isDone ? .isSelected : [])
             }
             if let record, isDone {
-                Label(record.title, systemImage: "trophy.fill").font(.footnote.weight(.semibold)).foregroundStyle(Color.brandDark).padding(.leading, 46)
+                Label(record.title, systemImage: "trophy.fill").font(.footnote.weight(.semibold)).foregroundStyle(Color.brandText).padding(.leading, size.isAccessibilitySize ? 0 : 46)
                     .transition(.scale(scale: 0.8, anchor: .leading).combined(with: .opacity))
             }
         }
         .animation(.snappy, value: isDone)
         .sensoryFeedback(trigger: isDone) { _, now in now ? (record == nil ? SensoryFeedback.impact : SensoryFeedback.success) : nil }
     }
+
+    private var options: some View {
+        Menu {
+            Button("Satz löschen", systemImage: "trash", role: .destructive, action: onDelete)
+        } label: {
+            Text("\(number)").font(.system(.headline, design: .rounded)).foregroundStyle(isNext ? Color.brandText : Color.muted)
+                .minimumScaleFactor(0.6).lineLimit(1).frame(minWidth: 40, minHeight: 52).contentShape(.rect)
+        }
+        .accessibilityLabel("\(exercise) Satz \(number): Optionen")
+    }
+
+    private func field(_ c: SetColumn, _ isDone: Bool) -> some View {
+        SetField(label: "\(exercise) Satz \(number) \(c.spoken)", value: Binding(get: { set[keyPath: c.path] }, set: { set[keyPath: c.path] = $0 }), range: c.range, isDone: isDone)
+    }
+
+    private func check(_ isDone: Bool) -> some View {
+        Button {
+            set.done = !isDone
+            if set.done { UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil) }
+        } label: {
+            Image(systemName: "checkmark").font(.title3.bold()).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .foregroundStyle(isDone ? Color.onBrand : Color.brandText)
+                .frame(width: 52, height: 52)
+                .background(isDone ? Color.brand : Color.tintSoft, in: .rect(cornerRadius: 14))
+                .overlay { if isNext && !isDone { RoundedRectangle(cornerRadius: 14).strokeBorder(Color.brand, lineWidth: 2) } }
+        }
+        .buttonStyle(.row)
+        .disabled(!set.isComplete(kind)).opacity(set.isComplete(kind) ? 1 : 0.45)
+        .accessibilityLabel("\(exercise) Satz \(number) abhaken").accessibilityAddTraits(isDone ? .isSelected : [])
+    }
+
+    private var rirText: String { self.set.rir.map { "\($0)" } ?? "–" }
 
     /// Wie viele Wiederholungen wären noch gegangen? Freiwillig.
     private var rir: some View {
@@ -375,9 +413,10 @@ private struct SetRow: View {
             }
             .pickerStyle(.inline)
         } label: {
-            Text(set.rir.map { "\($0)" } ?? "–").font(.title3.weight(.medium)).foregroundStyle(set.rir == nil ? Color.muted : Color.ink)
-                .frame(width: 44, height: 52)
-                .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.hairline) }
+            Text(size.isAccessibilitySize ? "RIR \(rirText)" : rirText).font(size.isAccessibilitySize ? .subheadline : .title3.weight(.medium)).foregroundStyle(set.rir == nil ? Color.muted : Color.ink)
+                .lineLimit(1).padding(.horizontal, size.isAccessibilitySize ? 10 : 0)
+                .frame(minWidth: 44, minHeight: 52)
+                .overlay { RoundedRectangle(cornerRadius: 14).strokeBorder(Color.outline) }
                 .contentShape(.rect)
         }
         .accessibilityLabel("\(exercise) Satz \(number) RIR").accessibilityValue(set.rir.map { "\($0)" } ?? "Keine Angabe")

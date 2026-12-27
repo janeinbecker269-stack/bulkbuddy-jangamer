@@ -4,6 +4,7 @@ import Foundation
 /// Die App ist deutsch, deshalb feste deutsche Schreibweise für Zahlen und Tage.
 enum Format {
     static let german = Locale(identifier: "de_DE")
+    static let weekdays = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
 
     static func whole(_ v: Double) -> String { (v.rounded() + 0).formatted(.number.precision(.fractionLength(0)).locale(german)) }
     static func decimal(_ v: Double) -> String { v.formatted(.number.precision(.fractionLength(0...1)).locale(german)) }

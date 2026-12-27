@@ -23,7 +23,7 @@ struct EditEntrySheet: View {
                     dismiss()
                     onDelete(entry)
                 }
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .buttonStyle(.textLink)
             }
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Abbrechen") { dismiss() } } }
         }
