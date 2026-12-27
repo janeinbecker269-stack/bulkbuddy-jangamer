@@ -80,18 +80,22 @@ Keine bekannten Fehler in den getesteten Abläufen. Grenzen:
 
 ## Testergebnisse
 
-Letzter vollständiger Lauf: 27.12.2026, [Protokoll](https://github.com/janeinbecker269-stack/bulkbuddy-jangamer/actions/runs/52049237723)
+App-Stand 0.2.0 nach der Design-Überarbeitung (Commit 584471b), 27.12.2026, [Protokoll](https://github.com/janeinbecker269-stack/bulkbuddy-jangamer/actions/runs/52131930731)
 
 | Prüfung | Ergebnis |
 |---|---|
 | Rechenkern (Linux und Mac): Ernährung, Vergleich mit der Web-App, Training | 48 von 48 bestanden |
 | Datenbank: speichern, ändern, Umzug aus der Web-App, Training über einen Neustart hinweg, alles löschen | 8 von 8 bestanden |
 | Bedienung im Simulator, iOS 26 (iPhone 17) | 10 von 10 bestanden |
-| Bau für ein echtes iPhone (unsigniert) | Erfolgreich |
-| Bedienung und Datenbank im Simulator, iOS 18.6 (iPhone 16 und kleines iPhone SE) | 10 von 10 und 8 von 8 bestanden |
+| Dunkelmodus und große Schrift, iOS 26 (iPhone 17 Pro Max) | 2 von 2 bestanden |
+| Bau für ein echtes iPhone (unsigniert) und Prüfung der Release-Version | Erfolgreich |
+| Neues Design auf dem kleinen iPhone SE, iOS 26 | **Läuft noch**, siehe [Protokoll](https://github.com/janeinbecker269-stack/bulkbuddy-jangamer/actions/runs/52152745014) |
+| Neues Design auf iOS 18 | **Noch nicht geprüft**, GitHub hatte am 27.12.2026 keinen freien Mac. Der Stand vor dem neuen Design (0.1) hatte auf iOS 18.6 alles bestanden |
 | Web-App (unverändert), liest auch Backups mit Trainingsdaten vom iPhone | 87 von 87 bestanden |
 
-Die 10 Abläufe: erster Start mit Altersgrenze, Tagebuch mit Neustart der App, Vorschlag und eigenes Lebensmittel, Gewicht, Profil mit Löschen, Barrierefreiheit (Heute, Training, laufendes Training), Training von der Vorlage bis zur Statistik mit Neustart, eigene Übung und eigener Plan, vergangenes Training ändern, löschen und zurückholen, Übungen verschieben, ersetzen und entfernen und ein Training verwerfen.
+Der Ablauf „Übungen verschieben, ersetzen und Training verwerfen“ brach im ersten Versuch beim Öffnen der App mit einer Zeitüberschreitung ab und bestand in der Wiederholung ohne Änderung an der App.
+
+Die 12 Abläufe: erster Start mit Altersgrenze, Tagebuch mit Neustart der App, Vorschlag und eigenes Lebensmittel, Gewicht, Profil mit Löschen, Barrierefreiheit (Heute, Training, laufendes Training), Training von der Vorlage bis zur Statistik mit Neustart, eigene Übung und eigener Plan, vergangenes Training ändern, löschen und zurückholen, Übungen verschieben, ersetzen und entfernen und ein Training verwerfen, alle Hauptbildschirme im Dunkelmodus, alle Hauptbildschirme mit großer Schrift.
 
 ## Nächste Entwicklungsschritte
 
@@ -106,7 +110,8 @@ Die 10 Abläufe: erster Start mit Altersgrenze, Tagebuch mit Neustart der App, V
 - App bauen und testen: Push auf `ios-app` startet `.github/workflows/ios.yml`. Ergebnisse und Bildschirmfotos stehen im Protokoll des Laufs (Zeilen mit `SHOT`, Base64).
 - Mac mit Xcode vorhanden: `ios/tools/xcodegen.sh` ausführen, dann `ios/BulkBuddy.xcodeproj` öffnen.
 - Katalog, Ideen, Übungstexte (`ios/tools/exercise-details.txt`) oder Trainingsvorlagen (`ios/tools/plans.txt`) geändert: im Ordner `app` `node tools/export-ios.mjs` ausführen, dann beide Testreihen.
-- iOS 18 wird erst getestet, wenn iOS 26 bestanden ist. Es läuft auf `macos-15-intel`, weil iOS 18 dort schon installiert ist. Nachladen auf `macos-26-intel` war so langsam, dass Apples Testprogramm nicht startete.
+- iOS 18 wird erst getestet, wenn iOS 26 auf dem iPhone 17 bestanden ist. Es läuft auf `macos-15` und `macos-15-intel`, weil iOS 18 dort schon installiert ist. Nachladen auf `macos-26-intel` war so langsam, dass Apples Testprogramm nicht startete.
+- Das kleine iPhone SE läuft zusätzlich mit iOS 26 (Aufgabe `klein`), damit der kleinste Bildschirm auch ohne freie iOS-18-Macs geprüft ist.
 - Steht „[nur iOS 18]“ in der Commit-Nachricht, wird iOS 26 übersprungen. Nur für Änderungen am Testablauf benutzen.
 - Vor den Tests öffnet `ios/tools/start.sh` die App ohne Testprogramm und fotografiert sie. So lässt sich ein Fehler der App von einem Fehler des Test-Macs unterscheiden.
-- Intel-Macs statt `macos-26` und `macos-15`, weil dort am 26. und 27.12.2026 über 10 Minuten lang kein Rechner frei wurde. Beide sind kostenlos. Rechner mit `-large` oder `-xlarge` kosten Geld und werden nicht benutzt.
+- Für iOS 26 Intel-Macs statt `macos-26`, weil dort am 26. und 27.12.2026 über 10 Minuten lang kein Rechner frei wurde. Alle drei Arten sind für öffentliche Projekte kostenlos. Rechner mit `-large` oder `-xlarge` kosten Geld und werden nicht benutzt.
